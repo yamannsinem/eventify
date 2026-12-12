@@ -34,6 +34,7 @@ Projenin asıl odağı, bu uygulamayı her commit'te **otomatik testlerden geçi
 | 👑 **ADMIN** | Kullanıcı ve rol yönetimi, kategori yönetimi, tüm etkinliklere erişim |
 | 🎤 **ORGANIZER** | Kendi etkinliklerini oluşturma ve yönetme, satış raporu |
 | 🎫 **USER** | Koltuk seçme, bilet satın alma, sanatçı/kategori takibi |
+| 👀 **Ziyaretçi** | Giriş yapmadan yalnızca etkinlikleri görüntüleyebilir. |
 
 > Yetkisiz istekler `403`, oturumsuz istekler giriş sayfasına yönlendirme ile sonuçlanır.
 
@@ -47,9 +48,6 @@ Projenin asıl odağı, bu uygulamayı her commit'te **otomatik testlerden geçi
 | 🔔 **Takip & Bildirim** | Sanatçı takibi, kategori takibi, bildirimler, favoriler, kişisel akış |
 
 ## 🔄 CI/CD Pipeline
-
-Her `git push` sonrası Jenkins pipeline'ı otomatik başlatır. Bir aşama başarısız olursa **deploy yapılmaz**.
-
 ```mermaid
 flowchart LR
     A["📝 Commit"] --> B["🔨 Build"]
