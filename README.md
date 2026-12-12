@@ -4,7 +4,7 @@
 
 ### Etkinlik, Bilet Satış ve Sanatçı/Kategori Takip Platformu
 
-*Uçtan uca test otomasyonu, Jenkins CI/CD ve yerel LLM tabanlı AI Test Ajanları ile doğrulanan bir Spring Boot uygulaması*
+*Uçtan uca test otomasyonu, Jenkins CI/CD ve LLM tabanlı AI Test Ajanları ile doğrulanan bir Spring Boot uygulaması*
 
 <br/>
 
@@ -19,7 +19,8 @@
 ![Mockito](https://img.shields.io/badge/Mockito-78A641?style=for-the-badge)
 ![Selenium](https://img.shields.io/badge/Selenium-43B02A?style=for-the-badge&logo=selenium&logoColor=white)
 ![Jenkins](https://img.shields.io/badge/Jenkins-D24939?style=for-the-badge&logo=jenkins&logoColor=white)
-![Ollama](https://img.shields.io/badge/Ollama-Local_LLM-000000?style=for-the-badge&logo=ollama&logoColor=white)
+![LLM API](https://img.shields.io/badge/LLM-Groq_API-F55036?style=for-the-badge)
+![Ollama](https://img.shields.io/badge/Ollama-opsiyonel-000000?style=for-the-badge&logo=ollama&logoColor=white)
 
 ![Durum](https://img.shields.io/badge/durum-geli%C5%9Ftiriliyor-yellow?style=flat-square)
 ![Ders](https://img.shields.io/badge/ders-YDG-blue?style=flat-square)
@@ -214,7 +215,8 @@ flowchart TB
         A3["🛡️ Güvenlik Ajanı"]
     end
 
-    AI -->|"Prompt / Yanıt"| OL["🦙 Ollama - Yerel LLM"]
+    AI -->|"Prompt / Yanıt"| OL["☁️ LLM API - Groq<br/>OpenAI uyumlu"]
+    AI -.->|"alternatif"| OLL["🦙 Ollama - Yerel LLM<br/>opsiyonel"]
     AI -->|"Üretilen senaryoları çalıştırır"| SEC
 ```
 
@@ -302,7 +304,7 @@ flowchart LR
 | 3 | **Unit Test** | Service sınıfları ve iş kuralları izole test edilir | `mvn test` (Surefire) | ⛔ Durur |
 | 4 | **Integration Test** | Katmanlar ve veritabanı birlikte test edilir | `mvn verify` (Failsafe) | ⛔ Durur |
 | 5 | **E2E Test** | Uygulama test portunda başlatılır, Selenium senaryoları çalışır | `mvn verify -Pe2e` | ⛔ Durur |
-| 6 | **AI Agent Test** | LLM ile yeni senaryolar üretilir, çalıştırılır, raporlanır | `ai-agent` modülü + Ollama | ⛔ Durur |
+| 6 | **AI Agent Test** | LLM ile yeni senaryolar üretilir, çalıştırılır, raporlanır | `ai-agent` modülü + LLM API | ⛔ Durur |
 | 7 | **Local Deploy** | Paket oluşturulur, uygulama yerelde ayağa kaldırılır, sağlık kontrolü yapılır | `java -jar` + `/actuator/health` | — |
 
 📊 Test sonuçları Jenkins üzerinde **JUnit raporu** olarak, AI ajanı çıktıları ise **build artifact** olarak her build'de görüntülenebilir.
@@ -330,7 +332,7 @@ flowchart LR
 | 🧪 **Unit** | JUnit 5, Mockito, `@ParameterizedTest` | Service sınıfları ve iş kuralları; repository'ler mock'lanır | `*Test.java` |
 | 🔗 **Integration** | Spring Boot Test, MockMvc, `@DataJpaTest`, H2 | Controller → Service → Repository → DB akışı, güvenlik filtreleri | `*IT.java` |
 | 🌐 **E2E** | Selenium WebDriver (headless Chrome) | Tarayıcı üzerinden uçtan uca kullanıcı senaryoları | `*E2E.java` |
-| 🤖 **AI** | Ollama + Java HTTP Client | Kapsam analizi, yeni senaryo üretimi ve çalıştırılması | `ai-agent/` |
+| 🤖 **AI** | LLM API (Groq) + Java HTTP Client | Kapsam analizi, yeni senaryo üretimi ve çalıştırılması | `ai-agent/` |
 
 <details>
 <summary><b>🌐 Planlanan E2E Senaryoları</b></summary>
@@ -352,7 +354,31 @@ flowchart LR
 <a name="ai-ajanlari"></a>
 ## 🤖 AI Test Ajanları
 
-AI ajanları yalnızca mevcut test sonuçlarını yorumlamakla kalmaz; **klasik testlerin kapsamadığı durumları analiz ederek yeni test senaryoları üretir, bu senaryoları çalışan uygulama üzerinde kontrollü biçimde çalıştırır ve sonuçları raporlar.** Tüm LLM iletişimi **yerel olarak Ollama** üzerinden gerçekleşir; veriler dışarı çıkmaz.
+AI ajanları yalnızca mevcut test sonuçlarını yorumlamakla kalmaz; **klasik testlerin kapsamadığı durumları analiz ederek yeni test senaryoları üretir, bu senaryoları çalışan uygulama üzerinde kontrollü biçimde çalıştırır ve sonuçları raporlar.**
+
+### 🔌 LLM Bağlantısı
+
+Ajanlar, **OpenAI uyumlu** `/chat/completions` arayüzünü kullanan tek bir `LlmClient` üzerinden modelle konuşur. Varsayılan sağlayıcı ücretsiz katmanıyla **Groq API**'dir. Aynı istemci, kod değiştirmeden yalnızca yapılandırmayla **yerel Ollama**'ya da yönlendirilebilir.
+
+```yaml
+# application.yml
+eventify:
+  ai:
+    base-url: ${LLM_BASE_URL:https://api.groq.com/openai/v1}   # Ollama için: http://localhost:11434/v1
+    model: ${LLM_MODEL}
+    api-key: ${LLM_API_KEY}          # Asla koda veya repoya yazılmaz
+    max-scenarios-per-run: 10        # Ücretsiz katman limitlerini korumak için
+```
+
+| Sağlayıcı | Kullanım | Not |
+|---|---|---|
+| ☁️ **Groq API** | Varsayılan | Ücretsiz katman, kredi kartı gerektirmez, hızlı yanıt |
+| 🦙 **Ollama** | Opsiyonel / yedek | İnternet veya API limiti sorununda yerel çalıştırma |
+
+> [!CAUTION]
+> API anahtarı yalnızca ortam değişkeni (`LLM_API_KEY`) ve Jenkins **Credentials** ile verilir. Depo herkese açık olduğundan anahtar hiçbir dosyaya, commit'e veya loga yazılmaz.
+
+### 👥 Ajanlar
 
 | Ajan | Durum | Görevi |
 |---|---|---|
@@ -367,7 +393,7 @@ sequenceDiagram
     autonumber
     participant J as Jenkins
     participant AG as AI Test Agent
-    participant OL as Ollama LLM
+    participant OL as LLM API (Groq)
     participant APP as eventify Test Ortamı
     participant R as AI Raporları
 
@@ -428,6 +454,7 @@ reports/ai/<build-no>/
 - 🛑 Oturumsuz isteklerin giriş sayfasına yönlendirilmesi, yetkisiz isteklerin `403` ile reddedilmesi.
 - 🧱 Formlarda **CSRF** koruması (Spring Security varsayılanı).
 - 🔒 Hesap kilitleme ile kilitli kullanıcının girişinin engellenmesi.
+- 🗝️ LLM API anahtarı ve veritabanı şifresi gibi gizli bilgiler koda yazılmaz; ortam değişkeni ve Jenkins Credentials ile yönetilir.
 - 🧪 Tüm bu kontroller hem klasik testlerle hem de Güvenlik Test Ajanı ile **her build'de** yeniden doğrulanır.
 
 ---
@@ -447,7 +474,7 @@ reports/ai/<build-no>/
 | **E2E Test** | Selenium WebDriver (headless Chrome) |
 | **Kod Kapsamı** | JaCoCo |
 | **CI/CD** | Jenkins (Declarative Pipeline), Git, GitHub |
-| **AI Test Ajanı** | Ollama (yerel LLM), Java HTTP Client |
+| **AI Test Ajanı** | Groq API (OpenAI uyumlu, ücretsiz katman), Java HTTP Client · opsiyonel: Ollama |
 | **Deploy** | Yerel makine (`java -jar`) |
 
 ---
@@ -496,7 +523,8 @@ eventify/
 | Maven | 3.9+ | Build ve test |
 | PostgreSQL | 15+ (veya Docker) | Uygulama veritabanı |
 | Google Chrome | Güncel | Selenium E2E testleri |
-| Ollama | Güncel | Yerel LLM (AI Test Ajanları) |
+| Groq API anahtarı | Ücretsiz katman | AI Test Ajanları |
+| Ollama *(opsiyonel)* | Güncel | Yerel LLM ile çalıştırma |
 | Jenkins | LTS | CI/CD pipeline |
 
 ### 1️⃣ Depoyu klonlayın
@@ -534,10 +562,22 @@ mvn verify -Pe2e      # + Selenium E2E testleri
 
 ### 5️⃣ AI Test Ajanını hazırlayın
 
+1. [console.groq.com](https://console.groq.com) adresinden ücretsiz bir API anahtarı oluşturun.
+2. Anahtarı ve modeli ortam değişkeni olarak tanımlayın:
+
 ```bash
-ollama pull llama3.1:8b
-ollama serve          # http://localhost:11434
+# macOS / Linux
+export LLM_API_KEY="anahtarınız"
+export LLM_MODEL="groq-konsolundaki-model-adı"
+
+# Windows (PowerShell)
+$env:LLM_API_KEY="anahtarınız"
+$env:LLM_MODEL="groq-konsolundaki-model-adı"
 ```
+
+3. Jenkins'te anahtarı **Manage Jenkins → Credentials** altında `llm-api-key` kimliğiyle *Secret text* olarak ekleyin; pipeline bu değeri `withCredentials` ile okur.
+
+> Yerel model kullanmak isterseniz `LLM_BASE_URL=http://localhost:11434/v1` tanımlayıp Ollama'yı çalıştırmanız yeterlidir.
 
 ### 6️⃣ Jenkins pipeline'ını bağlayın
 
@@ -587,7 +627,7 @@ ollama serve          # http://localhost:11434
 - [ ] Başarısız pipeline senaryosunun denenmesi
 
 **Faz 5 – AI Test Ajanları ve Sunum**
-- [ ] Ollama bağlantısı ve Genel AI Test Ajanı
+- [ ] LLM API (Groq) bağlantısı ve Genel AI Test Ajanı
 - [ ] Fonksiyonel ve Güvenlik Test Ajanları
 - [ ] AI aşamasının pipeline'a eklenmesi ve raporlama
 - [ ] Demo ve sunum hazırlığı
