@@ -1,0 +1,11 @@
+rol,adres,beklenenDurum
+ADMIN,/admin,200
+ORGANIZER,/admin,403
+USER,/admin,403
+ADMIN,/admin/users,200
+ORGANIZER,/admin/users,403
+USER,/admin/users,403
+ADMIN,/organizer,200
+ORGANIZER,/organizer,200
+USER,/organizer,403
+USER,/me,200

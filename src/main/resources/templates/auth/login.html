@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Giriş Yap')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="auth">
+    <aside class="auth-poster photo poster-login">
+        <p class="eyebrow">Tekrar hoş geldin</p>
+        <h1>Sahne<br><span class="hl-pink">seni</span><br>bekliyor</h1>
+        <p>Biletlerin, takip ettiğin sanatçılar ve bildirimlerin tek yerde.</p>
+    </aside>
+
+    <section class="auth-side pattern-confetti">
+        <div class="auth-card c-pink">
+            <h2>Giriş yap</h2>
+
+            <div th:if="${param.error}" class="alert alert-error" id="login-error">
+                E-posta veya şifre hatalı ya da hesabın kilitli.
+            </div>
+            <div th:if="${param.logout}" class="alert alert-info" id="logout-message">
+                Çıkış yaptın. Görüşmek üzere.
+            </div>
+            <div th:if="${param.emailChanged}" class="alert alert-info" id="email-changed-message">
+                E-posta adresin güncellendi. Yeni adresinle tekrar giriş yap.
+            </div>
+            <div th:if="${param.registered}" class="alert alert-success" id="register-success">
+                Kayıt tamamlandı. Şimdi giriş yapabilirsin.
+            </div>
+
+            <form th:action="@{/login}" method="post" class="form">
+                <label for="email">E-posta</label>
+                <input type="email" id="email" name="email" placeholder="ornek@mail.com" required autofocus>
+
+                <label for="password">Şifre</label>
+                <input type="password" id="password" name="password" placeholder="Şifren" required>
+
+                <button type="submit" class="btn btn-ink btn-block" id="login-button">Giriş yap</button>
+            </form>
+
+            <p class="switch-link">Hesabın yok mu? <a th:href="@{/register}" id="go-register">Kayıt ol</a></p>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

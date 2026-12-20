@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Kayıt Ol')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="auth">
+    <aside class="auth-poster photo poster-register">
+        <p class="eyebrow">Aramıza katıl</p>
+        <h1>Takip et.<br><span class="hl-coral">Kaçırma.</span></h1>
+        <p>Sevdiğin sanatçıları takip et, yeni bir etkinlik açıldığında ilk sen haberdar ol.</p>
+    </aside>
+
+    <section class="auth-side pattern-confetti">
+        <div class="auth-card c-coral">
+            <h2>Kayıt ol</h2>
+
+            <form th:action="@{/register}" th:object="${form}" method="post" class="form" novalidate>
+                <label for="fullName">Ad soyad</label>
+                <input type="text" id="fullName" th:field="*{fullName}" placeholder="Adın ve soyadın">
+                <small class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}" id="fullName-error"></small>
+
+                <label for="email">E-posta</label>
+                <input type="email" id="email" th:field="*{email}" placeholder="ornek@mail.com">
+                <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}" id="email-error"></small>
+
+                <label for="password">Şifre</label>
+                <input type="password" id="password" th:field="*{password}" placeholder="En az 8 karakter">
+                <small class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}" id="password-error"></small>
+
+                <label for="confirmPassword">Şifre tekrarı</label>
+                <input type="password" id="confirmPassword" th:field="*{confirmPassword}" placeholder="Şifreni tekrar yaz">
+                <small class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}" id="confirmPassword-error"></small>
+
+                <button type="submit" class="btn btn-accent btn-block" id="register-button">Kayıt ol</button>
+            </form>
+
+            <p class="switch-link">Zaten hesabın var mı? <a th:href="@{/login}" id="go-login">Giriş yap</a></p>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

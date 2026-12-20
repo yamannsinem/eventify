@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Profilim')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-pink" th:text="${currentUser.role}">USER</span>
+            <h1 id="panel-title">Profilim</h1>
+            <p>Hesap bilgilerini buradan güncelleyebilirsin.</p>
+        </div>
+    </section>
+
+    <section class="panel-body pattern-dots-light">
+        <div class="container account-layout">
+            <nav class="account-nav c-pink">
+                <a th:href="@{/me}">Hesabım</a>
+                <a th:href="@{/me/profile}" class="active" id="nav-profile">Profil bilgileri</a>
+                <a th:href="@{/me/password}" id="nav-password">Şifre değiştir</a>
+            </nav>
+
+            <div class="form-card c-pink">
+                <h2>Profil bilgileri</h2>
+
+                <div th:if="${success}" class="alert alert-success" id="profile-success" th:text="${success}"></div>
+
+                <form th:action="@{/me/profile}" th:object="${form}" method="post" class="form" novalidate>
+                    <label for="fullName">Ad soyad</label>
+                    <input type="text" id="fullName" th:field="*{fullName}">
+                    <small class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}" id="fullName-error"></small>
+
+                    <label for="email">E-posta</label>
+                    <input type="email" id="email" th:field="*{email}">
+                    <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}" id="email-error"></small>
+
+                    <p class="hint">E-posta adresini değiştirirsen yeni adresinle tekrar giriş yapman gerekir.</p>
+
+                    <button type="submit" class="btn btn-accent" id="profile-save">Kaydet</button>
+                </form>
+
+                <dl class="meta">
+                    <dt>Rol</dt>
+                    <dd th:text="${currentUser.role}">USER</dd>
+                    <dt>Kayıt tarihi</dt>
+                    <dd th:text="${#temporals.format(currentUser.createdAt, 'dd.MM.yyyy')}">01.01.2026</dd>
+                </dl>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

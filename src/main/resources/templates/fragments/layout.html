@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | eventify'">eventify</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<header th:fragment="navbar" class="site-header">
+    <div class="topbar">
+        <a class="logo" th:href="@{/}">EVENTIFY<span>.</span></a>
+
+        <form class="search" th:action="@{/}" method="get" role="search">
+            <input type="search" name="q" placeholder="Sanatçı, etkinlik veya mekan ara" aria-label="Ara">
+        </form>
+
+        <nav class="account">
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" id="nav-admin">Admin</a>
+            <a sec:authorize="hasAnyRole('ORGANIZER','ADMIN')" th:href="@{/organizer}" id="nav-organizer">Organizatör</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/me}" id="nav-me">Hesabım</a>
+            <a sec:authorize="isAnonymous()" th:href="@{/login}" id="nav-login">Giriş</a>
+            <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn btn-accent btn-sm" id="nav-register">Kayıt ol</a>
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="inline">
+                <button type="submit" class="btn btn-outline-light btn-sm" id="logout-button">Çıkış</button>
+            </form>
+        </nav>
+    </div>
+
+    <nav class="marquee" aria-label="Kategoriler">
+        <div class="marquee-track">
+            <th:block th:each="i : ${#numbers.sequence(1, 4)}">
+                <a href="#">Konser</a><span class="sep c-pink" aria-hidden="true">&#10022;</span>
+                <a href="#" class="outline-word">Tiyatro</a><span class="sep c-coral" aria-hidden="true">&#10022;</span>
+                <a href="#">Stand-up</a><span class="sep c-gold" aria-hidden="true">&#10022;</span>
+                <a href="#" class="outline-word">Festival</a><span class="sep c-pink" aria-hidden="true">&#10022;</span>
+                <a href="#">Aile</a><span class="sep c-coral" aria-hidden="true">&#10022;</span>
+                <a href="#" class="outline-word">Spor</a><span class="sep c-gold" aria-hidden="true">&#10022;</span>
+            </th:block>
+        </div>
+    </nav>
+</header>
+
+<footer th:fragment="footer" class="site-footer">
+    <span class="logo-sm">EVENTIFY<span>.</span></span>
+    <span>Etkinlik · Bilet · Sanatçı takibi</span>
+    <span>YDG Dönem Sonu Projesi</span>
+</footer>
+
+</body>
+</html>

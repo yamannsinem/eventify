@@ -100,7 +100,7 @@ mvn verify               # tüm testler
 ## 🗺️ Yol Haritası
 
 - [x] Proje planı ve README
-- [ ] Kullanıcı & Kimlik modülü, Spring Security
+- [x] Kullanıcı & Kimlik modülü, Spring Security
 - [ ] Etkinlik, Bilet ve Takip modülleri
 - [ ] Unit ve Integration testleri
 - [ ] Selenium E2E testleri

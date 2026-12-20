@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ana sayfa | eventify tasarım taslağı</title>
+<link rel="stylesheet" href="../../src/main/resources/static/css/app.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="topbar">
+        <a class="logo" href="#">EVENTIFY<span>.</span></a>
+        <form class="search"><input type="search" placeholder="Sanatçı, etkinlik veya mekan ara"></form>
+        <nav class="account"><a href="#">Giriş</a><a href="#" class="btn btn-accent btn-sm">Kayıt ol</a></nav>
+    </div>
+    <nav class="marquee"><div class="marquee-track"><a href="#">Konser</a><span class="sep c-pink">&#10022;</span><a href="#" class="outline-word">Tiyatro</a><span class="sep c-coral">&#10022;</span><a href="#">Stand-up</a><span class="sep c-gold">&#10022;</span><a href="#" class="outline-word">Festival</a><span class="sep c-pink">&#10022;</span><a href="#">Aile</a><span class="sep c-coral">&#10022;</span><a href="#" class="outline-word">Spor</a><span class="sep c-gold">&#10022;</span><a href="#">Konser</a><span class="sep c-pink">&#10022;</span><a href="#" class="outline-word">Tiyatro</a><span class="sep c-coral">&#10022;</span><a href="#">Stand-up</a><span class="sep c-gold">&#10022;</span><a href="#" class="outline-word">Festival</a><span class="sep c-pink">&#10022;</span><a href="#">Aile</a><span class="sep c-coral">&#10022;</span><a href="#" class="outline-word">Spor</a><span class="sep c-gold">&#10022;</span><a href="#">Konser</a><span class="sep c-pink">&#10022;</span><a href="#" class="outline-word">Tiyatro</a><span class="sep c-coral">&#10022;</span><a href="#">Stand-up</a><span class="sep c-gold">&#10022;</span><a href="#" class="outline-word">Festival</a><span class="sep c-pink">&#10022;</span><a href="#">Aile</a><span class="sep c-coral">&#10022;</span><a href="#" class="outline-word">Spor</a><span class="sep c-gold">&#10022;</span><a href="#">Konser</a><span class="sep c-pink">&#10022;</span><a href="#" class="outline-word">Tiyatro</a><span class="sep c-coral">&#10022;</span><a href="#">Stand-up</a><span class="sep c-gold">&#10022;</span><a href="#" class="outline-word">Festival</a><span class="sep c-pink">&#10022;</span><a href="#">Aile</a><span class="sep c-coral">&#10022;</span><a href="#" class="outline-word">Spor</a><span class="sep c-gold">&#10022;</span></div></nav>
+</header>
+<main>
+    <section class="hero-search photo" style="background-image:linear-gradient(180deg,rgba(17,17,19,.6),rgba(17,17,19,.88)),url('../../src/main/resources/static/images/hero-konser.jpg')">
+        <div class="container">
+            <p class="eyebrow">Konser · Tiyatro · Stand-up · Festival</p>
+            <h1>Bu akşam <span class="hl-gold">nereye?</span></h1>
+            <p class="hero-text">Etkinlikleri keşfet, koltuğunu seç, biletini al. Takip ettiğin sanatçı yeni bir etkinlik açtığında ilk sen haberdar ol.</p>
+            <form class="searchbar">
+                <label class="sb-field"><small>Ne arıyorsun?</small><input type="search" placeholder="Sanatçı, etkinlik veya mekan"></label>
+                <label class="sb-field"><small>Şehir</small><select><option>Tüm şehirler</option></select></label>
+                <label class="sb-field"><small>Tarih</small><select><option>Tüm tarihler</option></select></label>
+                <button class="sb-btn" type="button">Ara</button>
+            </form>
+            <div class="chips"><a href="#">Bu akşam</a><a href="#">Yarın</a><a href="#">Hafta sonu</a><a href="#">Ücretsiz</a></div>
+        </div>
+    </section>
+
+    <section class="section pattern-eq">
+        <div class="container">
+            <div class="section-head"><h2>Kategoriler</h2><span class="muted">Bu akşam ne izlemek istersin?</span></div>
+            <div class="category-grid">
+                <a href="#" class="category-tile photo c-pink" style="background-image:url('../../src/main/resources/static/images/kategori-konser.jpg')"><span class="tile-no">01</span><span class="tile-name">Konser</span></a>
+                <a href="#" class="category-tile photo c-coral" style="background-image:url('../../src/main/resources/static/images/kategori-tiyatro.jpg')"><span class="tile-no">02</span><span class="tile-name">Tiyatro</span></a>
+                <a href="#" class="category-tile photo c-gold" style="background-image:url('../../src/main/resources/static/images/kategori-standup.jpg')"><span class="tile-no">03</span><span class="tile-name">Stand-up</span></a>
+                <a href="#" class="category-tile photo c-pink" style="background-image:url('../../src/main/resources/static/images/kategori-festival.jpg')"><span class="tile-no">04</span><span class="tile-name">Festival</span></a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-charcoal">
+        <div class="container">
+            <div class="section-head"><h2>Öne çıkanlar</h2><a href="#">Tümünü gör →</a></div>
+            <div class="event-cards">
+                <article class="event-card c-pink">
+                    <div class="event-photo photo" style="background-image:url('../../src/main/resources/static/images/giris-sahne.jpg')"><div class="event-date"><b>21</b><small>ARA</small></div></div>
+                    <div class="event-body">
+                        <div class="event-cat">Konser</div>
+                        <h3>Gece Yarısı Caz</h3>
+                        <div class="event-venue">Liman Sahnesi · İzmir</div>
+                        <div class="event-foot"><span class="event-price"><b>₺450</b>'den</span><a href="#" class="btn btn-accent btn-sm">Bilet al</a></div>
+                    </div>
+                </article>
+                <article class="event-card c-coral">
+                    <div class="event-photo photo" style="background-image:url('../../src/main/resources/static/images/kategori-tiyatro.jpg')"><div class="event-date"><b>27</b><small>ARA</small></div></div>
+                    <div class="event-body">
+                        <div class="event-cat">Tiyatro</div>
+                        <h3>Hamlet</h3>
+                        <div class="event-venue">Gar Sahnesi · Ankara</div>
+                        <div class="event-foot"><span class="event-price"><b>₺320</b>'den</span><a href="#" class="btn btn-accent btn-sm">Bilet al</a></div>
+                    </div>
+                </article>
+                <article class="event-card c-gold">
+                    <div class="event-photo photo" style="background-image:url('../../src/main/resources/static/images/kategori-standup.jpg')"><div class="event-date"><b>03</b><small>OCA</small></div></div>
+                    <div class="event-body">
+                        <div class="event-cat">Stand-up</div>
+                        <h3>Kahkaha Gecesi</h3>
+                        <div class="event-venue">Moda Kulüp · İstanbul</div>
+                        <div class="event-foot"><span class="event-price"><b>₺380</b>'den</span><a href="#" class="btn btn-accent btn-sm">Bilet al</a></div>
+                    </div>
+                </article>
+                <article class="event-card c-pink">
+                    <div class="event-photo photo" style="background-image:url('../../src/main/resources/static/images/kategori-festival.jpg')"><div class="event-date"><b>10</b><small>OCA</small></div></div>
+                    <div class="event-body">
+                        <div class="event-cat">Festival</div>
+                        <h3>Kış Festivali</h3>
+                        <div class="event-venue">Fuar Alanı · Bursa</div>
+                        <div class="event-foot"><span class="event-price"><b>₺600</b>'den</span><a href="#" class="btn btn-accent btn-sm">Bilet al</a></div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="section pattern-dots-light">
+        <div class="container">
+            <div class="section-head"><h2>Nasıl çalışır?</h2></div>
+            <div class="steps">
+                <div class="step c-pink"><span class="step-no">1</span><h3>Etkinliği bul</h3><p>Şehre, tarihe, kategoriye ya da sanatçıya göre ara.</p></div>
+                <div class="step c-coral"><span class="step-no">2</span><h3>Koltuğunu seç</h3><p>Seçtiğin koltuk 10 dakika boyunca sana ayrılır.</p></div>
+                <div class="step c-gold"><span class="step-no">3</span><h3>Biletini al</h3><p>Biletin, benzersiz koduyla Biletlerim sayfanda seni bekler.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-charcoal">
+        <div class="container">
+            <div class="section-head"><h2>Yaklaşan etkinlikler</h2><a href="#">Tümünü gör →</a></div>
+            <div class="event-list">
+                <div class="event-row c-pink">
+                    <div class="row-date"><b>21</b><small>ARA · PAZ</small></div>
+                    <div class="thumb photo" style="background-image:url('../../src/main/resources/static/images/giris-sahne.jpg')"></div>
+                    <div><div class="event-cat">Konser</div><h3>Gece Yarısı Caz</h3><div class="event-venue">Liman Sahnesi · İzmir · 21:00</div></div>
+                    <a href="#" class="btn btn-ink btn-sm">Bilet al</a>
+                </div>
+                <div class="event-row c-coral">
+                    <div class="row-date"><b>27</b><small>ARA · CMT</small></div>
+                    <div class="thumb photo" style="background-image:url('../../src/main/resources/static/images/kategori-tiyatro.jpg')"></div>
+                    <div><div class="event-cat">Tiyatro</div><h3>Hamlet</h3><div class="event-venue">Gar Sahnesi · Ankara · 20:30</div></div>
+                    <a href="#" class="btn btn-ink btn-sm">Bilet al</a>
+                </div>
+                <div class="event-row c-gold">
+                    <div class="row-date"><b>03</b><small>OCA · CMT</small></div>
+                    <div class="thumb photo" style="background-image:url('../../src/main/resources/static/images/kategori-standup.jpg')"></div>
+                    <div><div class="event-cat">Stand-up</div><h3>Kahkaha Gecesi</h3><div class="event-venue">Moda Kulüp · İstanbul · 21:30</div></div>
+                    <a href="#" class="btn btn-ink btn-sm">Bilet al</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-band">
+        <div class="container"><h2>Sevdiğin sanatçıyı takip et, ilk sen duy.</h2><a href="#" class="btn btn-ink">Hemen kayıt ol</a></div>
+    </section>
+</main>
+<footer class="site-footer"><span class="logo-sm">EVENTIFY<span>.</span></span><span>Etkinlik · Bilet · Sanatçı takibi</span><span>YDG Dönem Sonu Projesi</span></footer>
+</body>
+</html>

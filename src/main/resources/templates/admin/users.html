@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Kullanıcılar')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-coral">Admin</span>
+            <h1 id="panel-title">Kullanıcılar</h1>
+            <p>Toplam <strong th:text="${#lists.size(users)}" id="user-count">0</strong> kullanıcı</p>
+        </div>
+    </section>
+
+    <section class="panel-body pattern-dots-light">
+        <div class="container">
+            <a th:href="@{/admin}" class="back-link">← Admin paneline dön</a>
+
+            <div th:if="${success}" class="alert alert-success" id="flash-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-error" id="flash-error" th:text="${error}"></div>
+
+            <div class="table-wrap" style="margin-top: 18px;">
+                <table class="data-table" id="users-table">
+                    <thead>
+                    <tr>
+                        <th>Ad soyad</th>
+                        <th>E-posta</th>
+                        <th>Rol</th>
+                        <th>Durum</th>
+                        <th>Kayıt</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="u : ${users}" th:id="'user-row-' + ${u.id}" th:with="self=${u.email == currentEmail}">
+                        <td>
+                            <strong th:text="${u.fullName}">Ad Soyad</strong>
+                            <span th:if="${self}" class="you-tag">Sen</span>
+                        </td>
+                        <td th:text="${u.email}">ornek@mail.com</td>
+                        <td>
+                            <form th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post" class="inline-form">
+                                <select name="role" th:id="'role-select-' + ${u.id}" th:disabled="${self}">
+                                    <option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${r == u.role}">USER</option>
+                                </select>
+                                <button type="submit" class="btn btn-ink btn-xs" th:id="'role-save-' + ${u.id}" th:disabled="${self}">Kaydet</button>
+                            </form>
+                        </td>
+                        <td>
+                            <span class="status" th:classappend="${u.locked} ? 'status-locked' : 'status-active'"
+                                  th:text="${u.locked} ? 'Kilitli' : 'Aktif'">Aktif</span>
+                        </td>
+                        <td th:text="${#temporals.format(u.createdAt, 'dd.MM.yyyy')}">01.01.2026</td>
+                        <td>
+                            <form th:unless="${u.locked}" th:action="@{/admin/users/{id}/lock(id=${u.id})}" method="post" class="inline-form">
+                                <button type="submit" class="btn btn-outline btn-xs" th:id="'lock-' + ${u.id}" th:disabled="${self}">Kilitle</button>
+                            </form>
+                            <form th:if="${u.locked}" th:action="@{/admin/users/{id}/unlock(id=${u.id})}" method="post" class="inline-form">
+                                <button type="submit" class="btn btn-accent btn-xs" th:id="'unlock-' + ${u.id}">Kilidi aç</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

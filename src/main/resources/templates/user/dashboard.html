@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Hesabım')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-pink" th:text="${currentUser != null ? currentUser.role : 'USER'}">USER</span>
+            <h1 id="panel-title">Hesabım</h1>
+            <p>Hoş geldin, <strong th:text="${currentUser?.fullName}">Kullanıcı</strong></p>
+        </div>
+    </section>
+
+    <section class="panel-body pattern-dots-light">
+        <div class="container">
+            <div class="tile-grid">
+                <a th:href="@{/me/profile}" class="tile tile-link c-gold" id="tile-profile">
+                    <span class="tile-no">01</span>
+                    <h3>Profilim</h3>
+                    <p>Ad soyad ve e-posta bilgilerini güncelle.</p>
+                    <span class="go">Aç →</span>
+                </a>
+                <a th:href="@{/me/password}" class="tile tile-link c-coral" id="tile-password">
+                    <span class="tile-no">02</span>
+                    <h3>Şifre değiştir</h3>
+                    <p>Mevcut şifreni doğrulayıp yeni şifre belirle.</p>
+                    <span class="go">Aç →</span>
+                </a>
+                <article class="tile c-pink">
+                    <span class="tile-no">03</span>
+                    <h3>Etkinlik ara</h3>
+                    <p>Tarih, şehir, kategori ve sanatçıya göre etkinlik bul.</p>
+                    <span class="soon">Yakında</span>
+                </article>
+                <article class="tile c-coral">
+                    <span class="tile-no">04</span>
+                    <h3>Biletlerim</h3>
+                    <p>Aktif ve geçmiş biletlerini görüntüle.</p>
+                    <span class="soon">Yakında</span>
+                </article>
+                <article class="tile c-gold">
+                    <span class="tile-no">05</span>
+                    <h3>Takip ettiklerim</h3>
+                    <p>Takip ettiğin sanatçılar ve kategoriler.</p>
+                    <span class="soon">Yakında</span>
+                </article>
+                <article class="tile c-pink">
+                    <span class="tile-no">06</span>
+                    <h3>Bildirimler</h3>
+                    <p>Takip ettiklerinden gelen yeni etkinlik haberleri.</p>
+                    <span class="soon">Yakında</span>
+                </article>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

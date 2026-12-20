@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Organizatör Paneli')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-gold">Organizatör</span>
+            <h1 id="panel-title">Organizatör paneli</h1>
+            <p>Hoş geldin, <strong th:text="${currentUser?.fullName}">Organizatör</strong></p>
+        </div>
+    </section>
+
+    <section class="panel-body pattern-dots-light">
+        <div class="container">
+            <div class="tile-grid">
+                <article class="tile c-pink">
+                    <span class="tile-no">01</span>
+                    <h3>Etkinliklerim</h3>
+                    <p>Etkinlik oluştur, düzenle veya iptal et.</p>
+                    <span class="soon">Yakında</span>
+                </article>
+                <article class="tile c-coral">
+                    <span class="tile-no">02</span>
+                    <h3>Sanatçılar</h3>
+                    <p>Sanatçı profillerini etkinliklerinle eşleştir.</p>
+                    <span class="soon">Yakında</span>
+                </article>
+                <article class="tile c-gold">
+                    <span class="tile-no">03</span>
+                    <h3>Mekan ve koltuklar</h3>
+                    <p>Salon, blok ve sıra bazlı koltuk planı oluştur.</p>
+                    <span class="soon">Yakında</span>
+                </article>
+                <article class="tile c-pink">
+                    <span class="tile-no">04</span>
+                    <h3>Satışlar</h3>
+                    <p>Kendi etkinliklerinin bilet satışlarını izle.</p>
+                    <span class="soon">Yakında</span>
+                </article>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

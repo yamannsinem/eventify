@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Ana Sayfa')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="hero-search photo">
+        <div class="container">
+            <p class="eyebrow">Konser · Tiyatro · Stand-up · Festival</p>
+            <h1>Bu akşam <span class="hl-gold">nereye?</span></h1>
+            <p class="hero-text">Etkinlikleri keşfet, koltuğunu seç, biletini al. Takip ettiğin sanatçı yeni bir etkinlik açtığında ilk sen haberdar ol.</p>
+
+            <form class="searchbar" th:action="@{/}" method="get" role="search">
+                <label class="sb-field">
+                    <small>Ne arıyorsun?</small>
+                    <input type="search" name="q" placeholder="Sanatçı, etkinlik veya mekan" id="hero-search-input">
+                </label>
+                <label class="sb-field">
+                    <small>Şehir</small>
+                    <select name="city" id="hero-city">
+                        <option value="">Tüm şehirler</option>
+                        <option>İstanbul</option>
+                        <option>Ankara</option>
+                        <option>İzmir</option>
+                        <option>Bursa</option>
+                    </select>
+                </label>
+                <label class="sb-field">
+                    <small>Tarih</small>
+                    <select name="when" id="hero-when">
+                        <option value="">Tüm tarihler</option>
+                        <option value="today">Bu akşam</option>
+                        <option value="tomorrow">Yarın</option>
+                        <option value="weekend">Hafta sonu</option>
+                    </select>
+                </label>
+                <button type="submit" class="sb-btn" id="hero-search-button">Ara</button>
+            </form>
+
+            <div class="chips">
+                <a href="#">Bu akşam</a>
+                <a href="#">Yarın</a>
+                <a href="#">Hafta sonu</a>
+                <a href="#">Ücretsiz</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section pattern-eq">
+        <div class="container">
+            <div class="section-head">
+                <h2>Kategoriler</h2>
+                <span class="muted">Bu akşam ne izlemek istersin?</span>
+            </div>
+            <div class="category-grid">
+                <a href="#" class="category-tile photo tile-konser c-pink"><span class="tile-no">01</span><span class="tile-name">Konser</span></a>
+                <a href="#" class="category-tile photo tile-tiyatro c-coral"><span class="tile-no">02</span><span class="tile-name">Tiyatro</span></a>
+                <a href="#" class="category-tile photo tile-standup c-gold"><span class="tile-no">03</span><span class="tile-name">Stand-up</span></a>
+                <a href="#" class="category-tile photo tile-festival c-pink"><span class="tile-no">04</span><span class="tile-name">Festival</span></a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section pattern-dots-dark">
+        <div class="container">
+            <div class="section-head">
+                <h2>Nasıl çalışır?</h2>
+            </div>
+            <div class="steps">
+                <div class="step c-pink">
+                    <span class="step-no">1</span>
+                    <h3>Etkinliği bul</h3>
+                    <p>Şehre, tarihe, kategoriye ya da sanatçıya göre ara.</p>
+                </div>
+                <div class="step c-coral">
+                    <span class="step-no">2</span>
+                    <h3>Koltuğunu seç</h3>
+                    <p>Seçtiğin koltuk 10 dakika boyunca sana ayrılır.</p>
+                </div>
+                <div class="step c-gold">
+                    <span class="step-no">3</span>
+                    <h3>Biletini al</h3>
+                    <p>Biletin, benzersiz koduyla Biletlerim sayfanda seni bekler.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-band">
+        <div class="container">
+            <h2>Sevdiğin sanatçıyı takip et, ilk sen duy.</h2>
+            <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn btn-ink" id="hero-register">Hemen kayıt ol</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/dashboard}" class="btn btn-ink" id="hero-dashboard">Paneline git</a>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
