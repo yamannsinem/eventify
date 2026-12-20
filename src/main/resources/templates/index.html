@@ -5,7 +5,7 @@
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
 
-<main>
+<main th:fragment="homeContent">
     <section class="hero-search photo">
         <div class="container">
             <p class="eyebrow">Konser · Tiyatro · Stand-up · Festival</p>
@@ -48,38 +48,38 @@
         </div>
     </section>
 
-    <section class="section pattern-eq">
+    <section class="section" id="kategoriler">
         <div class="container">
             <div class="section-head">
                 <h2>Kategoriler</h2>
                 <span class="muted">Bu akşam ne izlemek istersin?</span>
             </div>
             <div class="category-grid">
-                <a href="#" class="category-tile photo tile-konser c-pink"><span class="tile-no">01</span><span class="tile-name">Konser</span></a>
-                <a href="#" class="category-tile photo tile-tiyatro c-coral"><span class="tile-no">02</span><span class="tile-name">Tiyatro</span></a>
-                <a href="#" class="category-tile photo tile-standup c-gold"><span class="tile-no">03</span><span class="tile-name">Stand-up</span></a>
-                <a href="#" class="category-tile photo tile-festival c-pink"><span class="tile-no">04</span><span class="tile-name">Festival</span></a>
+                <a href="#" class="category-tile photo tile-konser c-pink reveal"><span class="tile-no">01</span><span class="tile-name">Konser</span></a>
+                <a href="#" class="category-tile photo tile-tiyatro c-coral reveal"><span class="tile-no">02</span><span class="tile-name">Tiyatro</span></a>
+                <a href="#" class="category-tile photo tile-standup c-gold reveal"><span class="tile-no">03</span><span class="tile-name">Stand-up</span></a>
+                <a href="#" class="category-tile photo tile-festival c-pink reveal"><span class="tile-no">04</span><span class="tile-name">Festival</span></a>
             </div>
         </div>
     </section>
 
-    <section class="section pattern-dots-dark">
+    <section class="section section-dots">
         <div class="container">
             <div class="section-head">
                 <h2>Nasıl çalışır?</h2>
             </div>
             <div class="steps">
-                <div class="step c-pink">
+                <div class="step c-pink reveal">
                     <span class="step-no">1</span>
                     <h3>Etkinliği bul</h3>
                     <p>Şehre, tarihe, kategoriye ya da sanatçıya göre ara.</p>
                 </div>
-                <div class="step c-coral">
+                <div class="step c-coral reveal">
                     <span class="step-no">2</span>
                     <h3>Koltuğunu seç</h3>
                     <p>Seçtiğin koltuk 10 dakika boyunca sana ayrılır.</p>
                 </div>
-                <div class="step c-gold">
+                <div class="step c-gold reveal">
                     <span class="step-no">3</span>
                     <h3>Biletini al</h3>
                     <p>Biletin, benzersiz koduyla Biletlerim sayfanda seni bekler.</p>
@@ -91,8 +91,8 @@
     <section class="cta-band">
         <div class="container">
             <h2>Sevdiğin sanatçıyı takip et, ilk sen duy.</h2>
-            <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn btn-ink" id="hero-register">Hemen kayıt ol</a>
-            <a sec:authorize="isAuthenticated()" th:href="@{/dashboard}" class="btn btn-ink" id="hero-dashboard">Paneline git</a>
+            <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn" id="hero-register">Hemen kayıt ol</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/me}" class="btn" id="hero-account">Hesabıma git</a>
         </div>
     </section>
 </main>

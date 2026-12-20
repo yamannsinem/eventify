@@ -14,7 +14,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/login", "/register", "/error",
+                        .requestMatchers("/", "/login", "/register", "/error", "/destek", "/iletisim",
                                 "/css/**", "/js/**", "/images/**", "/fonts/**", "/actuator/health").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/organizer/**").hasAnyRole("ORGANIZER", "ADMIN")
@@ -22,7 +22,7 @@ public class SecurityConfig {
                 .formLogin(form -> form
                         .loginPage("/login")
                         .usernameParameter("email")
-                        .defaultSuccessUrl("/dashboard", true)
+                        .defaultSuccessUrl("/", false)
                         .failureUrl("/login?error")
                         .permitAll())
                 .logout(logout -> logout

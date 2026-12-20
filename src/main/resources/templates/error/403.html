@@ -4,12 +4,12 @@
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
 
-<main class="error-page pattern-confetti">
+<main class="error-page">
     <div class="error-card">
         <div class="error-code"><span>4</span><span>0</span><span>3</span></div>
         <h1 id="forbidden-title">Erişim engellendi</h1>
         <p class="muted">Bu sayfayı görüntüleme yetkin yok.</p>
-        <a th:href="@{/dashboard}" class="btn btn-ink" id="back-to-dashboard">Panelime dön</a>
+        <a th:href="@{/}" class="btn btn-accent" id="back-to-home">Ana sayfaya dön</a>
     </div>
 </main>
 

@@ -2,13 +2,9 @@ package com.eventify.common.web;
 
 import com.eventify.user.UserRepository;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Controller
 public class PageController {
@@ -24,19 +20,9 @@ public class PageController {
         return "index";
     }
 
-    @GetMapping("/dashboard")
-    public String dashboard(Authentication authentication) {
-        Set<String> roles = authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .collect(Collectors.toSet());
-
-        if (roles.contains("ROLE_ADMIN")) {
-            return "redirect:/admin";
-        }
-        if (roles.contains("ROLE_ORGANIZER")) {
-            return "redirect:/organizer";
-        }
-        return "redirect:/me";
+    @GetMapping("/destek")
+    public String support() {
+        return "support/destek";
     }
 
     @GetMapping("/admin")

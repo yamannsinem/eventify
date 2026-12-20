@@ -13,14 +13,14 @@
         </div>
     </section>
 
-    <section class="panel-body pattern-dots-light">
+    <section class="panel-body">
         <div class="container">
             <a th:href="@{/admin}" class="back-link">← Admin paneline dön</a>
 
             <div th:if="${success}" class="alert alert-success" id="flash-success" th:text="${success}"></div>
             <div th:if="${error}" class="alert alert-error" id="flash-error" th:text="${error}"></div>
 
-            <div class="table-wrap" style="margin-top: 18px;">
+            <div class="table-wrap">
                 <table class="data-table" id="users-table">
                     <thead>
                     <tr>

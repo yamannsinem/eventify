@@ -1,45 +1,60 @@
 <!DOCTYPE html>
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Kayıt Ol')}"></head>
-<body>
-<header th:replace="~{fragments/layout :: navbar}"></header>
+<body class="has-drawer">
 
-<main class="auth">
-    <aside class="auth-poster photo poster-register">
-        <p class="eyebrow">Aramıza katıl</p>
-        <h1>Takip et.<br><span class="hl-coral">Kaçırma.</span></h1>
-        <p>Sevdiğin sanatçıları takip et, yeni bir etkinlik açıldığında ilk sen haberdar ol.</p>
-    </aside>
+<a th:href="@{/}" class="drawer-backdrop" aria-label="Kapat"></a>
 
-    <section class="auth-side pattern-confetti">
-        <div class="auth-card c-coral">
-            <h2>Kayıt ol</h2>
+<div class="drawer-brand" aria-hidden="true">
+    <span class="logo">EVENTIFY<span>.</span></span>
+</div>
 
-            <form th:action="@{/register}" th:object="${form}" method="post" class="form" novalidate>
-                <label for="fullName">Ad soyad</label>
-                <input type="text" id="fullName" th:field="*{fullName}" placeholder="Adın ve soyadın">
-                <small class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}" id="fullName-error"></small>
+<aside class="drawer" role="dialog" aria-labelledby="drawer-title">
+    <div class="drawer-head">
+        <a class="logo" th:href="@{/}">EVENTIFY<span>.</span></a>
+        <a th:href="@{/}" class="drawer-close" id="drawer-close" aria-label="Kapat">&times;</a>
+    </div>
 
-                <label for="email">E-posta</label>
-                <input type="email" id="email" th:field="*{email}" placeholder="ornek@mail.com">
-                <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}" id="email-error"></small>
+    <h1 id="drawer-title">Hesap oluştur</h1>
+    <p class="lead">Sevdiğin sanatçıları takip et, hiçbir etkinliği kaçırma.</p>
 
-                <label for="password">Şifre</label>
-                <input type="password" id="password" th:field="*{password}" placeholder="En az 8 karakter">
-                <small class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}" id="password-error"></small>
-
-                <label for="confirmPassword">Şifre tekrarı</label>
-                <input type="password" id="confirmPassword" th:field="*{confirmPassword}" placeholder="Şifreni tekrar yaz">
-                <small class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}" id="confirmPassword-error"></small>
-
-                <button type="submit" class="btn btn-accent btn-block" id="register-button">Kayıt ol</button>
-            </form>
-
-            <p class="switch-link">Zaten hesabın var mı? <a th:href="@{/login}" id="go-login">Giriş yap</a></p>
+    <form th:action="@{/register}" th:object="${form}" method="post" class="form-float" novalidate>
+        <div class="field">
+            <input type="text" id="fullName" th:field="*{fullName}" placeholder=" " autocomplete="name">
+            <label for="fullName">Ad soyad</label>
+            <small class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}" id="fullName-error"></small>
         </div>
-    </section>
-</main>
 
-<footer th:replace="~{fragments/layout :: footer}"></footer>
+        <div class="field">
+            <input type="email" id="email" th:field="*{email}" placeholder=" " autocomplete="email">
+            <label for="email">E-posta</label>
+            <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}" id="email-error"></small>
+        </div>
+
+        <div class="field has-password">
+            <input type="password" id="password" th:field="*{password}" placeholder=" " autocomplete="new-password">
+            <label for="password">Şifre (en az 8 karakter)</label>
+            <button type="button" class="password-toggle" data-target="password">Göster</button>
+            <small class="field-error" th:if="${#fields.hasErrors('password')}" th:text="${#fields.errors('password')[0]}" id="password-error"></small>
+        </div>
+
+        <div class="field">
+            <input type="password" id="confirmPassword" th:field="*{confirmPassword}" placeholder=" " autocomplete="new-password">
+            <label for="confirmPassword">Şifre tekrarı</label>
+            <small class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}" id="confirmPassword-error"></small>
+        </div>
+
+        <button type="submit" class="btn btn-accent btn-block" id="register-button">Kayıt ol</button>
+    </form>
+
+    <p class="auth-legal">Kayıt olarak <a th:href="@{/destek#kosullar}">kullanım koşullarını</a> kabul etmiş olursun.</p>
+    <p class="drawer-switch">Zaten hesabın var mı? <a th:href="@{/login}" id="go-login">Giriş yap</a></p>
+</aside>
+
+<div class="page-behind" inert aria-hidden="true">
+    <header th:replace="~{fragments/layout :: navbar}"></header>
+    <main th:replace="~{index :: homeContent}"></main>
+</div>
+
 </body>
 </html>

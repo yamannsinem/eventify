@@ -5,7 +5,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title} + ' | eventify'">eventify</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/favicon.svg}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script>document.documentElement.classList.add("js");</script>
+    <script th:src="@{/js/app.js}" defer></script>
 </head>
 <body>
 
@@ -18,35 +21,83 @@
         </form>
 
         <nav class="account">
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" id="nav-admin">Admin</a>
-            <a sec:authorize="hasAnyRole('ORGANIZER','ADMIN')" th:href="@{/organizer}" id="nav-organizer">Organizatör</a>
-            <a sec:authorize="isAuthenticated()" th:href="@{/me}" id="nav-me">Hesabım</a>
-            <a sec:authorize="isAnonymous()" th:href="@{/login}" id="nav-login">Giriş</a>
+            <a sec:authorize="isAnonymous()" th:href="@{/login}" id="nav-login">Giriş yap</a>
             <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn btn-accent btn-sm" id="nav-register">Kayıt ol</a>
-            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="inline">
-                <button type="submit" class="btn btn-outline-light btn-sm" id="logout-button">Çıkış</button>
-            </form>
+
+            <details sec:authorize="isAuthenticated()" class="user-menu" id="user-menu">
+                <summary id="user-menu-toggle">
+                    <span class="avatar" th:text="${navUser != null ? #strings.substring(navUser.fullName, 0, 1) : 'E'}">A</span>
+                    <span class="user-name" th:text="${navUser != null ? navUser.fullName : #authentication.name}">Ad Soyad</span>
+                </summary>
+                <div class="menu-panel">
+                    <div class="menu-head">
+                        <strong th:text="${navUser != null ? navUser.fullName : 'Hesabım'}">Ad Soyad</strong>
+                        <small th:text="${#authentication.name}">ornek@mail.com</small>
+                        <span th:if="${navUser != null}" class="role-tag" th:text="${navUser.role}">USER</span>
+                    </div>
+                    <a th:href="@{/me}" id="menu-account">Hesabım</a>
+                    <a th:href="@{/me/profile}" id="menu-profile">Profilim</a>
+                    <a th:href="@{/me/password}" id="menu-password">Şifre değiştir</a>
+                    <a sec:authorize="hasAnyRole('ORGANIZER','ADMIN')" th:href="@{/organizer}" id="menu-organizer">Organizatör paneli</a>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" id="menu-admin">Admin paneli</a>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}" id="menu-users">Kullanıcılar</a>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" id="logout-button">Çıkış yap</button>
+                    </form>
+                </div>
+            </details>
         </nav>
     </div>
 
-    <nav class="marquee" aria-label="Kategoriler">
-        <div class="marquee-track">
-            <th:block th:each="i : ${#numbers.sequence(1, 4)}">
-                <a href="#">Konser</a><span class="sep c-pink" aria-hidden="true">&#10022;</span>
-                <a href="#" class="outline-word">Tiyatro</a><span class="sep c-coral" aria-hidden="true">&#10022;</span>
-                <a href="#">Stand-up</a><span class="sep c-gold" aria-hidden="true">&#10022;</span>
-                <a href="#" class="outline-word">Festival</a><span class="sep c-pink" aria-hidden="true">&#10022;</span>
-                <a href="#">Aile</a><span class="sep c-coral" aria-hidden="true">&#10022;</span>
-                <a href="#" class="outline-word">Spor</a><span class="sep c-gold" aria-hidden="true">&#10022;</span>
-            </th:block>
+    <nav class="catbar" aria-label="Kategoriler">
+        <div class="catbar-inner">
+            <a th:href="@{/#kategoriler}">Konser</a>
+            <a th:href="@{/#kategoriler}">Tiyatro</a>
+            <a th:href="@{/#kategoriler}">Stand-up</a>
+            <a th:href="@{/#kategoriler}">Festival</a>
+            <a th:href="@{/#kategoriler}">Aile</a>
+            <a th:href="@{/#kategoriler}">Spor</a>
         </div>
     </nav>
 </header>
 
 <footer th:fragment="footer" class="site-footer">
-    <span class="logo-sm">EVENTIFY<span>.</span></span>
-    <span>Etkinlik · Bilet · Sanatçı takibi</span>
-    <span>YDG Dönem Sonu Projesi</span>
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <a class="logo" th:href="@{/}">EVENTIFY<span>.</span></a>
+            <p>Konser, tiyatro, stand-up ve festival biletleri tek yerde. Sevdiğin sanatçıyı takip et, yeni etkinliklerden ilk sen haberdar ol.</p>
+        </div>
+
+        <div class="footer-col">
+            <h4>Keşfet</h4>
+            <a th:href="@{/#kategoriler}">Konser</a>
+            <a th:href="@{/#kategoriler}">Tiyatro</a>
+            <a th:href="@{/#kategoriler}">Stand-up</a>
+            <a th:href="@{/#kategoriler}">Festival</a>
+        </div>
+
+        <div class="footer-col">
+            <h4>Hesap</h4>
+            <a sec:authorize="isAnonymous()" th:href="@{/login}">Giriş yap</a>
+            <a sec:authorize="isAnonymous()" th:href="@{/register}">Kayıt ol</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/me}">Hesabım</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/me/profile}">Profilim</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/me/password}">Şifre değiştir</a>
+        </div>
+
+        <div class="footer-col">
+            <h4>Destek</h4>
+            <a th:href="@{/destek#sss}" id="footer-faq">Sık sorulan sorular</a>
+            <a th:href="@{/iletisim}" id="footer-contact">İletişim</a>
+            <a th:href="@{/destek#gizlilik}">Gizlilik</a>
+            <a th:href="@{/destek#kosullar}">Kullanım koşulları</a>
+        </div>
+    </div>
+
+    <div class="container footer-bottom">
+        <span>© 2026 eventify. Tüm hakları saklıdır.</span>
+        <span>Design by <strong>Sinem Yaman</strong></span>
+    </div>
 </footer>
 
 </body>

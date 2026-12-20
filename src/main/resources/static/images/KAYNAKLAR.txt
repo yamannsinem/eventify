@@ -1,11 +1,10 @@
 Bu klasördeki fotoğraflar Unsplash'ten alınmıştır ve Unsplash Lisansı
 (https://unsplash.com/license) ile ücretsiz kullanılabilir.
 
-hero-konser.jpg          https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3
+hero-konser.jpg          https://images.unsplash.com/photo-1514525253161-7a46d19cd819
 kategori-konser.jpg      https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec
 kategori-tiyatro.jpg     https://images.unsplash.com/photo-1503095396549-807759245b35
 kategori-standup.jpg     https://images.unsplash.com/photo-1516280440614-37939bbacd81
 kategori-festival.jpg    https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3
 giris-sahne.jpg          https://images.unsplash.com/photo-1459749411175-04bf5292ceea
-kayit-kalabalik.jpg      https://images.unsplash.com/photo-1540039155733-5bb30b53aa14
 panel-isiklar.jpg        https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b

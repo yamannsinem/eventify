@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Destek')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <p class="eyebrow">Yardım merkezi</p>
+            <h1 id="panel-title">Destek</h1>
+            <p>Aklına takılan bir şey mi var? Cevabı büyük ihtimalle burada.</p>
+        </div>
+    </section>
+
+    <section class="panel-body">
+        <div class="container">
+            <section id="sss" class="support-block">
+                <div class="section-head">
+                    <h2>Sık sorulan sorular</h2>
+                </div>
+                <details class="faq reveal">
+                    <summary>Bilet nasıl alırım?</summary>
+                    <p>Etkinliği bul, seansını ve koltuğunu seç, ödemeyi tamamla. Biletin Biletlerim sayfanda görünür.</p>
+                </details>
+                <details class="faq reveal">
+                    <summary>Seçtiğim koltuk ne kadar süre bana ayrılır?</summary>
+                    <p>10 dakika. Bu sürede ödemeyi tamamlamazsan koltuk tekrar satışa açılır.</p>
+                </details>
+                <details class="faq reveal">
+                    <summary>Biletimi iptal edebilir miyim?</summary>
+                    <p>Etkinlik başlamadan önce Biletlerim sayfasından iptal edebilirsin.</p>
+                </details>
+                <details class="faq reveal">
+                    <summary>Sanatçı takibi ne işe yarar?</summary>
+                    <p>Takip ettiğin sanatçı ya da kategoride yeni bir etkinlik açıldığında bildirim alırsın.</p>
+                </details>
+                <details class="faq reveal">
+                    <summary>Giriş yapamıyorum, ne yapmalıyım?</summary>
+                    <p>E-posta adresini ve şifreni kontrol et. Hesabın yönetici tarafından kilitlenmiş olabilir, bu durumda <a th:href="@{/iletisim}">İletişim</a> sayfasından bize yaz.</p>
+                </details>
+                <details class="faq reveal">
+                    <summary>Etkinliğimi nasıl yayınlarım?</summary>
+                    <p>Organizatör hesabınla Organizatör panelinden etkinlik oluşturursun. Admin onayladıktan sonra etkinlik yayına çıkar.</p>
+                </details>
+            </section>
+
+            <section id="gizlilik" class="support-block">
+                <div class="section-head">
+                    <h2>Gizlilik</h2>
+                </div>
+                <p class="text-block">Kayıt olurken yalnızca adını ve e-posta adresini alıyoruz. Şifren düz metin olarak değil, BCrypt ile hash'lenmiş olarak saklanır. Bilgilerin hesabını yönetmek ve biletlerini göstermek için kullanılır, üçüncü kişilerle paylaşılmaz.</p>
+            </section>
+
+            <section id="kosullar" class="support-block">
+                <div class="section-head">
+                    <h2>Kullanım koşulları</h2>
+                </div>
+                <p class="text-block">Hesabını başkasıyla paylaşmamalısın. Satın aldığın biletler kişiseldir. Kurallara aykırı kullanımda hesabın yönetici tarafından kilitlenebilir.</p>
+            </section>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

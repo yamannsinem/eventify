@@ -71,10 +71,10 @@ class AuthFlowIT {
     }
 
     @Test
-    @DisplayName("F-02: Doğru şifreyle giriş yapılır")
+    @DisplayName("F-02: Doğru şifreyle giriş yapılır ve ana sayfaya dönülür")
     void login_correctPassword() throws Exception {
         mockMvc.perform(formLogin("/login").userParameter("email").user("ayse@mail.com").password("Sifre1234"))
-                .andExpect(redirectedUrl("/dashboard"))
+                .andExpect(redirectedUrl("/"))
                 .andExpect(authenticated().withRoles("USER"));
     }
 
