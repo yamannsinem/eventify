@@ -58,6 +58,17 @@ pipeline {
             }
         }
 
+        stage('E2E Test') {
+            steps {
+                script { mvn('verify -DskipUnitTests=true -Dit.test=*E2E') }
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: 'target/failsafe-reports/TEST-*E2E.xml'
+                }
+            }
+        }
+
         stage('Deploy') {
             steps {
                 powershell '''
