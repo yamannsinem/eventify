@@ -1,25 +1,19 @@
-# Maven
 target/
 !.mvn/wrapper/maven-wrapper.jar
 
-# IDE
 .idea/
 *.iml
 .vscode/
 *.code-workspace
 
-# İşletim sistemi
 .DS_Store
 Thumbs.db
 
-# Loglar ve geçici dosyalar
 *.log
 logs/
 HELP.md
 
-# Gizli bilgiler (API anahtarı, şifreler)
 .env
 *.env
 
-# AI ajanı çıktıları (Jenkins arşivler)
 reports/

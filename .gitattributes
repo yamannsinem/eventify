@@ -1,3 +1,2 @@
-# Maven wrapper betikleri Windows ve Linux'ta doğru satır sonlarıyla çalışsın
 mvnw text eol=lf
 *.cmd text eol=crlf

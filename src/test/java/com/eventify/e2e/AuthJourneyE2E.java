@@ -66,6 +66,6 @@ class AuthJourneyE2E extends E2ETestBase {
         click("login-button");
 
         wait.until(ExpectedConditions.urlContains("/me/profile"));
-        assertEquals("Ayşe Yılmaz", waitFor("fullName").getAttribute("value"));
+        assertEquals("Ayşe Yılmaz", waitFor("fullName").getDomProperty("value"));
     }
 }
