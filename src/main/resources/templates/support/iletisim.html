@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('İletişim')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <p class="eyebrow">Bize ulaşın</p>
+            <h1 id="panel-title">İletişim</h1>
+            <p>Sorun, öneri ya da etkinliğinle ilgili bir talebin mi var? Bize yaz.</p>
+        </div>
+    </section>
+
+    <section class="panel-body">
+        <div class="container contact-layout">
+            <aside class="info-box c-gold reveal">
+                <h3>Nasıl yardımcı olabiliriz?</h3>
+                <p>Mesajını okuyup en geç bir iş günü içinde e-posta adresine dönüş yapıyoruz.</p>
+                <p>Cevabın belki zaten <a th:href="@{/destek#sss}">sık sorulan sorularda</a> vardır.</p>
+            </aside>
+
+            <div class="form-card c-coral reveal">
+                <h2>Mesaj gönder</h2>
+
+                <div th:if="${success}" class="alert alert-success" id="contact-success" th:text="${success}"></div>
+
+                <form th:action="@{/iletisim}" th:object="${form}" method="post" class="form" novalidate>
+                    <label for="name">Ad soyad</label>
+                    <input type="text" id="name" th:field="*{name}" autocomplete="name">
+                    <small class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}" id="name-error"></small>
+
+                    <label for="email">E-posta</label>
+                    <input type="email" id="email" th:field="*{email}" autocomplete="email">
+                    <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}" id="email-error"></small>
+
+                    <label for="subject">Konu</label>
+                    <input type="text" id="subject" th:field="*{subject}">
+                    <small class="field-error" th:if="${#fields.hasErrors('subject')}" th:errors="*{subject}" id="subject-error"></small>
+
+                    <label for="message">Mesajın</label>
+                    <textarea id="message" th:field="*{message}"></textarea>
+                    <small class="field-error" th:if="${#fields.hasErrors('message')}" th:text="${#fields.errors('message')[0]}" id="message-error"></small>
+
+                    <button type="submit" class="btn btn-accent" id="contact-button">Gönder</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -25,7 +25,7 @@ class SecurityAccessIT {
     private MockMvc mockMvc;
 
     @ParameterizedTest(name = "{0} herkese açık")
-    @ValueSource(strings = {"/", "/login", "/register", "/destek"})
+    @ValueSource(strings = {"/", "/login", "/register", "/destek", "/iletisim"})
     @DisplayName("Herkese açık sayfalar giriş yapmadan açılır")
     void publicPages_areOpen(String adres) throws Exception {
         mockMvc.perform(get(adres))

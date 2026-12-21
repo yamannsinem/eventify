@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Hata')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="error-page" th:with="kod=${status != null ? #strings.toString(status) : '500'}">
+    <div class="error-card">
+        <div class="error-code" aria-hidden="true">
+            <span th:text="${#strings.substring(kod, 0, 1)}">4</span><span th:text="${#strings.substring(kod, 1, 2)}">0</span><span th:text="${#strings.substring(kod, 2, 3)}">4</span>
+        </div>
+        <h1 id="error-title" th:text="${kod == '404'} ? 'Sayfa bulunamadı' : (${kod.startsWith('5')} ? 'Bir şeyler ters gitti' : 'Bir hata oluştu')">Sayfa bulunamadı</h1>
+        <p class="muted" th:text="${kod == '404'} ? 'Aradığın sayfa taşınmış ya da hiç var olmamış olabilir.' : 'Bunu düzeltmek için çalışıyoruz. Biraz sonra tekrar dene.'">Aradığın sayfa taşınmış ya da hiç var olmamış olabilir.</p>
+        <a th:href="@{/}" class="btn btn-accent" id="error-home">Ana sayfaya dön</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

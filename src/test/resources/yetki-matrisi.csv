@@ -9,3 +9,6 @@ ADMIN,/organizer,200
 ORGANIZER,/organizer,200
 USER,/organizer,403
 USER,/me,200
+ADMIN,/admin/messages,200
+ORGANIZER,/admin/messages,403
+USER,/admin/messages,403

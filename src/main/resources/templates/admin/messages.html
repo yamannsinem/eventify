@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mesajlar')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-coral">Admin</span>
+            <h1 id="panel-title">Mesajlar</h1>
+            <p><strong th:text="${unreadCount}" id="unread-count">0</strong> okunmamış mesaj var</p>
+        </div>
+    </section>
+
+    <section class="panel-body">
+        <div class="container">
+            <a th:href="@{/admin}" class="back-link">← Admin paneline dön</a>
+
+            <p th:if="${#lists.isEmpty(messages)}" class="hint" id="no-messages">Henüz mesaj yok.</p>
+
+            <div th:unless="${#lists.isEmpty(messages)}" class="table-wrap">
+                <table class="data-table" id="messages-table">
+                    <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Gönderen</th>
+                        <th>Konu</th>
+                        <th>Mesaj</th>
+                        <th>Durum</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="m : ${messages}" th:id="'message-row-' + ${m.id}">
+                        <td th:text="${#temporals.format(m.createdAt, 'dd.MM.yyyy HH:mm')}">21.12.2026 13:00</td>
+                        <td>
+                            <strong th:text="${m.name}">Ad Soyad</strong><br>
+                            <span class="muted" th:text="${m.email}">ornek@mail.com</span>
+                        </td>
+                        <td th:text="${m.subject}">Konu</td>
+                        <td class="message-cell" th:text="${m.message}">Mesaj</td>
+                        <td>
+                            <span th:if="${m.read}" class="status status-read">Okundu</span>
+                            <span th:unless="${m.read}" class="status status-new">Yeni</span>
+                        </td>
+                        <td>
+                            <form th:unless="${m.read}" th:action="@{/admin/messages/{id}/read(id=${m.id})}" method="post" class="inline-form">
+                                <button type="submit" class="btn btn-outline btn-xs" th:id="'read-' + ${m.id}">Okundu</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

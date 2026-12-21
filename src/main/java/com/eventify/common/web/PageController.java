@@ -1,5 +1,6 @@
 package com.eventify.common.web;
 
+import com.eventify.contact.ContactService;
 import com.eventify.user.UserRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -10,9 +11,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class PageController {
 
     private final UserRepository userRepository;
+    private final ContactService contactService;
 
-    public PageController(UserRepository userRepository) {
+    public PageController(UserRepository userRepository, ContactService contactService) {
         this.userRepository = userRepository;
+        this.contactService = contactService;
     }
 
     @GetMapping("/")
@@ -28,6 +31,7 @@ public class PageController {
     @GetMapping("/admin")
     public String adminPanel(Authentication authentication, Model model) {
         addCurrentUser(authentication, model);
+        model.addAttribute("unreadMessages", contactService.countUnread());
         return "admin/dashboard";
     }
 
