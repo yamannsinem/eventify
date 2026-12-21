@@ -69,12 +69,14 @@ flowchart LR
 
 ## 🧪 Testler
 
-| Seviye | Araç | Neyi test eder |
-|---|---|---|
-| **Unit** | JUnit 5, Mockito | Service sınıfları ve iş kuralları |
-| **Integration** | Spring Boot Test, MockMvc | Katmanlar ve veritabanı birlikte |
-| **E2E** | Selenium | Tarayıcı üzerinden kullanıcı senaryoları |
-| **AI** | LLM API (Groq) | Klasik testlerin kapsamadığı durumlar |
+| Seviye | Araç | Neyi test eder | Dosya adı |
+|---|---|---|---|
+| **Unit** | JUnit 5, Mockito | Service sınıfları ve iş kuralları | `*Test.java` |
+| **Integration** | Spring Boot Test, MockMvc, H2 | Katmanlar ve veritabanı birlikte, rol bazlı erişim | `*IT.java` |
+| **E2E** | Selenium (görünmez Chrome) | Tarayıcı üzerinden kullanıcı senaryoları | `*E2E.java` |
+| **AI** | LLM API (Groq) | Klasik testlerin kapsamadığı durumlar | — |
+
+Hangi rolün hangi sayfaya girebileceği `src/test/resources/yetki-matrisi.csv` dosyasında tablo olarak durur, parametrik bir test bu tabloyu satır satır kontrol eder.
 
 ## 🤖 AI Test Ajanları
 
@@ -88,23 +90,47 @@ LLM'e gönderilen promptlar ve modelin yanıtları her build'de kaydedilir. Vars
 
 ## ⚙️ Kurulum
 
+Gerekenler: Java 21, PostgreSQL, Google Chrome (Selenium testleri için).
+
 ```bash
 git clone https://github.com/yamannsinem/eventify.git
 cd eventify
-mvn spring-boot:run      # http://localhost:8080
-mvn verify               # tüm testler
+cp .env.example .env     # veritabanı ve demo kullanıcı şifrelerini doldur
+./mvnw spring-boot:run   # http://localhost:8080
+```
+
+`.env` dosyası `.gitignore` içindedir, şifreler repoya yazılmaz. Windows'ta `./mvnw` yerine `.\mvnw.cmd` kullanılır.
+
+```bash
+./mvnw verify                                        # unit ve entegrasyon testleri
+./mvnw verify -DskipUnitTests=true '-Dit.test=*E2E' # Selenium testleri
 ```
 
 > AI ajanı için `LLM_API_KEY` ortam değişkeni gerekir. Anahtar repoya yazılmaz.
+
+## 🏗️ Jenkins
+
+Jenkins aynı bilgisayarda çalışır ve repoyu her dakika kontrol eder (Poll SCM). Yeni bir commit görünce `Jenkinsfile`'daki aşamaları sırayla çalıştırır. Bir aşama başarısız olursa sonraki aşamalara geçilmez, eski sürüm çalışmaya devam eder.
+
+| Aşama | Ne yapar |
+|---|---|
+| Checkout | Kodu GitHub'dan çeker |
+| Build | Projeyi derler |
+| Unit Test | Birim testlerini çalıştırır, sonuçları raporlar |
+| Integration Test | Entegrasyon testlerini çalıştırır, sonuçları raporlar |
+| E2E Test | Selenium testlerini çalıştırır, sonuçları raporlar |
+| Deploy | Eski sürümü durdurur, yeni jar'ı `C:/eventify-deploy` klasörüne kopyalayıp 8090 portunda başlatır |
+| Deploy Kontrol | `/actuator/health` adresi `UP` dönene kadar bekler, 60 saniyede açılmazsa pipeline başarısız olur |
 
 ## 🗺️ Yol Haritası
 
 - [x] Proje planı ve README
 - [x] Kullanıcı & Kimlik modülü, Spring Security
+- [x] Destek ve iletişim sayfaları
+- [x] Unit ve Integration testleri
+- [x] Selenium E2E testleri
+- [x] Jenkins pipeline ve Local Deploy
 - [ ] Etkinlik, Bilet ve Takip modülleri
-- [ ] Unit ve Integration testleri
-- [ ] Selenium E2E testleri
-- [ ] Jenkins pipeline ve Local Deploy
 - [ ] AI Test Ajanları
 
 ---

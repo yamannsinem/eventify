@@ -1,49 +1,76 @@
-# Arayüz tasarım taslakları
+# Arayüz tasarımı
 
-Bu klasör, eventify arayüzünün son tasarımını içerir. HTML dosyaları uygulamadaki gerçek stil dosyasını
-(`src/main/resources/static/css/app.css`) kullanır; tarayıcıda doğrudan açılabilir.
+Bu klasör eventify arayüzünün güncel tasarımını anlatır. Ekran görüntüleri `ekranlar/` klasöründe, sonraki modüller için hazırlanan taslak sayfalar bu klasördeki HTML dosyalarındadır. Taslaklar uygulamanın gerçek stil dosyasını (`src/main/resources/static/css/app.css`) kullanır, tarayıcıda doğrudan açılabilir.
 
-| Dosya | İçerik |
-|---|---|
-| `anasayfa-tam.html` | Etkinlik kartları ve yaklaşan etkinlik listesiyle birlikte ana sayfanın tamamı |
-| `biletlerim.html` | Bilet koçanı görünümüyle Biletlerim sayfası |
-| `ekranlar/` | Tüm sayfaların ekran görüntüleri (ana sayfa, giriş, kayıt, paneller, kullanıcı yönetimi, profil, şifre, 403) |
+## Genel yaklaşım
 
-Taslaklardaki etkinlikler örnektir; Etkinlik modülü eklendiğinde veritabanından gelecektir.
+- Bütün sayfalar koyu temadadır. Bölümler arasında keskin renk geçişi yoktur, sayfa arka planında hafif yeşil ve sarı bir ışık vardır.
+- Biletix'in kullanıcı akışı örnek alınmıştır: üstte arama ve kategori çubuğu, sağda giriş ya da kullanıcı menüsü, etkinlikten bilete giden sade bir akış. Logo, renkler, yazılar ve görseller projeye özeldir.
 
 ## Renkler
 
-| Ad | Kod | Kullanım |
+Bütün renkler `app.css` dosyasının başındaki `:root` bloğunda tanımlıdır, tek yerden değiştirilebilir.
+
+| Değişken | Kod | Kullanım |
 |---|---|---|
-| Siyah | `#111113` | Üst bar, koyu bölümler, metin |
-| Pembe | `#ff4f8b` | Vurgu yazıları, USER rolü, hata uyarıları |
-| Mercan | `#ff6a4d` | Butonlar, ADMIN rolü |
-| Altın | `#f2b440` | Logo noktası, vurgu bandı, ORGANIZER rolü |
-| Koyu gri | `#1a1a1d` | Desensiz bölümlerin zemini |
-| Açık gri | `#f3f3f4` | Sayfa zemini, desenli bölümler |
-| Beyaz | `#ffffff` | Kartlar ve formlar |
+| `--bg` | `#0d0d10` | Sayfa zemini |
+| `--bg-2` | `#141418` | Kartlar, tablolar, formlar |
+| `--bg-3` | `#1b1b21` | Giriş kutuları, üzerine gelinen satırlar |
+| `--text` | `#f3f3f5` | Ana metin |
+| `--pink` | `#ff4f8b` | Vurgu yazıları, hata ve "Yeni" etiketleri |
+| `--coral` | `#ff6a4d` | Butonlar, odaklanan giriş kutusu |
+| `--gold` | `#f2b440` | Logo noktası, ana sayfadaki şerit |
 
-Kategoriler, adım numaraları ve panel kartları pembe, mercan ve altın arasında dönüşümlü renklenir (`c-pink`, `c-coral`, `c-gold` sınıfları).
-
-Renkler `app.css` dosyasının başındaki `:root` bloğundan tek yerden değiştirilebilir.
+Panel kartları ve kategoriler pembe, mercan ve altın arasında dönüşümlü renklenir (`c-pink`, `c-coral`, `c-gold`).
 
 ## Yazı tipleri
 
 - Başlıklar: **Bebas Neue**
 - Metin: **Inter**
 
-İki yazı tipi de SIL Open Font License ile projeye eklenmiştir (`static/fonts`).
+İki yazı tipi de SIL Open Font License ile projeye eklenmiştir (`static/fonts`), internetten yüklenmez.
 
-## Desenler
+## Bileşenler
 
-| Desen | Kullanıldığı yer |
+| Bileşen | Açıklama |
 |---|---|
-| Ses çubuğu (`pattern-eq`) | Kategoriler bölümü |
-| Konfeti (`pattern-confetti`) | Giriş/kayıt formları, Biletlerim, 403 |
-| Açık nokta (`pattern-dots-light`) | Panellerin içerik alanı, taslakta "Nasıl çalışır" |
-| Koyu nokta (`pattern-dots-dark`) | Nasıl çalışır |
+| Üst menü | Logo, arama kutusu, sabit kategori çubuğu. Giriş yapmamış kullanıcı "Giriş yap" ve "Kayıt ol" görür. |
+| Kullanıcı menüsü | Giriş yapınca sağ üstte ad ve baş harf görünür. Açılan menüdeki panel linkleri role göre değişir: admin "Admin paneli" ve "Kullanıcılar", organizatör "Organizatör paneli" görür. |
+| Giriş ve kayıt | Ayrı sayfa yerine sağdan açılan bir çekmecedir. Arkadaki ana sayfa bulanıklaşır, solda logo görünür. Çarpı, bulanık alana tıklamak ya da Esc ile kapanır. |
+| Paneller | Üstte fotoğraflı başlık bandı, altında kartlar. Henüz hazır olmayan özellikler "Yakında" etiketi taşır. |
+| Hata sayfaları | 403 için ayrı sayfa, 404 ve diğer hatalar için Türkçe ortak hata sayfası. |
+| Footer | Keşfet, Hesap ve Destek bağlantıları, en altta "Design by Sinem Yaman". |
 
-Kural: iki desenli bölüm art arda gelmez. Desensiz bölümler siyaha yakın koyu gri (`section-charcoal`, `#1a1a1d`) zemin kullanır; açık ve koyu bölümler dönüşümlü sıralanır.
+## Animasyonlar
+
+- Sayfalar arasında kısa bir geçiş vardır (View Transitions).
+- Aşağı kaydırdıkça kartlar hafifçe yukarı kayarak belirir (`.reveal` sınıfı, `static/js/app.js`).
+- Giriş ve kayıt çekmecesi sağdan kayarak açılır.
+
+Bilgisayarında "hareketi azalt" ayarı açık olan kullanıcıda animasyonların hepsi kapanır. Selenium testleri de Chrome'u bu ayarla çalıştırır, böylece testler animasyonların bitmesini beklemez.
+
+## Ekran görüntüleri
+
+| Dosya | Sayfa |
+|---|---|
+| `01-anasayfa.jpg` | Ana sayfa |
+| `02-giris.jpg` | Giriş çekmecesi |
+| `03-kayit.jpg` | Kayıt çekmecesi, hatalı form |
+| `04-admin-paneli.jpg` | Admin paneli |
+| `05-organizator-paneli.jpg` | Organizatör paneli |
+| `06-hesabim.jpg` | Hesabım |
+| `07-erisim-engellendi.jpg` | 403 sayfası |
+| `08-mobil-anasayfa.jpg` | Ana sayfanın mobil görünümü |
+| `09-taslak-anasayfa-tam.jpg` | Etkinlik kartlı ana sayfa taslağı |
+| `10-taslak-biletlerim.jpg` | Biletlerim taslağı |
+| `11-admin-kullanicilar.jpg` | Kullanıcı yönetimi |
+| `12-profil.jpg` | Profilim |
+| `13-sifre.jpg` | Şifre değiştirme, hatalı mevcut şifre |
+| `14-kullanici-menusu.jpg` | Admin'in kullanıcı menüsü |
+| `15-destek.jpg` | Destek sayfası |
+| `16-iletisim.jpg` | İletişim formu |
+| `17-sayfa-bulunamadi.jpg` | 404 sayfası |
+| `18-admin-mesajlar.jpg` | Admin mesajlar sayfası |
 
 ## Fotoğraflar
 
