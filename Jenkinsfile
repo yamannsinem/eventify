@@ -18,6 +18,11 @@ pipeline {
         buildDiscarder(logRotator(numToKeepStr: '20'))
     }
 
+    environment {
+        DEPLOY_DIR = 'C:/eventify-deploy'
+        DEPLOY_PORT = '8090'
+    }
+
     stages {
         stage('Checkout') {
             steps {
@@ -52,14 +57,61 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploy') {
+            steps {
+                powershell '''
+                    $eskiPid = Get-NetTCPConnection -LocalPort $env:DEPLOY_PORT -State Listen -ErrorAction SilentlyContinue |
+                        Select-Object -ExpandProperty OwningProcess -Unique
+                    if ($eskiPid) {
+                        Write-Output "Eski surum durduruluyor (PID $eskiPid)"
+                        Stop-Process -Id $eskiPid -Force
+                        Start-Sleep -Seconds 3
+                    }
+
+                    New-Item -ItemType Directory -Force -Path $env:DEPLOY_DIR | Out-Null
+                    Copy-Item -Path "target/eventify-*.jar" -Destination "$env:DEPLOY_DIR/eventify.jar" -Force
+
+                    $env:JENKINS_NODE_COOKIE = "dontKillMe"
+                    $env:BUILD_ID = "dontKillMe"
+                    Start-Process -FilePath "$env:JAVA_HOME/bin/java.exe" `
+                        -ArgumentList "-jar", "eventify.jar", "--server.port=$env:DEPLOY_PORT" `
+                        -WorkingDirectory $env:DEPLOY_DIR `
+                        -RedirectStandardOutput "$env:DEPLOY_DIR/app.log" `
+                        -RedirectStandardError "$env:DEPLOY_DIR/app-error.log"
+                '''
+            }
+        }
+
+        stage('Deploy Kontrol') {
+            steps {
+                powershell '''
+                    $adres = "http://localhost:$env:DEPLOY_PORT/actuator/health"
+                    for ($i = 1; $i -le 30; $i++) {
+                        Start-Sleep -Seconds 2
+                        try {
+                            $cevap = Invoke-RestMethod -Uri $adres
+                            if ($cevap.status -eq "UP") {
+                                Write-Output "Uygulama calisiyor: http://localhost:$env:DEPLOY_PORT"
+                                exit 0
+                            }
+                        } catch {
+                            Write-Output "Bekleniyor... ($i/30)"
+                        }
+                    }
+                    Get-Content "$env:DEPLOY_DIR/app.log" -Tail 40
+                    throw "Uygulama 60 saniye icinde ayaga kalkmadi"
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'Tum asamalar basarili.'
+            echo "Tum asamalar basarili, uygulama http://localhost:${env.DEPLOY_PORT} adresinde calisiyor."
         }
         failure {
-            echo 'Pipeline basarisiz oldu, deploy yapilmayacak.'
+            echo 'Pipeline basarisiz oldu, yeni surum deploy edilmedi.'
         }
     }
 }
