@@ -83,13 +83,16 @@ pipeline {
                     New-Item -ItemType Directory -Force -Path $env:DEPLOY_DIR | Out-Null
                     Copy-Item -Path "target/eventify-*.jar" -Destination "$env:DEPLOY_DIR/eventify.jar" -Force
 
-                    $env:JENKINS_NODE_COOKIE = "dontKillMe"
-                    $env:BUILD_ID = "dontKillMe"
-                    Start-Process -FilePath "$env:JAVA_HOME/bin/java.exe" `
-                        -ArgumentList "-jar", "eventify.jar", "--server.port=$env:DEPLOY_PORT" `
-                        -WorkingDirectory $env:DEPLOY_DIR `
-                        -RedirectStandardOutput "$env:DEPLOY_DIR/app.log" `
-                        -RedirectStandardError "$env:DEPLOY_DIR/app-error.log"
+                    $java = [IO.Path]::Combine($env:JAVA_HOME, "bin", "java.exe")
+                    $komut = '"' + $java + '" -jar eventify.jar --server.port=' + $env:DEPLOY_PORT + ' --logging.file.name=app.log'
+                    $sonuc = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
+                        CommandLine = $komut
+                        CurrentDirectory = $env:DEPLOY_DIR
+                    }
+                    if ($sonuc.ReturnValue -ne 0) {
+                        throw "Uygulama baslatilamadi (kod $($sonuc.ReturnValue))"
+                    }
+                    Write-Output "Uygulama baslatildi (PID $($sonuc.ProcessId))"
                 '''
             }
         }
