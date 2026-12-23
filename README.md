@@ -103,19 +103,34 @@ flowchart LR
 | **Unit** | JUnit 5, Mockito | Service sınıfları ve iş kuralları | `*Test.java` |
 | **Integration** | Spring Boot Test, MockMvc, H2 | Katmanlar ve veritabanı birlikte, rol bazlı erişim | `*IT.java` |
 | **E2E** | Selenium (görünmez Chrome) | Tarayıcı üzerinden kullanıcı senaryoları | `*E2E.java` |
-| **AI** | LLM API (Groq) | Klasik testlerin kapsamadığı durumlar | — |
+| **AI** | LLM API (Groq) | Gereksinim kapsamı, LLM'in ürettiği senaryolar | `ai/AiTestAgent.java` |
 
 Hangi rolün hangi sayfaya girebileceği `src/test/resources/yetki-matrisi.csv` dosyasında tablo olarak durur, parametrik bir test bu tabloyu satır satır kontrol eder.
 
-## 🤖 AI Test Ajanları
+## 🤖 AI Test Ajanı
 
-Ajanlar, uygulamanın gereksinimlerini ve mevcut testleri LLM'e analiz ettirip **eksik test senaryoları üretir**, bu senaryoları çalışan uygulama üzerinde dener ve sonuçları raporlar.
+Jenkins'te E2E testlerinden sonra, deploy'dan önce çalışır (`src/test/java/com/eventify/ai`). LLM olarak varsayılan **Groq API** (`openai/gpt-oss-120b`) kullanılır; `LLM_BASE_URL` ve `LLM_MODEL` ile yerel **Ollama** veya başka bir OpenAI uyumlu servis seçilebilir.
 
-- 🧠 **Genel Ajan:** Test kapsamındaki boşlukları bulur, yeni senaryolar üretip çalıştırır.
-- ⚙️ **Fonksiyonel Ajan:** İş kurallarını (kapasite, iptal süresi vb.) uç durumlarla zorlar.
-- 🛡️ **Güvenlik Ajanı:** Rol yetkilerini ve yetkisiz erişim denemelerini kontrol eder.
+Ajan kendi test verisini (kullanıcılar, etkinlikler, satılmış biletler, takipler) oluşturur ve uygulamayı ayağa kaldırır, sonra şu adımlarla çalışır:
 
-LLM'e gönderilen promptlar ve modelin yanıtları her build'de kaydedilir. Varsayılan sağlayıcı **Groq API**'dir; istenirse yerel **Ollama** ile de çalışır.
+1. **Gereksinim analizi:** [`docs/gereksinimler.md`](docs/gereksinimler.md) ile projedeki testlerin listesini LLM'e verir. Her gereksinimin testli, zayıf veya eksik olduğunu belirler.
+2. **Senaryo üretimi ve çalıştırma:** Eksik görülen konulara öncelik veren 12 senaryo ürettirir (rol yetkileri, sınır değerler, CSRF, başkasının kaydına erişim). Her senaryoyu çalışan uygulamaya gerçek HTTP isteği olarak gönderir ve beklenen sonuçla karşılaştırır. Senaryolar birbirini etkilemesin diye her senaryodan önce test verisi ilk haline döndürülür (H2 veritabanının anlık görüntüsü geri yüklenir).
+3. **Değerlendirme:** Farklı çıkan sonuçları LLM'e geri verir, sonucun uygulama hatası mı yoksa senaryodaki beklentinin hatası mı olduğunu sorar. LLM karar vermeden önce kanıtları yazar: isteği hangi rol gönderdi, kayıt kime ait, adres tablosu ne bekliyor.
+4. **İkinci kontrol:** LLM bir sonuca uygulama hatası derse karar yeniden sorulur. LLM, gerçek sonucu doğru kılan bir cümleyi gereksinim belgesinden birebir kopyalarsa ve ajan bu cümlenin belgede gerçekten geçtiğini doğrularsa karar beklenti hatasına çevrilir. Uydurulan cümle kabul edilmez.
+
+Kritik bir senaryoda uygulama hatası bulunursa aşama başarısız olur ve **deploy yapılmaz**. Senaryolar Jenkins'in test sonuçlarında tek tek görünür.
+
+Groq'un ücretsiz planında bu model için dakikada 8.000 token sınırı vardır. Bu yüzden her istekte cevap en fazla 3.000 token ile sınırlanır ve model düşük akıl yürütme seviyesiyle (`reasoning_effort: low`) çağrılır. Sınıra takılan istek, Groq'un bildirdiği süre kadar bekleyip tekrar gönderilir.
+
+Pipeline herhangi bir aşamada başarısız olursa `AiLogAnalyzer` başarısız test raporlarını LLM'e okutur, olası nedeni ve düzeltme önerisini yazar.
+
+Her çalışmada `target/ai-agent/` klasörüne şu dosyalar yazılır ve Jenkins'te build'e eklenir:
+
+| Dosya | İçerik |
+|---|---|
+| `ai-test-raporu.md` | Gereksinim kapsamı, üretilen senaryolar ve sonuçları |
+| `llm-kayitlari.md` | LLM'e gönderilen bütün promptlar ve modelin cevapları |
+| `hata-analizi.md` | Pipeline başarısız olduğunda hata analizi |
 
 ## ⚙️ Kurulum
 
@@ -135,7 +150,11 @@ cp .env.example .env     # veritabanı ve demo kullanıcı şifrelerini doldur
 ./mvnw verify -DskipUnitTests=true '-Dit.test=*E2E' # Selenium testleri
 ```
 
-> AI ajanı için `LLM_API_KEY` ortam değişkeni gerekir. Anahtar repoya yazılmaz.
+AI ajanını yerelde çalıştırmak için `.env` dosyasına `LLM_API_KEY` eklenir. Anahtar yoksa ajan atlanır, anahtar repoya yazılmaz.
+
+```bash
+./mvnw verify -DskipUnitTests=true '-Dit.test=AiTestAgent'   # rapor: target/ai-agent/ai-test-raporu.md
+```
 
 ## 🏗️ Jenkins
 
@@ -148,6 +167,7 @@ Jenkins aynı bilgisayarda çalışır ve repoyu her dakika kontrol eder (Poll S
 | Unit Test | Birim testlerini çalıştırır, sonuçları raporlar |
 | Integration Test | Entegrasyon testlerini çalıştırır, sonuçları raporlar |
 | E2E Test | Selenium testlerini çalıştırır, sonuçları raporlar |
+| AI Agent Test | AI test ajanını çalıştırır, raporu ve LLM kayıtlarını build'e ekler. Groq anahtarı Jenkins'te `groq-api-key` adlı Secret text olarak saklanır |
 | Deploy | Eski sürümü durdurur, yeni jar'ı `C:/eventify-deploy` klasörüne kopyalayıp 8090 portunda başlatır |
 | Deploy Kontrol | `/actuator/health` adresi `UP` dönene kadar bekler, 60 saniyede açılmazsa pipeline başarısız olur |
 
@@ -162,7 +182,8 @@ Jenkins aynı bilgisayarda çalışır ve repoyu her dakika kontrol eder (Poll S
 - [x] Etkinlik & Katalog modülü ve REST API
 - [x] Bilet & Rezervasyon modülü ve satış raporu
 - [x] Takip & Bildirim modülü
-- [ ] AI Test Ajanları
+- [x] AI Test Ajanı ve hata analizi
+- [ ] Ayrı fonksiyonel ve güvenlik ajanları (bonus)
 
 ---
 
