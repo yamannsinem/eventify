@@ -120,36 +120,39 @@ class AiTestAgent {
         String testData = seedTestData();
         saveSnapshot();
 
-        JsonNode coverage = llm.askJson("1. Gereksinim kapsam analizi", coveragePrompt(requirements));
-        JsonNode generated = llm.askJson("2. Test senaryosu üretimi", scenarioPrompt(requirements, testData, gaps(coverage)));
+        try {
+            JsonNode coverage = llm.askJson("1. Gereksinim kapsam analizi", coveragePrompt(requirements));
+            JsonNode generated = llm.askJson("2. Test senaryosu üretimi", scenarioPrompt(requirements, testData, gaps(coverage)));
 
-        List<ScenarioRun> runs = new ArrayList<>();
-        for (JsonNode node : generated.path("senaryolar")) {
-            restoreSnapshot();
-            runs.add(run(Scenario.from(node)));
+            List<ScenarioRun> runs = new ArrayList<>();
+            for (JsonNode node : generated.path("senaryolar")) {
+                restoreSnapshot();
+                runs.add(run(Scenario.from(node)));
+            }
+            assertFalse(runs.isEmpty(), "LLM hiç senaryo üretmedi");
+
+            List<ScenarioRun> mismatched = runs.stream().filter(run -> !run.matched()).toList();
+            if (!mismatched.isEmpty()) {
+                JsonNode review = llm.askJson("3. Farklı çıkan sonuçların değerlendirmesi",
+                        reviewPrompt(requirements.substring(requirements.indexOf("## Adresler")), testData, mismatched), "medium");
+                runs = applyVerdicts(runs, review);
+            }
+
+            List<ScenarioRun> claimedBugs = runs.stream().filter(ScenarioRun::appBug).toList();
+            if (!claimedBugs.isEmpty()) {
+                JsonNode recheck = llm.askJson("4. Uygulama hatası kararlarının ikinci kontrolü",
+                        recheckPrompt(requirements, testData, claimedBugs), "medium");
+                runs = applyRecheck(runs, recheck, requirements);
+            }
+
+            long seconds = (System.currentTimeMillis() - start) / 1000;
+            AgentReport.write(OUTPUT.resolve("ai-test-raporu.md"), config.model(), coverage, runs, log.size(), seconds);
+
+            return runs.stream().map(run -> DynamicTest.dynamicTest(
+                    run.scenario().id() + " " + run.scenario().title(), () -> check(run)));
+        } finally {
+            log.write(OUTPUT.resolve("llm-kayitlari.md"), config.model());
         }
-        assertFalse(runs.isEmpty(), "LLM hiç senaryo üretmedi");
-
-        List<ScenarioRun> mismatched = runs.stream().filter(run -> !run.matched()).toList();
-        if (!mismatched.isEmpty()) {
-            JsonNode review = llm.askJson("3. Farklı çıkan sonuçların değerlendirmesi",
-                    reviewPrompt(requirements.substring(requirements.indexOf("## Adresler")), testData, mismatched), "medium");
-            runs = applyVerdicts(runs, review);
-        }
-
-        List<ScenarioRun> claimedBugs = runs.stream().filter(ScenarioRun::appBug).toList();
-        if (!claimedBugs.isEmpty()) {
-            JsonNode recheck = llm.askJson("4. Uygulama hatası kararlarının ikinci kontrolü",
-                    recheckPrompt(requirements, testData, claimedBugs), "medium");
-            runs = applyRecheck(runs, recheck, requirements);
-        }
-
-        long seconds = (System.currentTimeMillis() - start) / 1000;
-        AgentReport.write(OUTPUT.resolve("ai-test-raporu.md"), config.model(), coverage, runs, log.size(), seconds);
-        log.write(OUTPUT.resolve("llm-kayitlari.md"), config.model());
-
-        return runs.stream().map(run -> DynamicTest.dynamicTest(
-                run.scenario().id() + " " + run.scenario().title(), () -> check(run)));
     }
 
     private void check(ScenarioRun run) {

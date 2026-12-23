@@ -16,7 +16,10 @@ public class LlmClient {
 
     private static final String SYSTEM = "Sen deneyimli bir yazılım test mühendisisin. Türkçe yaz. "
             + "Cevabın yalnızca geçerli bir JSON nesnesi olsun, JSON dışında hiçbir şey yazma.";
-    private static final int MAX_ANSWER_TOKENS = 3000;
+    private static final int TOKENS_PER_MINUTE = 8000;
+    private static final int RESERVED_TOKENS = 300;
+    private static final double CHARS_PER_TOKEN = 2.8;
+    private static final int MAX_ANSWER_TOKENS = 4500;
 
     private final AgentConfig config;
     private final LlmLog log;
@@ -36,7 +39,8 @@ public class LlmClient {
         ObjectNode body = mapper.createObjectNode();
         body.put("model", config.model());
         body.put("temperature", 0);
-        body.put("max_completion_tokens", MAX_ANSWER_TOKENS);
+        int answerTokens = answerBudget(prompt);
+        body.put("max_completion_tokens", answerTokens);
         if (config.model().contains("gpt-oss")) {
             body.put("reasoning_effort", reasoningEffort);
         }
@@ -58,25 +62,33 @@ public class LlmClient {
         String content = choice.path("message").path("content").asText();
         log.add(step, SYSTEM, prompt, content, System.currentTimeMillis() - start);
         if (choice.path("finish_reason").asText().equals("length")) {
-            throw new IllegalStateException("LLM cevabı " + MAX_ANSWER_TOKENS + " token sınırında yarıda kesildi");
+            throw new IllegalStateException("LLM cevabı " + answerTokens + " token sınırında yarıda kesildi");
         }
         return mapper.readTree(extractJson(content));
     }
 
     private HttpResponse<String> send(HttpRequest request) throws IOException, InterruptedException {
+        HttpResponse<String> response = null;
         for (int attempt = 1; attempt <= 4; attempt++) {
-            HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+            response = http.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() == 200) {
                 return response;
             }
-            if (response.statusCode() != 429 && response.statusCode() < 500) {
+            boolean retry = response.statusCode() == 429 || response.statusCode() >= 500
+                    || response.body().contains("json_validate_failed");
+            if (!retry) {
                 throw new IllegalStateException("LLM isteği reddedildi (" + response.statusCode() + "): " + response.body());
             }
             long waitSeconds = response.headers().firstValue("retry-after")
                     .map(LlmClient::toSeconds).orElse(attempt * 10L);
             Thread.sleep(Math.min(waitSeconds, 60) * 1000);
         }
-        throw new IllegalStateException("LLM 4 denemede cevap vermedi");
+        throw new IllegalStateException("LLM 4 denemede geçerli cevap vermedi, son cevap (" + response.statusCode() + "): " + response.body());
+    }
+
+    static int answerBudget(String prompt) {
+        int promptTokens = (int) Math.ceil((SYSTEM.length() + prompt.length()) / CHARS_PER_TOKEN);
+        return Math.max(1000, Math.min(MAX_ANSWER_TOKENS, TOKENS_PER_MINUTE - RESERVED_TOKENS - promptTokens));
     }
 
     private static long toSeconds(String value) {

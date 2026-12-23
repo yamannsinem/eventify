@@ -120,7 +120,7 @@ Ajan kendi test verisini (kullanıcılar, etkinlikler, satılmış biletler, tak
 
 Kritik bir senaryoda uygulama hatası bulunursa aşama başarısız olur ve **deploy yapılmaz**. Senaryolar Jenkins'in test sonuçlarında tek tek görünür.
 
-Groq'un ücretsiz planında bu model için dakikada 8.000 token sınırı vardır. Bu yüzden her istekte cevap en fazla 3.000 token ile sınırlanır ve model düşük akıl yürütme seviyesiyle (`reasoning_effort: low`) çağrılır. Sınıra takılan istek, Groq'un bildirdiği süre kadar bekleyip tekrar gönderilir.
+Groq'un ücretsiz planında bu model için dakikada 8.000 token sınırı vardır. Bu yüzden her istekte cevap payı prompt'un uzunluğuna göre hesaplanır, prompt ile cevabın toplamı bu sınırın altında kalır. Senaryo üretimi düşük, değerlendirme adımları orta akıl yürütme seviyesiyle (`reasoning_effort`) çağrılır. Sınıra takılan istek Groq'un bildirdiği süre kadar bekleyip, JSON'u bozuk gelen cevap da kısa bir beklemeden sonra tekrar gönderilir. LLM kayıtları ajan hata verse bile `llm-kayitlari.md` dosyasına yazılır.
 
 Pipeline herhangi bir aşamada başarısız olursa `AiLogAnalyzer` başarısız test raporlarını LLM'e okutur, olası nedeni ve düzeltme önerisini yazar.
 
