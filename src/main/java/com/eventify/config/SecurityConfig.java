@@ -19,6 +19,7 @@ public class SecurityConfig {
                                 "/css/**", "/js/**", "/images/**", "/fonts/**", "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.GET, "/events", "/events/*", "/artists/*",
                                 "/api/events", "/api/events/*").permitAll()
+                        .requestMatchers("/events/*/hold", "/events/*/buy", "/checkout/**", "/tickets/**").hasRole("USER")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/organizer/**").hasAnyRole("ORGANIZER", "ADMIN")
                         .anyRequest().authenticated())

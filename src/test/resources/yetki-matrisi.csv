@@ -20,3 +20,9 @@ USER,/organizer/events,403
 ORGANIZER,/organizer/artists,200
 ORGANIZER,/organizer/venues,200
 USER,/organizer/venues,403
+USER,/tickets,200
+ORGANIZER,/tickets,403
+ADMIN,/tickets,403
+ORGANIZER,/organizer/sales,200
+ADMIN,/organizer/sales,200
+USER,/organizer/sales,403

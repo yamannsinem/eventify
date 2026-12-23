@@ -47,6 +47,16 @@ Projenin asıl odağı, bu uygulamayı her commit'te **otomatik testlerden geçi
 | 💺 **Bilet & Rezervasyon** | Koltuk seçimi, 10 dk geçici ayırma, satın alma, iptal/iade, biletlerim |
 | 🔔 **Takip & Bildirim** | Sanatçı takibi, kategori takibi, bildirimler, favoriler, kişisel akış |
 
+## 🎫 Bilet kuralları
+
+- Bilet yalnızca müşteri (USER) hesabıyla alınır, organizatör ve admin hesapları bilet alamaz.
+- Tek seferde en az 1, en fazla 4 koltuk seçilir.
+- Seçilen koltuklar 10 dakika boyunca müşteri adına ayrılır. Süre dolarsa koltuklar tekrar satışa açılır.
+- Aynı koltuk iki kişiye satılamaz. Servis kontrolünün yanında veritabanında da tekil (unique) kısıt vardır.
+- Ödeme demo amaçlıdır, kart bilgisi istenmez.
+- Bilet, etkinliğe 24 saatten fazla varken iptal edilebilir. İptal edilen koltuk yeniden satışa açılır.
+- Bileti satılmış etkinlik silinemez.
+
 ## 🔌 REST API
 
 Etkinlik bilgileri JSON olarak da sunulur, giriş gerektirmez.
@@ -140,7 +150,7 @@ Jenkins aynı bilgisayarda çalışır ve repoyu her dakika kontrol eder (Poll S
 - [x] Selenium E2E testleri
 - [x] Jenkins pipeline ve Local Deploy
 - [x] Etkinlik & Katalog modülü ve REST API
-- [ ] Bilet & Rezervasyon modülü
+- [x] Bilet & Rezervasyon modülü ve satış raporu
 - [ ] Takip & Bildirim modülü
 - [ ] AI Test Ajanları
 

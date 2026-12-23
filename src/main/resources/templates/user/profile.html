@@ -7,7 +7,7 @@
 <main>
     <section class="panel-hero photo">
         <div class="container">
-            <span class="role-tag c-pink" th:text="${currentUser.role}">USER</span>
+            <span class="role-tag c-pink" th:text="${currentUser.role.label}">Müşteri</span>
             <h1 id="panel-title">Profilim</h1>
             <p>Hesap bilgilerini buradan güncelleyebilirsin.</p>
         </div>
@@ -42,7 +42,7 @@
 
                 <dl class="meta">
                     <dt>Rol</dt>
-                    <dd th:text="${currentUser.role}">USER</dd>
+                    <dd th:text="${currentUser.role.label}">Müşteri</dd>
                     <dt>Kayıt tarihi</dt>
                     <dd th:text="${#temporals.format(currentUser.createdAt, 'dd.MM.yyyy')}">01.01.2026</dd>
                 </dl>

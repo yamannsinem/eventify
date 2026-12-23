@@ -1,5 +1,6 @@
 package com.eventify.event;
 
+import com.eventify.ticket.TicketRepository;
 import com.eventify.user.User;
 import com.eventify.user.UserRepository;
 import org.springframework.stereotype.Service;
@@ -23,16 +24,18 @@ public class EventService {
     private final ArtistRepository artistRepository;
     private final VenueRepository venueRepository;
     private final UserRepository userRepository;
+    private final TicketRepository ticketRepository;
     private final Clock clock;
 
     public EventService(EventRepository eventRepository, CategoryRepository categoryRepository,
                         ArtistRepository artistRepository, VenueRepository venueRepository,
-                        UserRepository userRepository, Clock clock) {
+                        UserRepository userRepository, TicketRepository ticketRepository, Clock clock) {
         this.eventRepository = eventRepository;
         this.categoryRepository = categoryRepository;
         this.artistRepository = artistRepository;
         this.venueRepository = venueRepository;
         this.userRepository = userRepository;
+        this.ticketRepository = ticketRepository;
         this.clock = clock;
     }
 
@@ -112,7 +115,11 @@ public class EventService {
 
     @Transactional
     public void delete(Long id, String email, boolean admin) {
-        eventRepository.delete(findManageable(id, email, admin));
+        Event event = findManageable(id, email, admin);
+        if (ticketRepository.existsByEventId(id)) {
+            throw new EventHasTicketsException(event.getTitle());
+        }
+        eventRepository.delete(event);
     }
 
     private boolean matchesText(Event event, String q) {

@@ -4,6 +4,7 @@ import com.eventify.event.ArtistRepository;
 import com.eventify.event.CategoryRepository;
 import com.eventify.event.EventRepository;
 import com.eventify.event.VenueRepository;
+import com.eventify.ticket.TicketRepository;
 import com.eventify.user.Role;
 import com.eventify.user.User;
 import com.eventify.user.UserRepository;
@@ -35,6 +36,9 @@ abstract class E2ETestBase {
     protected UserRepository userRepository;
 
     @Autowired
+    protected TicketRepository ticketRepository;
+
+    @Autowired
     protected EventRepository eventRepository;
 
     @Autowired
@@ -54,6 +58,7 @@ abstract class E2ETestBase {
 
     @BeforeEach
     void openBrowser() {
+        ticketRepository.deleteAll();
         eventRepository.deleteAll();
         venueRepository.deleteAll();
         artistRepository.deleteAll();

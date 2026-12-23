@@ -7,11 +7,13 @@ import com.eventify.event.CategoryRepository;
 import com.eventify.event.Event;
 import com.eventify.event.EventAccessDeniedException;
 import com.eventify.event.EventForm;
+import com.eventify.event.EventHasTicketsException;
 import com.eventify.event.EventRepository;
 import com.eventify.event.EventSearch;
 import com.eventify.event.EventService;
 import com.eventify.event.Venue;
 import com.eventify.event.VenueRepository;
+import com.eventify.ticket.TicketRepository;
 import com.eventify.user.Role;
 import com.eventify.user.User;
 import com.eventify.user.UserRepository;
@@ -59,6 +61,9 @@ class EventServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private TicketRepository ticketRepository;
+
     private EventService eventService;
 
     private final User organizer = new User("Organizatör", "org@eventify.local", "hash", Role.ORGANIZER);
@@ -67,7 +72,7 @@ class EventServiceTest {
     void setUp() {
         Clock clock = Clock.fixed(NOW.atZone(ISTANBUL).toInstant(), ISTANBUL);
         eventService = new EventService(eventRepository, categoryRepository, artistRepository,
-                venueRepository, userRepository, clock);
+                venueRepository, userRepository, ticketRepository, clock);
     }
 
     @Test
@@ -123,6 +128,17 @@ class EventServiceTest {
         eventService.delete(5L, "admin@eventify.local", true);
 
         verify(eventRepository).delete(event);
+    }
+
+    @Test
+    @DisplayName("Bilet satılmış etkinlik silinemez")
+    void delete_withSoldTickets_isRejected() {
+        Event event = event("Hamlet", "Kent Tiyatrosu", "Gar Sahnesi", NOW.plusDays(4), 320);
+        when(eventRepository.findById(5L)).thenReturn(Optional.of(event));
+        when(ticketRepository.existsByEventId(5L)).thenReturn(true);
+
+        assertThrows(EventHasTicketsException.class, () -> eventService.delete(5L, "admin@eventify.local", true));
+        verify(eventRepository, never()).delete(any());
     }
 
     private Event event(String title, String artistName, String venueName, LocalDateTime startsAt, int price) {

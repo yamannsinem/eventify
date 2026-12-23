@@ -8,6 +8,7 @@ import com.eventify.event.Event;
 import com.eventify.event.EventRepository;
 import com.eventify.event.Venue;
 import com.eventify.event.VenueRepository;
+import com.eventify.ticket.TicketRepository;
 import com.eventify.user.Role;
 import com.eventify.user.User;
 import com.eventify.user.UserRepository;
@@ -48,6 +49,9 @@ class EventFlowIT {
     private MockMvc mockMvc;
 
     @Autowired
+    private TicketRepository ticketRepository;
+
+    @Autowired
     private EventRepository eventRepository;
 
     @Autowired
@@ -80,6 +84,7 @@ class EventFlowIT {
 
     @AfterEach
     void cleanUp() {
+        ticketRepository.deleteAll();
         eventRepository.deleteAll();
         venueRepository.deleteAll();
         artistRepository.deleteAll();

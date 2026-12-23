@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Biletlerim')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-pink">Müşteri</span>
+            <h1 id="panel-title">Biletlerim</h1>
+            <p>Toplam <strong th:text="${#lists.size(tickets)}" id="ticket-count">0</strong> bilet</p>
+        </div>
+    </section>
+
+    <section class="panel-body">
+        <div class="container">
+            <a th:href="@{/me}" class="back-link">← Hesabıma dön</a>
+            <div th:if="${success}" class="alert alert-success" id="flash-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-error" id="flash-error" th:text="${error}"></div>
+
+            <div th:if="${tickets.isEmpty()}" class="empty-state" id="no-tickets">
+                <h3>Henüz biletin yok</h3>
+                <p>Bir etkinlik seç, koltuğunu ayır ve biletin burada görünsün.</p>
+                <a th:href="@{/events}" class="btn btn-accent">Etkinliklere göz at</a>
+            </div>
+
+            <div th:unless="${tickets.isEmpty()}" class="tickets" id="ticket-list">
+                <div th:each="t : ${tickets}" class="ticket" th:id="'ticket-' + ${t.id}"
+                     th:classappend="${t.status.name() == 'CANCELLED' ? 'is-cancelled' : (t.id % 3 == 0 ? 'c-pink' : (t.id % 3 == 1 ? 'c-coral' : 'c-gold'))}">
+                    <div class="photo" th:style="'background-image:url(' + @{/images/{img}(img=${t.event.category.imageName})} + ')'"></div>
+                    <div class="ticket-info">
+                        <div class="event-cat" th:text="${t.event.category.name}">Konser</div>
+                        <h3><a th:href="@{/events/{id}(id=${t.event.id})}" class="table-link" th:text="${t.event.title}">Etkinlik</a></h3>
+                        <div class="event-venue">
+                            <span th:text="${t.event.venue.name + ' · ' + t.event.venue.city}">Mekan · Şehir</span><br>
+                            <span th:text="${#temporals.format(t.event.startsAt, 'HH:mm') + ' · Koltuk ' + t.seatLabel + ' · ' + (t.price == 0 ? 'Ücretsiz' : '₺' + t.price)}">21:00 · Koltuk A1 · ₺450</span>
+                        </div>
+                        <span class="ticket-code" th:text="${t.code}">EVT-1234ABCD</span>
+                        <span class="ticket-status" th:classappend="${t.status.name() == 'CANCELLED'} ? 'status-cancelled'"
+                              th:id="'status-' + ${t.id}" th:text="${t.status.label}">Aktif</span>
+                    </div>
+                    <div class="ticket-stub">
+                        <b th:text="${#temporals.format(t.event.startsAt, 'dd')}">21</b>
+                        <small th:text="${#strings.toUpperCase(#temporals.format(t.event.startsAt, 'MMM'))}">ARA</small>
+                        <form th:if="${t.canBeCancelledAt(now)}" th:action="@{/tickets/{id}/cancel(id=${t.id})}" method="post">
+                            <button type="submit" class="btn btn-outline btn-xs" th:id="'cancel-' + ${t.id}">İptal et</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <p class="hint" th:unless="${tickets.isEmpty()}">Biletini etkinliğe 24 saat kalana kadar iptal edebilirsin, ücreti iade edilir.</p>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

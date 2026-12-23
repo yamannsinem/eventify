@@ -75,8 +75,12 @@ public class OrganizerEventController {
 
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id, Authentication authentication, RedirectAttributes redirectAttributes) {
-        eventService.delete(id, authentication.getName(), isAdmin(authentication));
-        redirectAttributes.addFlashAttribute("success", "Etkinlik silindi.");
+        try {
+            eventService.delete(id, authentication.getName(), isAdmin(authentication));
+            redirectAttributes.addFlashAttribute("success", "Etkinlik silindi.");
+        } catch (EventHasTicketsException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
         return "redirect:/organizer/events";
     }
 

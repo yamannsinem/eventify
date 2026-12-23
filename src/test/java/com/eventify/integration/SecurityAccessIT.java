@@ -33,7 +33,7 @@ class SecurityAccessIT {
     }
 
     @ParameterizedTest(name = "{0} -> login")
-    @ValueSource(strings = {"/admin", "/organizer", "/me", "/me/profile"})
+    @ValueSource(strings = {"/admin", "/organizer", "/me", "/me/profile", "/tickets"})
     @DisplayName("Giriş yapmayan kullanıcı login sayfasına yönlendirilir")
     void protectedPages_redirectAnonymousToLogin(String adres) throws Exception {
         mockMvc.perform(get(adres))

@@ -24,6 +24,7 @@
             </div>
 
             <div th:if="${success}" class="alert alert-success" id="flash-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-error" id="flash-error" th:text="${error}"></div>
 
             <div th:if="${events.isEmpty()}" class="empty-state" id="no-events">
                 <h3>Henüz etkinlik yok</h3>

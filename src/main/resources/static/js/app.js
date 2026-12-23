@@ -38,6 +38,48 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    var seatForm = document.getElementById("seat-form");
+    var holdButton = document.getElementById("hold-button");
+    if (seatForm && holdButton) {
+        var price = Number(seatForm.dataset.price);
+        var updateSelection = function () {
+            var picked = Array.from(seatForm.querySelectorAll(".seat-input:checked")).map(function (input) {
+                return input.value;
+            });
+            document.getElementById("selected-seats").textContent = picked.length ? picked.join(", ") : "-";
+            document.getElementById("selected-total").textContent = "₺" + picked.length * price;
+            holdButton.disabled = picked.length === 0;
+        };
+        seatForm.addEventListener("change", function (event) {
+            if (seatForm.querySelectorAll(".seat-input:checked").length > 4) {
+                event.target.checked = false;
+                document.getElementById("seat-hint").textContent = "Tek seferde en fazla 4 koltuk seçebilirsin.";
+            }
+            updateSelection();
+        });
+        updateSelection();
+    }
+
+    var timer = document.getElementById("hold-timer");
+    if (timer) {
+        var secondsLeft = Number(timer.dataset.seconds);
+        var intervalId = null;
+        var showTime = function () {
+            var minutes = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+            var seconds = String(secondsLeft % 60).padStart(2, "0");
+            timer.textContent = minutes + ":" + seconds;
+            if (secondsLeft <= 0) {
+                clearInterval(intervalId);
+                document.getElementById("pay-button").disabled = true;
+                document.getElementById("timer-expired").hidden = false;
+                return;
+            }
+            secondsLeft--;
+        };
+        showTime();
+        intervalId = setInterval(showTime, 1000);
+    }
+
     var menu = document.querySelector(".user-menu");
     if (menu) {
         document.addEventListener("click", function (event) {

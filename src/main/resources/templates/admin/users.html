@@ -42,7 +42,7 @@
                         <td>
                             <form th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post" class="inline-form">
                                 <select name="role" th:id="'role-select-' + ${u.id}" th:disabled="${self}">
-                                    <option th:each="r : ${roles}" th:value="${r}" th:text="${r}" th:selected="${r == u.role}">USER</option>
+                                    <option th:each="r : ${roles}" th:value="${r}" th:text="${r.label}" th:selected="${r == u.role}">Müşteri</option>
                                 </select>
                                 <button type="submit" class="btn btn-ink btn-xs" th:id="'role-save-' + ${u.id}" th:disabled="${self}">Kaydet</button>
                             </form>

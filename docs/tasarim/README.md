@@ -40,7 +40,10 @@ Panel kartları ve kategoriler pembe, mercan ve altın arasında dönüşümlü 
 | Paneller | Üstte fotoğraflı başlık bandı, altında kartlar. Henüz hazır olmayan özellikler "Yakında" etiketi taşır. |
 | Etkinlik kartı | Kategori fotoğrafı, üzerinde gün ve ay kutusu, altında kategori, etkinlik adı, mekan ve fiyat. Ana sayfada, arama sonuçlarında ve sanatçı sayfasında aynı kart kullanılır. |
 | Arama çubuğu | Ana sayfada metin, şehir ve tarih; etkinlikler sayfasında bunlara ek olarak kategori seçilir. Altındaki çiplerle tek tıkla "Bu akşam", "Yarın", "Hafta sonu" ve "Ücretsiz" filtrelenir. |
-| Salon planı | Etkinlik sayfasında, mekanın sıra ve koltuk sayısına göre otomatik çizilir. Üstte sahne, her sıranın iki yanında sıra harfi bulunur. |
+| Salon planı | Etkinlik sayfasında, mekanın sıra ve koltuk sayısına göre otomatik çizilir. Üstte sahne, her sıranın iki yanında sıra harfi bulunur. Boş koltuk koyu, seçilen sarı, dolu koltuk gri görünür. Müşteri koltuğa tıklayarak seçer, seçilen koltuklar ve toplam tutar sağdaki bilet kutusunda anında güncellenir. |
+| Ödeme ekranı | Seçilen koltuklar, toplam tutar ve 10 dakikadan geriye sayan süre. Süre bitince ödeme butonu kapanır. |
+| Bilet kartı | Biletlerim sayfasında, sol kenarı renkli, sağında koparılabilir koçan görünümlü kart. Bilet kodu, koltuk ve durum etiketi gösterilir; iptal edilen bilet soluk görünür. |
+| Ayarlar listesi | Hesabım sayfası, gruplara ayrılmış alt alta satırlardan oluşur: Hesap bilgileri, Biletler ve takip, Yönetim (yalnızca organizatör ve admin), Oturum. Tıklanabilir satırların sağında ok işareti vardır. |
 | Hata sayfaları | 403 için ayrı sayfa, 404 ve diğer hatalar için Türkçe ortak hata sayfası. |
 | Footer | Keşfet, Hesap ve Destek bağlantıları, en altta "Design by Sinem Yaman". |
 
@@ -61,7 +64,7 @@ Bilgisayarında "hareketi azalt" ayarı açık olan kullanıcıda animasyonları
 | `03-kayit.jpg` | Kayıt çekmecesi, hatalı form |
 | `04-admin-paneli.jpg` | Admin paneli |
 | `05-organizator-paneli.jpg` | Organizatör paneli |
-| `06-hesabim.jpg` | Hesabım |
+| `06-hesabim.jpg` | Hesabım (ayarlar listesi) |
 | `07-erisim-engellendi.jpg` | 403 sayfası |
 | `08-mobil-anasayfa.jpg` | Ana sayfanın mobil görünümü |
 | `09-taslak-anasayfa-tam.jpg` | Etkinlik kartlı ana sayfa taslağı |
@@ -79,6 +82,10 @@ Bilgisayarında "hareketi azalt" ayarı açık olan kullanıcıda animasyonları
 | `21-organizator-etkinlikler.jpg` | Organizatörün etkinlik listesi |
 | `22-etkinlik-formu.jpg` | Yeni etkinlik formu, eksik alan hataları |
 | `23-admin-kategoriler.jpg` | Kategori yönetimi, kullanımdaki kategori silinemiyor |
+| `24-koltuk-secimi.jpg` | Müşterinin koltuk seçimi |
+| `25-odeme.jpg` | Ödeme ekranı ve geri sayım |
+| `26-biletlerim.jpg` | Biletlerim |
+| `27-satis-raporu.jpg` | Organizatör satış raporu |
 
 ## Fotoğraflar
 

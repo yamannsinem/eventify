@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ödeme')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-gold">Ödeme</span>
+            <h1 id="panel-title">Siparişini tamamla</h1>
+            <p>Koltukların <strong>10 dakika</strong> boyunca senin adına ayrıldı.</p>
+        </div>
+    </section>
+
+    <section class="panel-body">
+        <div class="container checkout-layout">
+            <div class="form-card c-coral">
+                <h2 th:text="${event.title}" id="checkout-event">Etkinlik</h2>
+                <dl class="meta">
+                    <dt>Tarih</dt>
+                    <dd th:text="${#temporals.format(event.startsAt, 'd MMMM yyyy, EEEE HH:mm')}">21 Aralık 2026, Pazartesi 21:00</dd>
+                    <dt>Mekan</dt>
+                    <dd th:text="${event.venue.name + ', ' + event.venue.city}">Mekan, Şehir</dd>
+                    <dt>Koltuklar</dt>
+                    <dd>
+                        <span class="seat-chip" th:each="t : ${tickets}" th:text="${t.seatLabel}">A1</span>
+                    </dd>
+                    <dt>Bilet fiyatı</dt>
+                    <dd th:text="${event.free ? 'Ücretsiz' : '₺' + event.price}">₺450</dd>
+                </dl>
+                <div class="checkout-total">
+                    <span>Toplam</span>
+                    <strong id="checkout-total" th:text="${'₺' + total}">₺900</strong>
+                </div>
+            </div>
+
+            <aside class="ticket-box c-gold">
+                <span class="eyebrow">Kalan süre</span>
+                <div class="ticket-price hold-timer" id="hold-timer" th:attr="data-seconds=${secondsLeft}"
+                     th:text="${#numbers.formatInteger(secondsLeft / 60, 2) + ':' + #numbers.formatInteger(secondsLeft % 60, 2)}">10:00</div>
+                <p class="alert alert-error" id="timer-expired" hidden>Süre doldu. Koltukları yeniden seçmen gerekiyor.</p>
+
+                <form th:action="@{/checkout/{id}/pay(id=${event.id})}" method="post">
+                    <button type="submit" class="btn btn-accent btn-block" id="pay-button">Ödemeyi tamamla</button>
+                </form>
+                <p class="hint">Bu bir demo ödemedir, kart bilgisi istenmez. Butona basınca ödeme tamamlanmış sayılır.</p>
+
+                <form th:action="@{/checkout/{id}/release(id=${event.id})}" method="post">
+                    <button type="submit" class="btn btn-outline btn-block" id="release-button">Vazgeç, koltukları bırak</button>
+                </form>
+            </aside>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

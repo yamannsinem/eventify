@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head(${event.title})}"></head>
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
@@ -23,17 +24,39 @@
                 <h2>Etkinlik hakkında</h2>
                 <p class="event-desc" th:text="${event.description != null ? event.description : 'Bu etkinlik için açıklama eklenmemiş.'}">Açıklama</p>
 
-                <h2>Salon planı</h2>
+                <h2 id="koltuklar">Salon planı</h2>
                 <p class="muted" id="venue-capacity"
-                   th:text="${event.venue.name + ' · ' + event.venue.rowCount + ' sıra, ' + event.venue.capacity + ' koltuk'}">Mekan</p>
-                <div class="seat-map" id="seat-map">
-                    <div class="stage">Sahne</div>
-                    <div class="seat-row" th:each="row : ${event.venue.rowLabels}">
-                        <span class="row-label" th:text="${row}">A</span>
-                        <span class="seat" th:each="n : ${#numbers.sequence(1, event.venue.seatsPerRow)}" th:title="${row + n}"></span>
-                        <span class="row-label" th:text="${row}">A</span>
+                   th:text="${event.venue.name + ' · ' + event.venue.capacity + ' koltuk, ' + remaining + ' koltuk boş'}">Mekan</p>
+
+                <div th:if="${error}" class="alert alert-error" id="flash-error" th:text="${error}"></div>
+                <div th:if="${info}" class="alert alert-success" id="flash-info" th:text="${info}"></div>
+
+                <form th:action="@{/events/{id}/hold(id=${event.id})}" method="post" id="seat-form"
+                      th:attr="data-price=${event.price}">
+                    <div class="seat-map" id="seat-map">
+                        <div class="stage">Sahne</div>
+                        <div class="seat-row" th:each="row : ${event.venue.rowLabels}">
+                            <span class="row-label" th:text="${row}">A</span>
+                            <th:block th:each="n : ${#numbers.sequence(1, event.venue.seatsPerRow)}" th:with="seat=${row + n}">
+                                <span th:if="${takenSeats.contains(seat)}" class="seat taken" th:id="'seat-' + ${seat}"
+                                      th:title="${seat + ' dolu'}"></span>
+                                <th:block th:unless="${takenSeats.contains(seat)}">
+                                    <th:block th:if="${canBuy}">
+                                        <input type="checkbox" class="seat-input" name="seats" th:value="${seat}" th:id="'s-' + ${seat}">
+                                        <label class="seat free" th:for="'s-' + ${seat}" th:id="'seat-' + ${seat}" th:title="${seat}"></label>
+                                    </th:block>
+                                    <span th:unless="${canBuy}" class="seat" th:id="'seat-' + ${seat}" th:title="${seat}"></span>
+                                </th:block>
+                            </th:block>
+                            <span class="row-label" th:text="${row}">A</span>
+                        </div>
+                        <div class="seat-legend">
+                            <span><i class="seat"></i> Boş</span>
+                            <span th:if="${canBuy}"><i class="seat picked"></i> Seçtiğin</span>
+                            <span><i class="seat taken"></i> Dolu</span>
+                        </div>
                     </div>
-                </div>
+                </form>
             </div>
 
             <aside class="ticket-box c-coral">
@@ -52,8 +75,32 @@
                     <dt>Şehir</dt>
                     <dd th:text="${event.venue.city}">İstanbul</dd>
                 </dl>
-                <button type="button" class="btn btn-accent btn-block" id="buy-button" disabled>Satışlar yakında</button>
-                <p class="hint">Koltuk seçimi ve bilet satışı çok yakında açılacak.</p>
+
+                <th:block th:if="${!salesOpen}">
+                    <button type="button" class="btn btn-ink btn-block" disabled id="sales-closed">Satış kapandı</button>
+                </th:block>
+                <th:block th:if="${salesOpen and remaining == 0}">
+                    <button type="button" class="btn btn-ink btn-block" disabled id="sold-out">Tükendi</button>
+                </th:block>
+                <th:block th:if="${salesOpen and remaining > 0}">
+                    <th:block th:if="${canBuy}">
+                        <dl class="meta selection">
+                            <dt>Koltuklar</dt>
+                            <dd id="selected-seats">-</dd>
+                            <dt>Toplam</dt>
+                            <dd id="selected-total">₺0</dd>
+                        </dl>
+                        <button type="submit" form="seat-form" class="btn btn-accent btn-block" id="hold-button">Koltukları ayır</button>
+                        <p class="hint" id="seat-hint">Salon planından en fazla 4 koltuk seç. Koltuklar 10 dakika boyunca senin adına ayrılır.</p>
+                    </th:block>
+                    <th:block sec:authorize="isAnonymous()">
+                        <a th:href="@{/events/{id}/buy(id=${event.id})}" class="btn btn-accent btn-block" id="login-to-buy">Giriş yap ve koltuk seç</a>
+                        <p class="hint">Bilet almak için müşteri hesabınla giriş yapmalısın.</p>
+                    </th:block>
+                    <th:block sec:authorize="hasAnyRole('ADMIN', 'ORGANIZER')">
+                        <p class="alert alert-info" id="buyer-only-note">Bilet almak için müşteri hesabıyla giriş yapmalısın. Organizatör ve admin hesapları bilet alamaz.</p>
+                    </th:block>
+                </th:block>
             </aside>
         </div>
     </section>

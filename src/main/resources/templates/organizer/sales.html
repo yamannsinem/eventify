@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Satışlar')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-gold" sec:authorize="!hasRole('ADMIN')">Organizatör</span>
+            <span class="role-tag c-coral" sec:authorize="hasRole('ADMIN')">Admin</span>
+            <h1 id="panel-title">Satış raporu</h1>
+            <p>Toplam <strong id="total-sold" th:text="${totalSold}">0</strong> bilet,
+                <strong id="total-revenue" th:text="${'₺' + totalRevenue}">₺0</strong> gelir</p>
+        </div>
+    </section>
+
+    <section class="panel-body">
+        <div class="container">
+            <a th:href="@{/organizer}" class="back-link">← Organizatör paneline dön</a>
+
+            <div th:if="${rows.isEmpty()}" class="empty-state" id="no-sales">
+                <h3>Henüz etkinlik yok</h3>
+                <p>Etkinlik oluşturduğunda satışları burada göreceksin.</p>
+            </div>
+
+            <div th:unless="${rows.isEmpty()}" class="table-wrap">
+                <table class="data-table" id="sales-table">
+                    <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Etkinlik</th>
+                        <th>Satılan</th>
+                        <th>Doluluk</th>
+                        <th>Gelir</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}" th:id="'sales-row-' + ${r.event().id}">
+                        <td th:text="${#temporals.format(r.event().startsAt, 'dd.MM.yyyy')}">21.12.2026</td>
+                        <td>
+                            <a th:href="@{/events/{id}(id=${r.event().id})}" class="table-link" th:text="${r.event().title}">Etkinlik</a><br>
+                            <span class="muted" th:text="${r.event().venue.name + ', ' + r.event().venue.city}">Mekan</span>
+                        </td>
+                        <td th:text="${r.sold() + ' / ' + r.capacity()}" th:id="'sold-' + ${r.event().id}">0 / 200</td>
+                        <td>
+                            <div class="bar"><span th:style="'width:' + ${r.occupancy()} + '%'"></span></div>
+                            <small class="muted" th:text="${'%' + r.occupancy()}">%0</small>
+                        </td>
+                        <td th:text="${'₺' + r.revenue()}" th:id="'revenue-' + ${r.event().id}">₺0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

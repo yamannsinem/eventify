@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Hesabım')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
@@ -7,51 +8,93 @@
 <main>
     <section class="panel-hero photo">
         <div class="container">
-            <span class="role-tag c-pink" th:text="${currentUser != null ? currentUser.role : 'USER'}">USER</span>
+            <span class="role-tag c-pink" th:text="${currentUser != null ? currentUser.role.label : 'Müşteri'}">Müşteri</span>
             <h1 id="panel-title">Hesabım</h1>
             <p>Hoş geldin, <strong th:text="${currentUser?.fullName}">Kullanıcı</strong></p>
         </div>
     </section>
 
     <section class="panel-body">
-        <div class="container">
-            <div class="tile-grid">
-                <a th:href="@{/me/profile}" class="tile tile-link c-gold reveal" id="tile-profile">
-                    <span class="tile-no">01</span>
-                    <h3>Profilim</h3>
-                    <p>Ad soyad ve e-posta bilgilerini güncelle.</p>
-                    <span class="go">Aç →</span>
-                </a>
-                <a th:href="@{/me/password}" class="tile tile-link c-coral reveal" id="tile-password">
-                    <span class="tile-no">02</span>
-                    <h3>Şifre değiştir</h3>
-                    <p>Mevcut şifreni doğrulayıp yeni şifre belirle.</p>
-                    <span class="go">Aç →</span>
-                </a>
-                <article class="tile c-pink reveal">
-                    <span class="tile-no">03</span>
-                    <h3>Etkinlik ara</h3>
-                    <p>Tarih, şehir, kategori ve sanatçıya göre etkinlik bul.</p>
-                    <span class="soon">Yakında</span>
-                </article>
-                <article class="tile c-coral reveal">
-                    <span class="tile-no">04</span>
-                    <h3>Biletlerim</h3>
-                    <p>Aktif ve geçmiş biletlerini görüntüle.</p>
-                    <span class="soon">Yakında</span>
-                </article>
-                <article class="tile c-gold reveal">
-                    <span class="tile-no">05</span>
-                    <h3>Takip ettiklerim</h3>
-                    <p>Takip ettiğin sanatçılar ve kategoriler.</p>
-                    <span class="soon">Yakında</span>
-                </article>
-                <article class="tile c-pink reveal">
-                    <span class="tile-no">06</span>
-                    <h3>Bildirimler</h3>
-                    <p>Takip ettiklerinden gelen yeni etkinlik haberleri.</p>
-                    <span class="soon">Yakında</span>
-                </article>
+        <div class="container account-layout">
+            <nav class="account-nav c-pink">
+                <a th:href="@{/me}" class="active">Hesabım</a>
+                <a th:href="@{/me/profile}" id="nav-profile">Profil bilgileri</a>
+                <a th:href="@{/me/password}" id="nav-password">Şifre değiştir</a>
+            </nav>
+
+            <div class="settings" th:if="${currentUser != null}">
+                <section class="settings-group">
+                    <h2>Hesap bilgileri</h2>
+                    <div class="settings-list">
+                        <a th:href="@{/me/profile}" class="setting-row" id="setting-name">
+                            <span class="setting-text"><b>Ad soyad</b><small>Biletlerinde ve menüde görünen isim</small></span>
+                            <span class="setting-value" th:text="${currentUser.fullName}">Ad Soyad</span>
+                            <span class="chevron">›</span>
+                        </a>
+                        <a th:href="@{/me/profile}" class="setting-row" id="setting-email">
+                            <span class="setting-text"><b>E-posta</b><small>Giriş yaparken kullandığın adres</small></span>
+                            <span class="setting-value" th:text="${currentUser.email}">ornek@eventify.local</span>
+                            <span class="chevron">›</span>
+                        </a>
+                        <a th:href="@{/me/password}" class="setting-row" id="setting-password">
+                            <span class="setting-text"><b>Şifre</b><small>Mevcut şifreni doğrulayıp yenisini belirle</small></span>
+                            <span class="setting-value">••••••••</span>
+                            <span class="chevron">›</span>
+                        </a>
+                        <div class="setting-row">
+                            <span class="setting-text"><b>Hesap türü</b><small>Rolüne göre açılan sayfalar değişir</small></span>
+                            <span class="setting-value" id="setting-role" th:text="${currentUser.role.label}">Müşteri</span>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-text"><b>Üyelik tarihi</b><small>Hesabının oluşturulduğu gün</small></span>
+                            <span class="setting-value" th:text="${#temporals.format(currentUser.createdAt, 'd MMMM yyyy')}">1 Ocak 2026</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="settings-group" sec:authorize="hasRole('USER')">
+                    <h2>Biletler ve takip</h2>
+                    <div class="settings-list">
+                        <a th:href="@{/tickets}" class="setting-row" id="setting-tickets">
+                            <span class="setting-text"><b>Biletlerim</b><small>Aktif ve iptal edilmiş biletlerin</small></span>
+                            <span class="chevron">›</span>
+                        </a>
+                        <div class="setting-row">
+                            <span class="setting-text"><b>Takip ettiklerim</b><small>Takip ettiğin sanatçılar ve kategoriler</small></span>
+                            <span class="soon">Yakında</span>
+                        </div>
+                        <div class="setting-row">
+                            <span class="setting-text"><b>Bildirimler</b><small>Takip ettiklerinden gelen yeni etkinlik haberleri</small></span>
+                            <span class="soon">Yakında</span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="settings-group" sec:authorize="hasAnyRole('ADMIN', 'ORGANIZER')">
+                    <h2>Yönetim</h2>
+                    <div class="settings-list">
+                        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="setting-row" id="setting-admin">
+                            <span class="setting-text"><b>Admin paneli</b><small>Kullanıcılar, kategoriler ve mesajlar</small></span>
+                            <span class="chevron">›</span>
+                        </a>
+                        <a th:href="@{/organizer}" class="setting-row" id="setting-organizer">
+                            <span class="setting-text"><b>Organizatör paneli</b><small>Etkinlikler, sanatçılar ve mekanlar</small></span>
+                            <span class="chevron">›</span>
+                        </a>
+                    </div>
+                </section>
+
+                <section class="settings-group">
+                    <h2>Oturum</h2>
+                    <div class="settings-list">
+                        <form th:action="@{/logout}" method="post">
+                            <button type="submit" class="setting-row setting-danger" id="settings-logout">
+                                <span class="setting-text"><b>Çıkış yap</b><small>Bu cihazdaki oturumunu kapat</small></span>
+                                <span class="chevron">›</span>
+                            </button>
+                        </form>
+                    </div>
+                </section>
             </div>
         </div>
     </section>

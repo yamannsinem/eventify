@@ -1879,6 +1879,7 @@ select option {
 }
 
 .event-main h2 {
+    scroll-margin-top: 130px;
     margin-bottom: 10px;
     font-size: 34px;
 }
@@ -2021,6 +2022,250 @@ select option {
     border-radius: 6px;
 }
 
+
+.settings {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    max-width: 760px;
+}
+
+.settings-group h2 {
+    margin: 0 0 10px 4px;
+    color: var(--text-3);
+    font-family: var(--body);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    line-height: 1.4;
+}
+
+.settings-list {
+    overflow: hidden;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.setting-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 16px 20px;
+    border: 0;
+    border-top: 1px solid var(--line);
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+}
+
+.settings-list > :first-child,
+.settings-list > form:first-child .setting-row {
+    border-top: 0;
+}
+
+a.setting-row,
+button.setting-row {
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+a.setting-row:hover,
+button.setting-row:hover {
+    background: var(--bg-3);
+}
+
+.setting-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.setting-text b {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.setting-text small {
+    color: var(--text-3);
+    font-size: 13px;
+}
+
+.setting-value {
+    max-width: 45%;
+    overflow: hidden;
+    color: var(--text-2);
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chevron {
+    color: var(--text-3);
+    font-size: 22px;
+    line-height: 1;
+}
+
+.setting-row .soon {
+    align-self: center;
+}
+
+.setting-danger .setting-text b {
+    color: var(--pink);
+}
+
+.seat-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.seat.free {
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.seat.free:hover {
+    border-color: var(--coral);
+}
+
+.seat-input:checked + .seat,
+.seat.picked {
+    background: var(--gold);
+    border-color: var(--gold);
+}
+
+.seat-input:focus-visible + .seat {
+    outline: 2px solid var(--coral);
+    outline-offset: 2px;
+}
+
+.seat.taken {
+    background: #5a5a66;
+    border-color: #5a5a66;
+}
+
+.seat-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 18px;
+    color: var(--text-3);
+    font-size: 12px;
+}
+
+.seat-legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.seat-legend .seat {
+    display: inline-block;
+}
+
+.meta.selection {
+    margin-top: 0;
+}
+
+.seat-chip {
+    display: inline-block;
+    margin: 0 4px 4px 0;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--bg-3);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.checkout-layout {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    align-items: start;
+    gap: 28px;
+}
+
+.checkout-layout .form-card {
+    max-width: none;
+}
+
+.checkout-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    color: var(--text-2);
+}
+
+.checkout-total strong {
+    color: var(--text);
+    font-family: var(--display);
+    font-size: 52px;
+    font-weight: 400;
+    line-height: 1;
+}
+
+.hold-timer {
+    margin: 6px 0 18px;
+}
+
+.ticket-box form + form {
+    margin-top: 10px;
+}
+
+.ticket-status {
+    display: inline-block;
+    margin: 10px 0 0 6px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(242, 180, 64, 0.15);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.status-cancelled {
+    background: var(--bg-3);
+    color: var(--text-3);
+}
+
+.ticket.is-cancelled {
+    --cat: var(--text-3);
+    opacity: 0.6;
+}
+
+.alert + .tickets {
+    margin-top: 18px;
+}
+
+.ticket-stub form {
+    margin-top: 6px;
+}
+
+.bar {
+    width: 120px;
+    height: 6px;
+    margin-bottom: 4px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--bg-3);
+}
+
+.bar span {
+    display: block;
+    height: 100%;
+    background: var(--gradient);
+}
 
 @media (prefers-reduced-motion: no-preference) {
     @view-transition {
@@ -2182,6 +2427,7 @@ select option {
     .account-layout,
     .contact-layout,
     .event-layout,
+    .checkout-layout,
     .manage-layout,
     .form-row {
         grid-template-columns: 1fr;

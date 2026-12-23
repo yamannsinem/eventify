@@ -33,9 +33,10 @@
                     <div class="menu-head">
                         <strong th:text="${navUser != null ? navUser.fullName : 'Hesabım'}">Ad Soyad</strong>
                         <small th:text="${#authentication.name}">ornek@mail.com</small>
-                        <span th:if="${navUser != null}" class="role-tag" th:text="${navUser.role}">USER</span>
+                        <span th:if="${navUser != null}" class="role-tag" th:text="${navUser.role.label}">Müşteri</span>
                     </div>
                     <a th:href="@{/me}" id="menu-account">Hesabım</a>
+                    <a sec:authorize="hasRole('USER')" th:href="@{/tickets}" id="menu-tickets">Biletlerim</a>
                     <a th:href="@{/me/profile}" id="menu-profile">Profilim</a>
                     <a th:href="@{/me/password}" id="menu-password">Şifre değiştir</a>
                     <a sec:authorize="hasAnyRole('ORGANIZER','ADMIN')" th:href="@{/organizer}" id="menu-organizer">Organizatör paneli</a>
