@@ -1,5 +1,6 @@
 package com.eventify.contact;
 
+import com.eventify.user.UserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,7 +19,7 @@ public class ContactService {
     public ContactMessage send(ContactRequest request) {
         ContactMessage message = new ContactMessage(
                 request.getName().trim(),
-                request.getEmail().trim().toLowerCase(),
+                UserService.normalizeEmail(request.getEmail()),
                 request.getSubject().trim(),
                 request.getMessage().trim());
         return contactMessageRepository.save(message);
