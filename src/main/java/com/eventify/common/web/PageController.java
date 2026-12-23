@@ -2,6 +2,7 @@ package com.eventify.common.web;
 
 import com.eventify.contact.ContactService;
 import com.eventify.event.EventService;
+import com.eventify.follow.FollowService;
 import com.eventify.user.UserRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -15,16 +16,23 @@ public class PageController {
     private final UserRepository userRepository;
     private final ContactService contactService;
     private final EventService eventService;
+    private final FollowService followService;
 
-    public PageController(UserRepository userRepository, ContactService contactService, EventService eventService) {
+    public PageController(UserRepository userRepository, ContactService contactService, EventService eventService,
+                          FollowService followService) {
         this.userRepository = userRepository;
         this.contactService = contactService;
         this.eventService = eventService;
+        this.followService = followService;
     }
 
     @GetMapping("/")
-    public String home(Model model) {
+    public String home(Authentication authentication, Model model) {
         model.addAttribute("upcomingEvents", eventService.upcoming(8));
+        if (authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_USER"))) {
+            model.addAttribute("forYou", followService.feed(authentication.getName()).stream().limit(4).toList());
+        }
         return "index";
     }
 

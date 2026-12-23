@@ -24,6 +24,11 @@
             <a sec:authorize="isAnonymous()" th:href="@{/login}" id="nav-login">Giriş yap</a>
             <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn btn-accent btn-sm" id="nav-register">Kayıt ol</a>
 
+            <a sec:authorize="hasRole('USER')" th:href="@{/notifications}" class="bell" id="nav-bell" aria-label="Bildirimler" title="Bildirimler">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"/></svg>
+                <span class="bell-count" id="bell-count" th:if="${navUnread != null and navUnread > 0}" th:text="${navUnread}">2</span>
+            </a>
+
             <details sec:authorize="isAuthenticated()" class="user-menu" id="user-menu">
                 <summary id="user-menu-toggle">
                     <span class="avatar" th:text="${navUser != null ? #strings.substring(navUser.fullName, 0, 1) : 'E'}">A</span>
@@ -37,6 +42,9 @@
                     </div>
                     <a th:href="@{/me}" id="menu-account">Hesabım</a>
                     <a sec:authorize="hasRole('USER')" th:href="@{/tickets}" id="menu-tickets">Biletlerim</a>
+                    <a sec:authorize="hasRole('USER')" th:href="@{/for-you}" id="menu-for-you">Senin için</a>
+                    <a sec:authorize="hasRole('USER')" th:href="@{/following}" id="menu-following">Takip ettiklerim</a>
+                    <a sec:authorize="hasRole('USER')" th:href="@{/favorites}" id="menu-favorites">Favorilerim</a>
                     <a sec:authorize="hasRole('ORGANIZER')" th:href="@{/organizer}" id="menu-organizer">Organizatör paneli</a>
                     <a sec:authorize="hasRole('ORGANIZER')" th:href="@{/organizer/events}" id="menu-my-events">Etkinliklerim</a>
                     <a sec:authorize="hasRole('ORGANIZER')" th:href="@{/organizer/sales}" id="menu-sales">Satışlarım</a>

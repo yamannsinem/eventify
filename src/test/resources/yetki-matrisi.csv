@@ -33,3 +33,15 @@ ORGANIZER,/admin/events,403
 USER,/admin/events,403
 ADMIN,/admin/sales,200
 ORGANIZER,/admin/sales,403
+USER,/following,200
+ORGANIZER,/following,403
+ADMIN,/following,403
+USER,/favorites,200
+ORGANIZER,/favorites,403
+ADMIN,/favorites,403
+USER,/notifications,200
+ORGANIZER,/notifications,403
+ADMIN,/notifications,403
+USER,/for-you,200
+ORGANIZER,/for-you,403
+ADMIN,/for-you,403

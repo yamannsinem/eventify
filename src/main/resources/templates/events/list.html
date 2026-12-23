@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Etkinlikler')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
@@ -10,6 +11,17 @@
             <p class="eyebrow">Keşfet</p>
             <h1 id="panel-title" th:text="${#strings.isEmpty(search.category()) ? 'Etkinlikler' : search.category()}">Etkinlikler</h1>
             <p><strong th:text="${#lists.size(events)}" id="result-count">0</strong> yaklaşan etkinlik bulundu</p>
+            <div class="follow-row" th:if="${category != null}" sec:authorize="hasRole('USER')">
+                <form th:unless="${followsCategory}" th:action="@{/follow/categories/{id}(id=${category.id})}" method="post">
+                    <input type="hidden" name="back" th:value="@{/events(category=${category.name})}">
+                    <button type="submit" class="btn btn-accent btn-sm" id="follow-category">+ Bu kategoriyi takip et</button>
+                </form>
+                <form th:if="${followsCategory}" th:action="@{/follow/categories/{id}/remove(id=${category.id})}" method="post">
+                    <input type="hidden" name="back" th:value="@{/events(category=${category.name})}">
+                    <button type="submit" class="btn btn-outline btn-sm" id="unfollow-category">✓ Kategoriyi takip ediyorsun</button>
+                </form>
+            </div>
+            <div th:if="${info}" class="alert alert-success" id="flash-info" th:text="${info}"></div>
 
             <form class="searchbar filterbar" th:action="@{/events}" method="get" role="search">
                 <label class="sb-field">

@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class CatalogService {
@@ -75,6 +76,11 @@ public class CatalogService {
             throw new CategoryInUseException(category.getName());
         }
         categoryRepository.delete(category);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Category> findCategoryByName(String name) {
+        return name == null || name.isBlank() ? Optional.empty() : categoryRepository.findFirstByNameIgnoreCase(name);
     }
 
     @Transactional(readOnly = true)

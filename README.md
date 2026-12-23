@@ -59,6 +59,14 @@ Roller birbirinden ayrıdır: organizatör paneline yalnızca organizatör, admi
 - Bilet, etkinliğe 24 saatten fazla varken iptal edilebilir. İptal edilen koltuk yeniden satışa açılır.
 - Bileti satılmış etkinlik silinemez.
 
+## 🔔 Takip kuralları
+
+- Sanatçı ve kategori takibi, favoriler ve bildirimler yalnızca müşteri (USER) hesabına açıktır.
+- Organizatör yeni etkinlik oluşturunca o sanatçının ve kategorinin takipçilerine bildirim gider. İkisini birden takip eden müşteri tek bildirim alır.
+- Okunmamış bildirim sayısı üst menüdeki zilde görünür. Bildirim açılınca okundu olur ve etkinlik sayfasına gidilir.
+- "Senin için" sayfası takip edilen sanatçı ve kategorilerin yalnızca yaklaşan etkinliklerini listeler.
+- Etkinlik silinince ona ait bildirimler ve favoriler de silinir.
+
 ## 🔌 REST API
 
 Etkinlik bilgileri JSON olarak da sunulur, giriş gerektirmez.
@@ -153,7 +161,7 @@ Jenkins aynı bilgisayarda çalışır ve repoyu her dakika kontrol eder (Poll S
 - [x] Jenkins pipeline ve Local Deploy
 - [x] Etkinlik & Katalog modülü ve REST API
 - [x] Bilet & Rezervasyon modülü ve satış raporu
-- [ ] Takip & Bildirim modülü
+- [x] Takip & Bildirim modülü
 - [ ] AI Test Ajanları
 
 ---

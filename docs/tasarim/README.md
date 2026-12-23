@@ -35,10 +35,12 @@ Panel kartları ve kategoriler pembe, mercan ve altın arasında dönüşümlü 
 | Bileşen | Açıklama |
 |---|---|
 | Üst menü | Logo, arama kutusu, sabit kategori çubuğu. Giriş yapmamış kullanıcı "Giriş yap" ve "Kayıt ol" görür. |
-| Kullanıcı menüsü | Giriş yapınca sağ üstte ad ve baş harf görünür. Açılan menüdeki linkler role göre değişir: müşteri "Biletlerim", organizatör "Organizatör paneli", "Etkinliklerim" ve "Satışlarım", admin "Admin paneli", "Kullanıcılar" ve "Tüm etkinlikler" görür. |
+| Kullanıcı menüsü | Giriş yapınca sağ üstte ad ve baş harf görünür. Açılan menüdeki linkler role göre değişir: müşteri "Biletlerim", "Senin için", "Takip ettiklerim" ve "Favorilerim", organizatör "Organizatör paneli", "Etkinliklerim" ve "Satışlarım", admin "Admin paneli", "Kullanıcılar" ve "Tüm etkinlikler" görür. |
+| Bildirim zili | Yalnızca müşteri görür, kullanıcı menüsünün solundadır. Okunmamış bildirim varsa üstünde pembe sayı çıkar. Bildirimler sayfasında okunmamış bildirimin solunda pembe nokta vardır, açılan bildirim soluklaşır. |
+| Takip ve favori butonları | Sanatçı sayfasında takipçi sayısı ve "Takip et", etkinlik sayfasında "Sanatçıyı takip et" ve "Favorilere ekle", kategori sayfasında "Bu kategoriyi takip et". Takip edilince buton "✓ Takip ediliyor" olur. Giriş yapmamış ziyaretçi "Takip etmek için giriş yap" görür. |
 | Giriş ve kayıt | Ayrı sayfa yerine sağdan açılan bir çekmecedir. Arkadaki ana sayfa bulanıklaşır, solda logo görünür. Çarpı, bulanık alana tıklamak ya da Esc ile kapanır. |
-| Paneller | Üstte fotoğraflı başlık bandı, altında kartlar. Henüz hazır olmayan özellikler "Yakında" etiketi taşır. |
-| Etkinlik kartı | Kategori fotoğrafı, üzerinde gün ve ay kutusu, altında kategori, etkinlik adı, mekan ve fiyat. Ana sayfada, arama sonuçlarında ve sanatçı sayfasında aynı kart kullanılır. |
+| Paneller | Üstte fotoğraflı başlık bandı, altında kartlar. |
+| Etkinlik kartı | Kategori fotoğrafı, üzerinde gün ve ay kutusu, altında kategori, etkinlik adı, mekan ve fiyat. Ana sayfada, arama sonuçlarında, sanatçı sayfasında, Favorilerim ve Senin için sayfalarında aynı kart kullanılır. |
 | Arama çubuğu | Ana sayfada metin, şehir ve tarih; etkinlikler sayfasında bunlara ek olarak kategori seçilir. Altındaki çiplerle tek tıkla "Bu akşam", "Yarın", "Hafta sonu" ve "Ücretsiz" filtrelenir. |
 | Salon planı | Etkinlik sayfasında, mekanın sıra ve koltuk sayısına göre otomatik çizilir. Üstte sahne, her sıranın iki yanında sıra harfi bulunur. Boş koltuk koyu, seçilen sarı, dolu koltuk gri görünür. Müşteri koltuğa tıklayarak seçer, seçilen koltuklar ve toplam tutar sağdaki bilet kutusunda anında güncellenir. |
 | Ödeme ekranı | Seçilen koltuklar, toplam tutar ve 10 dakikadan geriye sayan süre. Süre bitince ödeme butonu kapanır. |
@@ -88,6 +90,9 @@ Bilgisayarında "hareketi azalt" ayarı açık olan kullanıcıda animasyonları
 | `27-satis-raporu.jpg` | Organizatör satış raporu |
 | `28-admin-etkinlikler.jpg` | Admin, tüm organizatörlerin etkinlikleri |
 | `29-spor-kategorisi.jpg` | Spor kategorisi, etkinliklere özel fotoğraflar |
+| `30-bildirimler.jpg` | Bildirimler, zilde okunmamış sayısı |
+| `31-takip-ettiklerim.jpg` | Takip edilen sanatçılar ve kategoriler |
+| `32-senin-icin.jpg` | Ana sayfadaki Senin için bölümü |
 
 ## Fotoğraflar
 

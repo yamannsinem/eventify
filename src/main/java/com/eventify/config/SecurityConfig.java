@@ -20,6 +20,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/events", "/events/*", "/artists/*",
                                 "/api/events", "/api/events/*").permitAll()
                         .requestMatchers("/events/*/hold", "/events/*/buy", "/checkout/**", "/tickets/**").hasRole("USER")
+                        .requestMatchers("/artists/*/follow", "/follow/**", "/following", "/favorites/**",
+                                "/notifications/**", "/for-you").hasRole("USER")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/organizer/**").hasRole("ORGANIZER")
                         .anyRequest().authenticated())

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Favorilerim')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-pink">Müşteri</span>
+            <h1 id="panel-title">Favorilerim</h1>
+            <p>Toplam <strong th:text="${#lists.size(events)}" id="favorite-count">0</strong> etkinlik</p>
+        </div>
+    </section>
+
+    <section class="panel-body">
+        <div class="container">
+            <a th:href="@{/me}" class="back-link">← Hesabıma dön</a>
+            <div th:if="${info}" class="alert alert-success" id="flash-info" th:text="${info}"></div>
+
+            <div th:if="${events.isEmpty()}" class="empty-state" id="no-favorites">
+                <h3>Favorin yok</h3>
+                <p>Bir etkinliğin sayfasında "Favorilere ekle" butonuna basarak buraya kaydedebilirsin.</p>
+                <a th:href="@{/events}" class="btn btn-accent">Etkinliklere göz at</a>
+            </div>
+
+            <div th:unless="${events.isEmpty()}" class="event-cards" id="favorite-list">
+                <div class="card-with-action" th:each="e : ${events}">
+                    <article th:replace="~{fragments/event :: card(${e})}"></article>
+                    <form th:action="@{/favorites/{id}(id=${e.id})}" method="post">
+                        <input type="hidden" name="back" value="/favorites">
+                        <button type="submit" class="btn btn-outline btn-xs btn-block" th:id="'remove-favorite-' + ${e.id}">Favorilerden çıkar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

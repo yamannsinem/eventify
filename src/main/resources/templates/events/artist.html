@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head(${artist.name})}"></head>
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
@@ -10,6 +11,17 @@
             <span class="role-tag c-pink">Sanatçı</span>
             <h1 id="artist-name" th:text="${artist.name}">Sanatçı</h1>
             <p class="artist-bio" th:if="${artist.bio != null}" th:text="${artist.bio}">Tanıtım</p>
+            <div class="follow-row">
+                <span class="muted" id="follower-count" th:text="${followerCount + ' takipçi'}">0 takipçi</span>
+                <form sec:authorize="hasRole('USER')" th:unless="${followsArtist}" th:action="@{/follow/artists/{id}(id=${artist.id})}" method="post">
+                    <button type="submit" class="btn btn-accent btn-sm" id="follow-artist">+ Takip et</button>
+                </form>
+                <form sec:authorize="hasRole('USER')" th:if="${followsArtist}" th:action="@{/follow/artists/{id}/remove(id=${artist.id})}" method="post">
+                    <button type="submit" class="btn btn-outline btn-sm" id="unfollow-artist">✓ Takip ediliyor</button>
+                </form>
+                <a sec:authorize="isAnonymous()" th:href="@{/artists/{id}/follow(id=${artist.id})}" class="btn btn-accent btn-sm" id="login-to-follow">Takip etmek için giriş yap</a>
+            </div>
+            <div th:if="${info}" class="alert alert-success" id="flash-info" th:text="${info}"></div>
         </div>
     </section>
 

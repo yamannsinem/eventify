@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Bildirimler')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-pink">Müşteri</span>
+            <h1 id="panel-title">Bildirimler</h1>
+            <p><strong th:text="${navUnread != null ? navUnread : 0}" id="unread-count">0</strong> okunmamış bildirim</p>
+        </div>
+    </section>
+
+    <section class="panel-body">
+        <div class="container">
+            <div class="page-actions">
+                <a th:href="@{/me}" class="back-link">← Hesabıma dön</a>
+                <form th:if="${navUnread != null and navUnread > 0}" th:action="@{/notifications/read-all}" method="post">
+                    <button type="submit" class="btn btn-outline btn-sm" id="read-all">Tümünü okundu işaretle</button>
+                </form>
+            </div>
+            <div th:if="${info}" class="alert alert-success" id="flash-info" th:text="${info}"></div>
+
+            <div th:if="${notifications.isEmpty()}" class="empty-state" id="no-notifications">
+                <h3>Bildirim yok</h3>
+                <p>Takip ettiğin sanatçı veya kategoride yeni bir etkinlik açılınca burada görünür.</p>
+                <a th:href="@{/following}" class="btn btn-outline">Takip ettiklerim</a>
+            </div>
+
+            <div th:unless="${notifications.isEmpty()}" class="settings-list notification-list" id="notification-list">
+                <a th:each="n : ${notifications}" th:href="@{/notifications/{id}/open(id=${n.id})}"
+                   class="setting-row notification" th:classappend="${n.read} ? 'is-read' : 'is-unread'" th:id="'notification-' + ${n.id}">
+                    <span class="dot" aria-hidden="true"></span>
+                    <span class="setting-text">
+                        <b th:text="${n.message}">Takip ettiğin sanatçı için yeni etkinlik</b>
+                        <small th:text="${#temporals.format(n.event.startsAt, 'd MMMM yyyy, HH:mm') + ' · ' + n.event.venue.name + ', ' + n.event.venue.city}">Tarih · Mekan</small>
+                    </span>
+                    <span class="setting-value" th:text="${#temporals.format(n.createdAt, 'dd.MM HH:mm')}">23.12 18:00</span>
+                    <span class="chevron">›</span>
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

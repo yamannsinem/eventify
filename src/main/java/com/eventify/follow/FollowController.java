@@ -1,0 +1,93 @@
+package com.eventify.follow;
+
+import com.eventify.event.Artist;
+import com.eventify.event.Category;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+public class FollowController {
+
+    private final FollowService followService;
+
+    public FollowController(FollowService followService) {
+        this.followService = followService;
+    }
+
+    @GetMapping("/artists/{id}/follow")
+    public String followAfterLogin(@PathVariable Long id) {
+        return "redirect:/artists/" + id;
+    }
+
+    @PostMapping("/follow/artists/{id}")
+    public String followArtist(@PathVariable Long id, @RequestParam(required = false) String back,
+                               Authentication authentication, RedirectAttributes redirectAttributes) {
+        Artist artist = followService.followArtist(authentication.getName(), id);
+        redirectAttributes.addFlashAttribute("info",
+                artist.getName() + " takip ediliyor. Yeni bir etkinliği açılınca bildirim alacaksın.");
+        return redirectTo(back, "/artists/" + id);
+    }
+
+    @PostMapping("/follow/artists/{id}/remove")
+    public String unfollowArtist(@PathVariable Long id, @RequestParam(required = false) String back,
+                                 Authentication authentication, RedirectAttributes redirectAttributes) {
+        followService.unfollowArtist(authentication.getName(), id);
+        redirectAttributes.addFlashAttribute("info", "Sanatçıyı takip etmeyi bıraktın.");
+        return redirectTo(back, "/artists/" + id);
+    }
+
+    @PostMapping("/follow/categories/{id}")
+    public String followCategory(@PathVariable Long id, @RequestParam(required = false) String back,
+                                 Authentication authentication, RedirectAttributes redirectAttributes) {
+        Category category = followService.followCategory(authentication.getName(), id);
+        redirectAttributes.addFlashAttribute("info",
+                category.getName() + " kategorisi takip ediliyor. Yeni etkinlik açılınca bildirim alacaksın.");
+        return redirectTo(back, "/following");
+    }
+
+    @PostMapping("/follow/categories/{id}/remove")
+    public String unfollowCategory(@PathVariable Long id, @RequestParam(required = false) String back,
+                                   Authentication authentication, RedirectAttributes redirectAttributes) {
+        followService.unfollowCategory(authentication.getName(), id);
+        redirectAttributes.addFlashAttribute("info", "Kategoriyi takip etmeyi bıraktın.");
+        return redirectTo(back, "/following");
+    }
+
+    @PostMapping("/favorites/{eventId}")
+    public String toggleFavorite(@PathVariable Long eventId, @RequestParam(required = false) String back,
+                                 Authentication authentication, RedirectAttributes redirectAttributes) {
+        boolean added = followService.toggleFavorite(authentication.getName(), eventId);
+        redirectAttributes.addFlashAttribute("info", added ? "Etkinlik favorilerine eklendi." : "Etkinlik favorilerinden çıkarıldı.");
+        return redirectTo(back, "/events/" + eventId);
+    }
+
+    @GetMapping("/following")
+    public String following(Authentication authentication, Model model) {
+        model.addAttribute("artists", followService.followedArtists(authentication.getName()));
+        model.addAttribute("categories", followService.followedCategories(authentication.getName()));
+        return "follow/following";
+    }
+
+    @GetMapping("/favorites")
+    public String favorites(Authentication authentication, Model model) {
+        model.addAttribute("events", followService.favorites(authentication.getName()));
+        return "follow/favorites";
+    }
+
+    @GetMapping("/for-you")
+    public String forYou(Authentication authentication, Model model) {
+        model.addAttribute("events", followService.feed(authentication.getName()));
+        return "follow/for-you";
+    }
+
+    private static String redirectTo(String back, String fallback) {
+        boolean safe = back != null && back.startsWith("/") && !back.startsWith("//") && !back.contains("\\");
+        return "redirect:" + (safe ? back : fallback);
+    }
+}

@@ -67,6 +67,20 @@
         </div>
     </section>
 
+    <section class="section" id="senin-icin" th:if="${forYou != null and !forYou.isEmpty()}">
+        <div class="container">
+            <div class="section-head">
+                <h2>Senin için</h2>
+                <a th:href="@{/for-you}" id="for-you-link">Takip ettiklerinden tümü →</a>
+            </div>
+            <div class="event-cards">
+                <th:block th:each="e : ${forYou}">
+                    <article th:replace="~{fragments/event :: card(${e})}"></article>
+                </th:block>
+            </div>
+        </div>
+    </section>
+
     <section class="section" id="yaklasan" th:if="${upcomingEvents != null and !upcomingEvents.isEmpty()}">
         <div class="container">
             <div class="section-head">

@@ -1,5 +1,6 @@
 package com.eventify.event;
 
+import com.eventify.follow.NotificationService;
 import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -18,10 +19,13 @@ public class OrganizerEventController {
 
     private final EventService eventService;
     private final CatalogService catalogService;
+    private final NotificationService notificationService;
 
-    public OrganizerEventController(EventService eventService, CatalogService catalogService) {
+    public OrganizerEventController(EventService eventService, CatalogService catalogService,
+                                    NotificationService notificationService) {
         this.eventService = eventService;
         this.catalogService = catalogService;
+        this.notificationService = notificationService;
     }
 
     @GetMapping
@@ -46,7 +50,9 @@ public class OrganizerEventController {
             return showForm(model, null);
         }
         Event event = eventService.create(form, authentication.getName());
-        redirectAttributes.addFlashAttribute("success", event.getTitle() + " etkinliği oluşturuldu.");
+        int notified = notificationService.notifyFollowers(event);
+        redirectAttributes.addFlashAttribute("success", event.getTitle() + " etkinliği oluşturuldu, "
+                + notified + " takipçiye bildirim gönderildi.");
         return "redirect:/organizer/events";
     }
 

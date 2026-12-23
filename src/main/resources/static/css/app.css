@@ -1426,18 +1426,6 @@ select option {
     text-transform: uppercase;
 }
 
-.soon {
-    align-self: flex-start;
-    padding: 3px 9px;
-    border-radius: 6px;
-    background: var(--bg-3);
-    color: var(--text-3);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-}
-
 .back-link {
     color: var(--text-2);
     font-size: 14px;
@@ -2110,10 +2098,6 @@ button.setting-row:hover {
     line-height: 1;
 }
 
-.setting-row .soon {
-    align-self: center;
-}
-
 .setting-danger .setting-text b {
     color: var(--pink);
 }
@@ -2277,6 +2261,83 @@ button.setting-row:hover {
     display: block;
     height: 100%;
     background: var(--gradient);
+}
+
+.bell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--line-2);
+    border-radius: 50%;
+    color: var(--text-2);
+}
+
+.bell:hover {
+    color: var(--text);
+    border-color: var(--text-3);
+}
+
+.bell-count {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--pink);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}
+
+.follow-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.follow-settings {
+    margin-top: 18px;
+}
+
+.card-with-action {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.card-with-action .event-card {
+    flex: 1;
+}
+
+.notification-list {
+    margin-top: 18px;
+}
+
+.notification .dot {
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--pink);
+}
+
+.notification.is-read .dot {
+    background: transparent;
+    border: 1px solid var(--line-2);
+}
+
+.notification.is-read .setting-text b {
+    color: var(--text-2);
+    font-weight: 500;
 }
 
 @media (prefers-reduced-motion: no-preference) {

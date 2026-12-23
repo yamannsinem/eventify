@@ -15,6 +15,20 @@
             <p class="event-hero-artist">
                 <a th:href="@{/artists/{id}(id=${event.artist.id})}" id="artist-link" th:text="${event.artist.name}">Sanatçı</a>
             </p>
+            <div class="follow-row" sec:authorize="hasRole('USER')">
+                <form th:unless="${followsArtist}" th:action="@{/follow/artists/{id}(id=${event.artist.id})}" method="post">
+                    <input type="hidden" name="back" th:value="@{/events/{id}(id=${event.id})}">
+                    <button type="submit" class="btn btn-outline btn-sm" id="follow-artist">+ Sanatçıyı takip et</button>
+                </form>
+                <form th:if="${followsArtist}" th:action="@{/follow/artists/{id}/remove(id=${event.artist.id})}" method="post">
+                    <input type="hidden" name="back" th:value="@{/events/{id}(id=${event.id})}">
+                    <button type="submit" class="btn btn-outline btn-sm" id="unfollow-artist">✓ Sanatçıyı takip ediyorsun</button>
+                </form>
+                <form th:action="@{/favorites/{id}(id=${event.id})}" method="post">
+                    <button type="submit" class="btn btn-outline btn-sm" id="favorite-button"
+                            th:text="${favorite ? '♥ Favorilerde' : '♡ Favorilere ekle'}">♡ Favorilere ekle</button>
+                </form>
+            </div>
         </div>
     </section>
 

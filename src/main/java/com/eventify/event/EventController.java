@@ -1,5 +1,6 @@
 package com.eventify.event;
 
+import com.eventify.follow.FollowService;
 import com.eventify.ticket.TicketService;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -16,11 +17,14 @@ public class EventController {
     private final EventService eventService;
     private final CatalogService catalogService;
     private final TicketService ticketService;
+    private final FollowService followService;
 
-    public EventController(EventService eventService, CatalogService catalogService, TicketService ticketService) {
+    public EventController(EventService eventService, CatalogService catalogService, TicketService ticketService,
+                           FollowService followService) {
         this.eventService = eventService;
         this.catalogService = catalogService;
         this.ticketService = ticketService;
+        this.followService = followService;
     }
 
     @GetMapping("/events")
@@ -29,8 +33,14 @@ public class EventController {
                        @RequestParam(required = false) String category,
                        @RequestParam(required = false) String when,
                        @RequestParam(defaultValue = "false") boolean free,
+                       Authentication authentication,
                        Model model) {
         EventSearch search = new EventSearch(q, city, category, when, free);
+        catalogService.findCategoryByName(category).ifPresent(found -> {
+            model.addAttribute("category", found);
+            model.addAttribute("followsCategory",
+                    isCustomer(authentication) && followService.followsCategory(authentication.getName(), found.getId()));
+        });
         model.addAttribute("search", search);
         model.addAttribute("events", eventService.search(search));
         model.addAttribute("categories", catalogService.findCategories());
@@ -43,8 +53,7 @@ public class EventController {
         Event event = eventService.findById(id);
         Set<String> takenSeats = ticketService.takenSeats(id);
         boolean salesOpen = event.getStartsAt().isAfter(ticketService.now());
-        boolean customer = authentication != null && authentication.getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equals("ROLE_USER"));
+        boolean customer = isCustomer(authentication);
         model.addAttribute("event", event);
         model.addAttribute("takenSeats", takenSeats);
         model.addAttribute("remaining", event.getVenue().getCapacity() - takenSeats.size());
@@ -52,13 +61,22 @@ public class EventController {
         model.addAttribute("canBuy", salesOpen && customer);
         model.addAttribute("isOwner", authentication != null
                 && event.getOrganizer().getEmail().equalsIgnoreCase(authentication.getName()));
+        model.addAttribute("favorite", customer && followService.isFavorite(authentication.getName(), id));
+        model.addAttribute("followsArtist", customer && followService.followsArtist(authentication.getName(), event.getArtist().getId()));
         return "events/detail";
     }
 
     @GetMapping("/artists/{id}")
-    public String artist(@PathVariable Long id, Model model) {
+    public String artist(@PathVariable Long id, Authentication authentication, Model model) {
         model.addAttribute("artist", catalogService.findArtist(id));
+        model.addAttribute("followerCount", followService.followerCount(id));
+        model.addAttribute("followsArtist", isCustomer(authentication) && followService.followsArtist(authentication.getName(), id));
         model.addAttribute("events", eventService.upcomingByArtist(id));
         return "events/artist";
+    }
+
+    private static boolean isCustomer(Authentication authentication) {
+        return authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_USER"));
     }
 }

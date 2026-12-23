@@ -59,14 +59,23 @@
                             <span class="setting-text"><b>Biletlerim</b><small>Aktif ve iptal edilmiş biletlerin</small></span>
                             <span class="chevron">›</span>
                         </a>
-                        <div class="setting-row">
+                        <a th:href="@{/for-you}" class="setting-row" id="setting-for-you">
+                            <span class="setting-text"><b>Senin için</b><small>Takip ettiklerinin yaklaşan etkinlikleri</small></span>
+                            <span class="chevron">›</span>
+                        </a>
+                        <a th:href="@{/following}" class="setting-row" id="setting-following">
                             <span class="setting-text"><b>Takip ettiklerim</b><small>Takip ettiğin sanatçılar ve kategoriler</small></span>
-                            <span class="soon">Yakında</span>
-                        </div>
-                        <div class="setting-row">
+                            <span class="chevron">›</span>
+                        </a>
+                        <a th:href="@{/favorites}" class="setting-row" id="setting-favorites">
+                            <span class="setting-text"><b>Favorilerim</b><small>Kaydettiğin etkinlikler</small></span>
+                            <span class="chevron">›</span>
+                        </a>
+                        <a th:href="@{/notifications}" class="setting-row" id="setting-notifications">
                             <span class="setting-text"><b>Bildirimler</b><small>Takip ettiklerinden gelen yeni etkinlik haberleri</small></span>
-                            <span class="soon">Yakında</span>
-                        </div>
+                            <span class="setting-value" th:if="${navUnread != null and navUnread > 0}" th:text="${navUnread + ' yeni'}">2 yeni</span>
+                            <span class="chevron">›</span>
+                        </a>
                     </div>
                 </section>
 
