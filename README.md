@@ -47,6 +47,15 @@ Projenin asıl odağı, bu uygulamayı her commit'te **otomatik testlerden geçi
 | 💺 **Bilet & Rezervasyon** | Koltuk seçimi, 10 dk geçici ayırma, satın alma, iptal/iade, biletlerim |
 | 🔔 **Takip & Bildirim** | Sanatçı takibi, kategori takibi, bildirimler, favoriler, kişisel akış |
 
+## 🔌 REST API
+
+Etkinlik bilgileri JSON olarak da sunulur, giriş gerektirmez.
+
+| İstek | Açıklama |
+|---|---|
+| `GET /api/events` | Yaklaşan etkinlikler. `q`, `category`, `city`, `when` (`today`, `tomorrow`, `weekend`) ve `free=true` ile filtrelenebilir. |
+| `GET /api/events/{id}` | Tek bir etkinlik. Etkinlik yoksa `404` döner. |
+
 ## 🔄 CI/CD Pipeline
 ```mermaid
 flowchart LR
@@ -130,7 +139,9 @@ Jenkins aynı bilgisayarda çalışır ve repoyu her dakika kontrol eder (Poll S
 - [x] Unit ve Integration testleri
 - [x] Selenium E2E testleri
 - [x] Jenkins pipeline ve Local Deploy
-- [ ] Etkinlik, Bilet ve Takip modülleri
+- [x] Etkinlik & Katalog modülü ve REST API
+- [ ] Bilet & Rezervasyon modülü
+- [ ] Takip & Bildirim modülü
 - [ ] AI Test Ajanları
 
 ---

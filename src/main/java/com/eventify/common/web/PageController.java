@@ -1,6 +1,7 @@
 package com.eventify.common.web;
 
 import com.eventify.contact.ContactService;
+import com.eventify.event.EventService;
 import com.eventify.user.UserRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -12,14 +13,17 @@ public class PageController {
 
     private final UserRepository userRepository;
     private final ContactService contactService;
+    private final EventService eventService;
 
-    public PageController(UserRepository userRepository, ContactService contactService) {
+    public PageController(UserRepository userRepository, ContactService contactService, EventService eventService) {
         this.userRepository = userRepository;
         this.contactService = contactService;
+        this.eventService = eventService;
     }
 
     @GetMapping("/")
-    public String home() {
+    public String home(Model model) {
+        model.addAttribute("upcomingEvents", eventService.upcoming(8));
         return "index";
     }
 

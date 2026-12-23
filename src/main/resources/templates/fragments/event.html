@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<article th:fragment="card(e)" class="event-card reveal"
+         th:classappend="${e.id % 3 == 0 ? 'c-pink' : (e.id % 3 == 1 ? 'c-coral' : 'c-gold')}">
+    <a th:href="@{/events/{id}(id=${e.id})}" class="event-photo photo"
+       th:style="'background-image:url(' + @{/images/{img}(img=${e.category.imageName})} + ')'">
+        <span class="event-date">
+            <b th:text="${#temporals.format(e.startsAt, 'dd')}">21</b>
+            <small th:text="${#strings.toUpperCase(#temporals.format(e.startsAt, 'MMM'))}">ARA</small>
+        </span>
+    </a>
+    <div class="event-body">
+        <div class="event-cat" th:text="${e.category.name}">Konser</div>
+        <h3><a th:href="@{/events/{id}(id=${e.id})}" th:id="'event-link-' + ${e.id}" th:text="${e.title}">Etkinlik</a></h3>
+        <div class="event-venue" th:text="${e.venue.name + ' · ' + e.venue.city}">Mekan · Şehir</div>
+        <div class="event-foot">
+            <span th:if="${e.free}" class="event-price"><b>Ücretsiz</b></span>
+            <span th:unless="${e.free}" class="event-price"><b th:text="${'₺' + e.price}">₺450</b>'den</span>
+            <a th:href="@{/events/{id}(id=${e.id})}" class="btn btn-accent btn-sm">Bilet al</a>
+        </div>
+    </div>
+</article>
+
+</body>
+</html>

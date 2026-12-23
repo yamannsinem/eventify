@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${eventId == null ? 'Yeni Etkinlik' : 'Etkinliği Düzenle'})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-gold">Organizatör</span>
+            <h1 id="panel-title" th:text="${eventId == null ? 'Yeni etkinlik' : 'Etkinliği düzenle'}">Yeni etkinlik</h1>
+            <p>Etkinlik bilgilerini doldur, kaydettiğin anda sitede yayına girer.</p>
+        </div>
+    </section>
+
+    <section class="panel-body">
+        <div class="container">
+            <a th:href="@{/organizer/events}" class="back-link">← Etkinliklerime dön</a>
+
+            <div class="form-card form-wide c-gold reveal">
+                <h2>Etkinlik bilgileri</h2>
+                <form th:action="${eventId == null} ? @{/organizer/events} : @{/organizer/events/{id}(id=${eventId})}"
+                      th:object="${form}" method="post" class="form" novalidate>
+                    <label for="title">Etkinlik adı</label>
+                    <input type="text" id="title" th:field="*{title}">
+                    <small class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}" id="title-error"></small>
+
+                    <label for="description">Açıklama</label>
+                    <textarea id="description" th:field="*{description}"></textarea>
+                    <small class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></small>
+
+                    <div class="form-row">
+                        <div>
+                            <label for="categoryId">Kategori</label>
+                            <select id="categoryId" th:field="*{categoryId}">
+                                <option value="">Seç</option>
+                                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}">Konser</option>
+                            </select>
+                            <small class="field-error" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"></small>
+                        </div>
+                        <div>
+                            <label for="artistId">Sanatçı</label>
+                            <select id="artistId" th:field="*{artistId}">
+                                <option value="">Seç</option>
+                                <option th:each="a : ${artists}" th:value="${a.id}" th:text="${a.name}">Sanatçı</option>
+                            </select>
+                            <small class="field-error" th:if="${#fields.hasErrors('artistId')}" th:errors="*{artistId}"></small>
+                        </div>
+                    </div>
+
+                    <label for="venueId">Mekan</label>
+                    <select id="venueId" th:field="*{venueId}">
+                        <option value="">Seç</option>
+                        <option th:each="v : ${venues}" th:value="${v.id}"
+                                th:text="${v.name + ' · ' + v.city + ' (' + v.capacity + ' koltuk)'}">Mekan</option>
+                    </select>
+                    <small class="field-error" th:if="${#fields.hasErrors('venueId')}" th:errors="*{venueId}"></small>
+
+                    <div class="form-row">
+                        <div>
+                            <label for="startsAt">Tarih ve saat</label>
+                            <input type="datetime-local" id="startsAt" th:field="*{startsAt}">
+                            <small class="field-error" th:if="${#fields.hasErrors('startsAt')}" th:errors="*{startsAt}" id="startsAt-error"></small>
+                        </div>
+                        <div>
+                            <label for="price">Fiyat (TL)</label>
+                            <input type="number" id="price" th:field="*{price}" min="0" step="1">
+                            <small class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}" id="price-error"></small>
+                        </div>
+                    </div>
+
+                    <p class="hint">Listede aradığın sanatçı ya da mekan yoksa önce
+                        <a th:href="@{/organizer/artists}">Sanatçılar</a> veya
+                        <a th:href="@{/organizer/venues}">Mekanlar</a> sayfasından ekleyebilirsin.</p>
+
+                    <button type="submit" class="btn btn-accent" id="save-event-button"
+                            th:text="${eventId == null ? 'Etkinliği oluştur' : 'Değişiklikleri kaydet'}">Kaydet</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

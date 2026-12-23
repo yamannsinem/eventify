@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${event.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="event-hero photo"
+             th:style="'background-image:linear-gradient(90deg, rgba(13,13,16,0.95) 0%, rgba(13,13,16,0.45) 100%), linear-gradient(0deg, #0d0d10 0%, transparent 55%), url(' + @{/images/{img}(img=${event.category.imageName})} + ')'">
+        <div class="container">
+            <a th:href="@{/events(category=${event.category.name})}" class="role-tag c-gold" id="event-category"
+               th:text="${event.category.name}">Konser</a>
+            <h1 id="event-title" th:text="${event.title}">Etkinlik</h1>
+            <p class="event-hero-artist">
+                <a th:href="@{/artists/{id}(id=${event.artist.id})}" id="artist-link" th:text="${event.artist.name}">Sanatçı</a>
+            </p>
+        </div>
+    </section>
+
+    <section class="panel-body">
+        <div class="container event-layout">
+            <div class="event-main">
+                <h2>Etkinlik hakkında</h2>
+                <p class="event-desc" th:text="${event.description != null ? event.description : 'Bu etkinlik için açıklama eklenmemiş.'}">Açıklama</p>
+
+                <h2>Salon planı</h2>
+                <p class="muted" id="venue-capacity"
+                   th:text="${event.venue.name + ' · ' + event.venue.rowCount + ' sıra, ' + event.venue.capacity + ' koltuk'}">Mekan</p>
+                <div class="seat-map" id="seat-map">
+                    <div class="stage">Sahne</div>
+                    <div class="seat-row" th:each="row : ${event.venue.rowLabels}">
+                        <span class="row-label" th:text="${row}">A</span>
+                        <span class="seat" th:each="n : ${#numbers.sequence(1, event.venue.seatsPerRow)}" th:title="${row + n}"></span>
+                        <span class="row-label" th:text="${row}">A</span>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="ticket-box c-coral">
+                <span class="eyebrow">Bilet</span>
+                <div class="ticket-price" id="event-price">
+                    <span th:if="${event.free}">Ücretsiz</span>
+                    <span th:unless="${event.free}" th:text="${'₺' + event.price}">₺450</span>
+                </div>
+                <dl class="meta">
+                    <dt>Tarih</dt>
+                    <dd id="event-date" th:text="${#temporals.format(event.startsAt, 'd MMMM yyyy, EEEE')}">21 Aralık 2026, Pazartesi</dd>
+                    <dt>Saat</dt>
+                    <dd th:text="${#temporals.format(event.startsAt, 'HH:mm')}">21:00</dd>
+                    <dt>Mekan</dt>
+                    <dd id="event-venue" th:text="${event.venue.name}">Mekan</dd>
+                    <dt>Şehir</dt>
+                    <dd th:text="${event.venue.city}">İstanbul</dd>
+                </dl>
+                <button type="button" class="btn btn-accent btn-block" id="buy-button" disabled>Satışlar yakında</button>
+                <p class="hint">Koltuk seçimi ve bilet satışı çok yakında açılacak.</p>
+            </aside>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

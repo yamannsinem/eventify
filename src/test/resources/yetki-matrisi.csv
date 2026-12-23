@@ -12,3 +12,11 @@ USER,/me,200
 ADMIN,/admin/messages,200
 ORGANIZER,/admin/messages,403
 USER,/admin/messages,403
+ADMIN,/admin/categories,200
+ORGANIZER,/admin/categories,403
+USER,/admin/categories,403
+ORGANIZER,/organizer/events,200
+USER,/organizer/events,403
+ORGANIZER,/organizer/artists,200
+ORGANIZER,/organizer/venues,200
+USER,/organizer/venues,403

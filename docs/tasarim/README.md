@@ -38,6 +38,9 @@ Panel kartları ve kategoriler pembe, mercan ve altın arasında dönüşümlü 
 | Kullanıcı menüsü | Giriş yapınca sağ üstte ad ve baş harf görünür. Açılan menüdeki panel linkleri role göre değişir: admin "Admin paneli" ve "Kullanıcılar", organizatör "Organizatör paneli" görür. |
 | Giriş ve kayıt | Ayrı sayfa yerine sağdan açılan bir çekmecedir. Arkadaki ana sayfa bulanıklaşır, solda logo görünür. Çarpı, bulanık alana tıklamak ya da Esc ile kapanır. |
 | Paneller | Üstte fotoğraflı başlık bandı, altında kartlar. Henüz hazır olmayan özellikler "Yakında" etiketi taşır. |
+| Etkinlik kartı | Kategori fotoğrafı, üzerinde gün ve ay kutusu, altında kategori, etkinlik adı, mekan ve fiyat. Ana sayfada, arama sonuçlarında ve sanatçı sayfasında aynı kart kullanılır. |
+| Arama çubuğu | Ana sayfada metin, şehir ve tarih; etkinlikler sayfasında bunlara ek olarak kategori seçilir. Altındaki çiplerle tek tıkla "Bu akşam", "Yarın", "Hafta sonu" ve "Ücretsiz" filtrelenir. |
+| Salon planı | Etkinlik sayfasında, mekanın sıra ve koltuk sayısına göre otomatik çizilir. Üstte sahne, her sıranın iki yanında sıra harfi bulunur. |
 | Hata sayfaları | 403 için ayrı sayfa, 404 ve diğer hatalar için Türkçe ortak hata sayfası. |
 | Footer | Keşfet, Hesap ve Destek bağlantıları, en altta "Design by Sinem Yaman". |
 
@@ -71,6 +74,11 @@ Bilgisayarında "hareketi azalt" ayarı açık olan kullanıcıda animasyonları
 | `16-iletisim.jpg` | İletişim formu |
 | `17-sayfa-bulunamadi.jpg` | 404 sayfası |
 | `18-admin-mesajlar.jpg` | Admin mesajlar sayfası |
+| `19-etkinlikler.jpg` | Etkinlikler sayfası, Konser kategorisi |
+| `20-etkinlik-detay.jpg` | Etkinlik detayı ve salon planı |
+| `21-organizator-etkinlikler.jpg` | Organizatörün etkinlik listesi |
+| `22-etkinlik-formu.jpg` | Yeni etkinlik formu, eksik alan hataları |
+| `23-admin-kategoriler.jpg` | Kategori yönetimi, kullanımdaki kategori silinemiyor |
 
 ## Fotoğraflar
 

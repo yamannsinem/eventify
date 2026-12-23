@@ -16,24 +16,24 @@
     <section class="panel-body">
         <div class="container">
             <div class="tile-grid">
-                <article class="tile c-pink reveal">
+                <a th:href="@{/organizer/events}" class="tile tile-link c-pink reveal" id="tile-events">
                     <span class="tile-no">01</span>
                     <h3>Etkinliklerim</h3>
-                    <p>Etkinlik oluştur, düzenle veya iptal et.</p>
-                    <span class="soon">Yakında</span>
-                </article>
-                <article class="tile c-coral reveal">
+                    <p>Etkinlik oluştur, düzenle veya sil.</p>
+                    <span class="go">Aç →</span>
+                </a>
+                <a th:href="@{/organizer/artists}" class="tile tile-link c-coral reveal" id="tile-artists">
                     <span class="tile-no">02</span>
                     <h3>Sanatçılar</h3>
-                    <p>Sanatçı profillerini etkinliklerinle eşleştir.</p>
-                    <span class="soon">Yakında</span>
-                </article>
-                <article class="tile c-gold reveal">
+                    <p>Sanatçı ekle, etkinliklerinle eşleştir.</p>
+                    <span class="go">Aç →</span>
+                </a>
+                <a th:href="@{/organizer/venues}" class="tile tile-link c-gold reveal" id="tile-venues">
                     <span class="tile-no">03</span>
                     <h3>Mekan ve koltuklar</h3>
-                    <p>Salon, blok ve sıra bazlı koltuk planı oluştur.</p>
-                    <span class="soon">Yakında</span>
-                </article>
+                    <p>Mekan ekle, sıra ve koltuk sayısıyla salon planı oluştur.</p>
+                    <span class="go">Aç →</span>
+                </a>
                 <article class="tile c-pink reveal">
                     <span class="tile-no">04</span>
                     <h3>Satışlar</h3>

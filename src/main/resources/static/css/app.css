@@ -1266,7 +1266,9 @@ select option {
 
 .form input,
 .form textarea,
+.form select,
 .inline-form select {
+    color-scheme: dark;
     padding: 12px 14px;
     border: 1px solid var(--line-2);
     border-radius: var(--radius-sm);
@@ -1284,6 +1286,7 @@ select option {
 
 .form input:focus,
 .form textarea:focus,
+.form select:focus,
 .inline-form select:focus {
     outline: none;
     border-color: var(--coral);
@@ -1781,6 +1784,244 @@ select option {
     letter-spacing: 0;
 }
 
+.event-photo {
+    display: block;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.event-body h3 a,
+.table-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.event-body h3 a:hover,
+.table-link:hover {
+    color: var(--cat, var(--coral));
+}
+
+.table-link {
+    font-weight: 700;
+}
+
+.filterbar {
+    max-width: none;
+    margin-top: 28px;
+    grid-template-columns: 2fr 1fr 1fr 1fr auto;
+}
+
+.chips-left {
+    justify-content: flex-start;
+}
+
+.chips a.active {
+    border-color: var(--gold);
+    color: var(--gold);
+}
+
+.empty-state {
+    padding: 48px 24px;
+    background: var(--bg-2);
+    border: 1px dashed var(--line-2);
+    border-radius: var(--radius);
+    text-align: center;
+}
+
+.empty-state h3 {
+    margin-bottom: 8px;
+    font-size: 36px;
+}
+
+.empty-state p {
+    margin: 0 0 18px;
+    color: var(--text-2);
+}
+
+.event-hero {
+    padding: 110px 0 52px;
+}
+
+.event-hero h1 {
+    margin-top: 14px;
+    font-size: 92px;
+}
+
+.event-hero .role-tag {
+    text-decoration: none;
+}
+
+.event-hero-artist {
+    margin: 10px 0 0;
+}
+
+.event-hero-artist a {
+    color: var(--gold);
+    font-size: 18px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.event-hero-artist a:hover {
+    text-decoration: underline;
+}
+
+.event-layout {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    align-items: start;
+    gap: 28px;
+}
+
+.event-main,
+.ticket-box {
+    min-width: 0;
+}
+
+.event-main h2 {
+    margin-bottom: 10px;
+    font-size: 34px;
+}
+
+.event-desc {
+    margin: 0 0 36px;
+    color: var(--text-2);
+    white-space: pre-line;
+}
+
+.ticket-box {
+    position: sticky;
+    top: 24px;
+    padding: 26px;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--cat, var(--coral));
+    border-radius: var(--radius);
+}
+
+.ticket-box .eyebrow {
+    margin: 0;
+}
+
+.ticket-price {
+    font-family: var(--display);
+    font-size: 58px;
+    line-height: 1;
+}
+
+.ticket-box .meta {
+    margin-bottom: 22px;
+}
+
+.seat-map {
+    margin-top: 12px;
+    padding: 22px;
+    overflow-x: auto;
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.stage {
+    max-width: 70%;
+    margin: 0 auto 22px;
+    padding: 6px;
+    border-radius: 0 0 40px 40px;
+    background: var(--gradient);
+    color: var(--on-accent);
+    font-family: var(--display);
+    font-size: 20px;
+    letter-spacing: 4px;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.seat-row {
+    display: flex;
+    align-items: center;
+    justify-content: safe center;
+    gap: 4px;
+    margin-bottom: 4px;
+}
+
+.row-label {
+    width: 18px;
+    color: var(--text-3);
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.seat {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--line-2);
+    border-radius: 4px 4px 2px 2px;
+    background: var(--bg-3);
+}
+
+.artist-bio {
+    max-width: 640px;
+}
+
+.page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.manage-layout {
+    display: grid;
+    grid-template-columns: minmax(300px, 1fr) 1.6fr;
+    align-items: start;
+    gap: 24px;
+    margin-top: 18px;
+}
+
+.manage-layout .form-card {
+    max-width: none;
+}
+
+.manage-layout .table-wrap {
+    margin-top: 0;
+}
+
+.form-wide {
+    max-width: 760px;
+    margin-top: 18px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+}
+
+.form-row > div {
+    display: flex;
+    flex-direction: column;
+}
+
+.row-actions {
+    white-space: nowrap;
+    text-align: right;
+}
+
+.row-actions .inline-form {
+    margin-left: 6px;
+}
+
+.thumb-sm {
+    display: block;
+    width: 64px;
+    height: 40px;
+    border-radius: 6px;
+}
+
+
 @media (prefers-reduced-motion: no-preference) {
     @view-transition {
         navigation: auto;
@@ -1895,7 +2136,8 @@ select option {
         padding-bottom: 56px;
     }
 
-    .searchbar {
+    .searchbar,
+    .filterbar {
         grid-template-columns: 1fr;
     }
 
@@ -1938,8 +2180,33 @@ select option {
     .steps,
     .tickets,
     .account-layout,
-    .contact-layout {
+    .contact-layout,
+    .event-layout,
+    .manage-layout,
+    .form-row {
         grid-template-columns: 1fr;
+    }
+
+    .event-hero h1 {
+        font-size: 56px;
+    }
+
+    .ticket-box {
+        position: static;
+    }
+
+    .seat-map {
+        padding: 16px 10px;
+    }
+
+    .seat-row {
+        gap: 3px;
+        margin-bottom: 3px;
+    }
+
+    .seat {
+        width: 10px;
+        height: 10px;
     }
 
     .footer-grid {

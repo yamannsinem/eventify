@@ -16,8 +16,8 @@
     <div class="topbar">
         <a class="logo" th:href="@{/}">EVENTIFY<span>.</span></a>
 
-        <form class="search" th:action="@{/}" method="get" role="search">
-            <input type="search" name="q" placeholder="Sanatçı, etkinlik veya mekan ara" aria-label="Ara">
+        <form class="search" th:action="@{/events}" method="get" role="search">
+            <input type="search" name="q" placeholder="Sanatçı, etkinlik veya mekan ara" aria-label="Ara" id="header-search">
         </form>
 
         <nav class="account">
@@ -51,12 +51,12 @@
 
     <nav class="catbar" aria-label="Kategoriler">
         <div class="catbar-inner">
-            <a th:href="@{/#kategoriler}">Konser</a>
-            <a th:href="@{/#kategoriler}">Tiyatro</a>
-            <a th:href="@{/#kategoriler}">Stand-up</a>
-            <a th:href="@{/#kategoriler}">Festival</a>
-            <a th:href="@{/#kategoriler}">Aile</a>
-            <a th:href="@{/#kategoriler}">Spor</a>
+            <a th:href="@{/events(category='Konser')}">Konser</a>
+            <a th:href="@{/events(category='Tiyatro')}">Tiyatro</a>
+            <a th:href="@{/events(category='Stand-up')}">Stand-up</a>
+            <a th:href="@{/events(category='Festival')}">Festival</a>
+            <a th:href="@{/events(category='Aile')}">Aile</a>
+            <a th:href="@{/events(category='Spor')}">Spor</a>
         </div>
     </nav>
 </header>
@@ -70,10 +70,10 @@
 
         <div class="footer-col">
             <h4>Keşfet</h4>
-            <a th:href="@{/#kategoriler}">Konser</a>
-            <a th:href="@{/#kategoriler}">Tiyatro</a>
-            <a th:href="@{/#kategoriler}">Stand-up</a>
-            <a th:href="@{/#kategoriler}">Festival</a>
+            <a th:href="@{/events(category='Konser')}">Konser</a>
+            <a th:href="@{/events(category='Tiyatro')}">Tiyatro</a>
+            <a th:href="@{/events(category='Stand-up')}">Stand-up</a>
+            <a th:href="@{/events(category='Festival')}">Festival</a>
         </div>
 
         <div class="footer-col">

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sanatçılar')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-gold">Organizatör</span>
+            <h1 id="panel-title">Sanatçılar</h1>
+            <p>Etkinliklerinde kullanacağın sanatçıları buradan ekle.</p>
+        </div>
+    </section>
+
+    <section class="panel-body">
+        <div class="container">
+            <a th:href="@{/organizer}" class="back-link">← Organizatör paneline dön</a>
+            <div th:if="${success}" class="alert alert-success" id="flash-success" th:text="${success}"></div>
+
+            <div class="manage-layout">
+                <div class="form-card c-pink reveal">
+                    <h2>Sanatçı ekle</h2>
+                    <form th:action="@{/organizer/artists}" th:object="${form}" method="post" class="form" novalidate>
+                        <label for="name">Sanatçı adı</label>
+                        <input type="text" id="name" th:field="*{name}">
+                        <small class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}" id="name-error"></small>
+
+                        <label for="bio">Kısa tanıtım</label>
+                        <textarea id="bio" th:field="*{bio}"></textarea>
+                        <small class="field-error" th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}"></small>
+
+                        <button type="submit" class="btn btn-accent" id="save-artist-button">Ekle</button>
+                    </form>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table" id="artists-table">
+                        <thead>
+                        <tr>
+                            <th>Sanatçı</th>
+                            <th>Tanıtım</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="a : ${artists}">
+                            <td><a th:href="@{/artists/{id}(id=${a.id})}" class="table-link" th:text="${a.name}">Sanatçı</a></td>
+                            <td class="muted" th:text="${a.bio}">Tanıtım</td>
+                        </tr>
+                        <tr th:if="${artists.isEmpty()}">
+                            <td colspan="2" class="muted">Henüz sanatçı eklenmemiş.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

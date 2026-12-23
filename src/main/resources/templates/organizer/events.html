@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Etkinliklerim')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-gold" sec:authorize="!hasRole('ADMIN')">Organizatör</span>
+            <span class="role-tag c-coral" sec:authorize="hasRole('ADMIN')">Admin</span>
+            <h1 id="panel-title" sec:authorize="!hasRole('ADMIN')">Etkinliklerim</h1>
+            <h1 id="panel-title" sec:authorize="hasRole('ADMIN')">Tüm etkinlikler</h1>
+            <p>Toplam <strong th:text="${#lists.size(events)}" id="event-count">0</strong> etkinlik</p>
+        </div>
+    </section>
+
+    <section class="panel-body">
+        <div class="container">
+            <div class="page-actions">
+                <a th:href="@{/organizer}" class="back-link">← Organizatör paneline dön</a>
+                <a th:href="@{/organizer/events/new}" class="btn btn-accent btn-sm" id="new-event-button">+ Yeni etkinlik</a>
+            </div>
+
+            <div th:if="${success}" class="alert alert-success" id="flash-success" th:text="${success}"></div>
+
+            <div th:if="${events.isEmpty()}" class="empty-state" id="no-events">
+                <h3>Henüz etkinlik yok</h3>
+                <p>İlk etkinliğini oluşturmak için Yeni etkinlik butonunu kullan.</p>
+            </div>
+
+            <div th:unless="${events.isEmpty()}" class="table-wrap">
+                <table class="data-table" id="events-table">
+                    <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Etkinlik</th>
+                        <th>Mekan</th>
+                        <th>Fiyat</th>
+                        <th sec:authorize="hasRole('ADMIN')">Organizatör</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="e : ${events}" th:id="'event-row-' + ${e.id}">
+                        <td th:text="${#temporals.format(e.startsAt, 'dd.MM.yyyy HH:mm')}">21.12.2026 21:00</td>
+                        <td>
+                            <a th:href="@{/events/{id}(id=${e.id})}" class="table-link" th:text="${e.title}">Etkinlik</a><br>
+                            <span class="muted" th:text="${e.category.name + ' · ' + e.artist.name}">Konser · Sanatçı</span>
+                        </td>
+                        <td th:text="${e.venue.name + ', ' + e.venue.city}">Mekan, Şehir</td>
+                        <td th:text="${e.free ? 'Ücretsiz' : '₺' + e.price}">₺450</td>
+                        <td sec:authorize="hasRole('ADMIN')" th:text="${e.organizer.fullName}">Organizatör</td>
+                        <td class="row-actions">
+                            <a th:href="@{/organizer/events/{id}/edit(id=${e.id})}" class="btn btn-outline btn-xs"
+                               th:id="'edit-' + ${e.id}">Düzenle</a>
+                            <form th:action="@{/organizer/events/{id}/delete(id=${e.id})}" method="post" class="inline-form">
+                                <button type="submit" class="btn btn-ink btn-xs" th:id="'delete-' + ${e.id}">Sil</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

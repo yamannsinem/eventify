@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mekanlar')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-gold">Organizatör</span>
+            <h1 id="panel-title">Mekan ve koltuklar</h1>
+            <p>Mekanı ekle, sıra ve koltuk sayısına göre salon planı otomatik oluşur.</p>
+        </div>
+    </section>
+
+    <section class="panel-body">
+        <div class="container">
+            <a th:href="@{/organizer}" class="back-link">← Organizatör paneline dön</a>
+            <div th:if="${success}" class="alert alert-success" id="flash-success" th:text="${success}"></div>
+
+            <div class="manage-layout">
+                <div class="form-card c-coral reveal">
+                    <h2>Mekan ekle</h2>
+                    <form th:action="@{/organizer/venues}" th:object="${form}" method="post" class="form" novalidate>
+                        <label for="name">Mekan adı</label>
+                        <input type="text" id="name" th:field="*{name}">
+                        <small class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}" id="name-error"></small>
+
+                        <label for="city">Şehir</label>
+                        <input type="text" id="city" th:field="*{city}">
+                        <small class="field-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}" id="city-error"></small>
+
+                        <div class="form-row">
+                            <div>
+                                <label for="rowCount">Sıra sayısı</label>
+                                <input type="number" id="rowCount" th:field="*{rowCount}" min="1" max="26">
+                                <small class="field-error" th:if="${#fields.hasErrors('rowCount')}" th:errors="*{rowCount}" id="rowCount-error"></small>
+                            </div>
+                            <div>
+                                <label for="seatsPerRow">Sıradaki koltuk</label>
+                                <input type="number" id="seatsPerRow" th:field="*{seatsPerRow}" min="1" max="40">
+                                <small class="field-error" th:if="${#fields.hasErrors('seatsPerRow')}" th:errors="*{seatsPerRow}" id="seatsPerRow-error"></small>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-accent" id="save-venue-button">Ekle</button>
+                    </form>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table" id="venues-table">
+                        <thead>
+                        <tr>
+                            <th>Mekan</th>
+                            <th>Şehir</th>
+                            <th>Plan</th>
+                            <th>Kapasite</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="v : ${venues}">
+                            <td><strong th:text="${v.name}">Mekan</strong></td>
+                            <td th:text="${v.city}">Şehir</td>
+                            <td class="muted" th:text="${v.rowCount + ' sıra × ' + v.seatsPerRow + ' koltuk'}">10 sıra × 20 koltuk</td>
+                            <td th:text="${v.capacity}">200</td>
+                        </tr>
+                        <tr th:if="${venues.isEmpty()}">
+                            <td colspan="4" class="muted">Henüz mekan eklenmemiş.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

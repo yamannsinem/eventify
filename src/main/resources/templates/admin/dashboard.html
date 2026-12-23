@@ -28,18 +28,18 @@
                     <p>İletişim formundan gelen mesajları oku.</p>
                     <span class="go">Aç → <span th:if="${unreadMessages > 0}" class="count-badge" th:text="${unreadMessages} + ' yeni'" id="unread-badge">2 yeni</span></span>
                 </a>
-                <article class="tile c-gold reveal">
+                <a th:href="@{/admin/categories}" class="tile tile-link c-gold reveal" id="tile-categories">
                     <span class="tile-no">03</span>
                     <h3>Kategoriler</h3>
                     <p>Konser, tiyatro, festival gibi kategorileri yönet.</p>
-                    <span class="soon">Yakında</span>
-                </article>
-                <article class="tile c-pink reveal">
+                    <span class="go">Aç →</span>
+                </a>
+                <a th:href="@{/organizer/events}" class="tile tile-link c-pink reveal" id="tile-all-events">
                     <span class="tile-no">04</span>
                     <h3>Tüm etkinlikler</h3>
                     <p>Sistemdeki bütün etkinlikleri görüntüle ve yönet.</p>
-                    <span class="soon">Yakında</span>
-                </article>
+                    <span class="go">Aç →</span>
+                </a>
                 <article class="tile c-coral reveal">
                     <span class="tile-no">05</span>
                     <h3>Satış raporları</h3>

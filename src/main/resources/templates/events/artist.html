@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${artist.name})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-pink">Sanatçı</span>
+            <h1 id="artist-name" th:text="${artist.name}">Sanatçı</h1>
+            <p class="artist-bio" th:if="${artist.bio != null}" th:text="${artist.bio}">Tanıtım</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="section-head">
+                <h2>Yaklaşan etkinlikler</h2>
+                <span class="muted" th:text="${#lists.size(events) + ' etkinlik'}">0 etkinlik</span>
+            </div>
+
+            <div th:if="${events.isEmpty()}" class="empty-state" id="no-events">
+                <h3>Şimdilik etkinlik yok</h3>
+                <p>Bu sanatçının yaklaşan bir etkinliği bulunmuyor.</p>
+                <a th:href="@{/events}" class="btn btn-outline">Diğer etkinliklere göz at</a>
+            </div>
+
+            <div th:unless="${events.isEmpty()}" class="event-cards">
+                <th:block th:each="e : ${events}">
+                    <article th:replace="~{fragments/event :: card(${e})}"></article>
+                </th:block>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Etkinlikler')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <p class="eyebrow">Keşfet</p>
+            <h1 id="panel-title" th:text="${#strings.isEmpty(search.category()) ? 'Etkinlikler' : search.category()}">Etkinlikler</h1>
+            <p><strong th:text="${#lists.size(events)}" id="result-count">0</strong> yaklaşan etkinlik bulundu</p>
+
+            <form class="searchbar filterbar" th:action="@{/events}" method="get" role="search">
+                <label class="sb-field">
+                    <small>Ne arıyorsun?</small>
+                    <input type="search" name="q" th:value="${search.q()}" placeholder="Sanatçı, etkinlik veya mekan" id="filter-q">
+                </label>
+                <label class="sb-field">
+                    <small>Kategori</small>
+                    <select name="category" id="filter-category">
+                        <option value="">Tümü</option>
+                        <option th:each="c : ${categories}" th:value="${c.name}" th:text="${c.name}"
+                                th:selected="${c.name == search.category()}">Konser</option>
+                    </select>
+                </label>
+                <label class="sb-field">
+                    <small>Şehir</small>
+                    <select name="city" id="filter-city">
+                        <option value="">Tüm şehirler</option>
+                        <option th:each="c : ${cities}" th:value="${c}" th:text="${c}"
+                                th:selected="${c == search.city()}">İstanbul</option>
+                    </select>
+                </label>
+                <label class="sb-field">
+                    <small>Tarih</small>
+                    <select name="when" id="filter-when">
+                        <option value="">Tüm tarihler</option>
+                        <option value="today" th:selected="${search.when() == 'today'}">Bu akşam</option>
+                        <option value="tomorrow" th:selected="${search.when() == 'tomorrow'}">Yarın</option>
+                        <option value="weekend" th:selected="${search.when() == 'weekend'}">Hafta sonu</option>
+                    </select>
+                </label>
+                <input th:if="${search.free()}" type="hidden" name="free" value="true">
+                <button type="submit" class="sb-btn" id="filter-button">Ara</button>
+            </form>
+
+            <div class="chips chips-left">
+                <a th:href="@{/events(when='today')}" th:classappend="${search.when() == 'today'} ? 'active'">Bu akşam</a>
+                <a th:href="@{/events(when='tomorrow')}" th:classappend="${search.when() == 'tomorrow'} ? 'active'">Yarın</a>
+                <a th:href="@{/events(when='weekend')}" th:classappend="${search.when() == 'weekend'} ? 'active'">Hafta sonu</a>
+                <a th:href="@{/events(free=true)}" th:classappend="${search.free()} ? 'active'" id="chip-free">Ücretsiz</a>
+                <a th:href="@{/events}" id="clear-filters">Filtreleri temizle</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div th:if="${events.isEmpty()}" class="empty-state" id="no-events">
+                <h3>Sonuç yok</h3>
+                <p>Bu aramaya uygun yaklaşan etkinlik bulunamadı.</p>
+                <a th:href="@{/events}" class="btn btn-outline">Tüm etkinlikler</a>
+            </div>
+
+            <div th:unless="${events.isEmpty()}" class="event-cards" id="event-results">
+                <th:block th:each="e : ${events}">
+                    <article th:replace="~{fragments/event :: card(${e})}"></article>
+                </th:block>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

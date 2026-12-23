@@ -1,5 +1,9 @@
 package com.eventify.e2e;
 
+import com.eventify.event.ArtistRepository;
+import com.eventify.event.CategoryRepository;
+import com.eventify.event.EventRepository;
+import com.eventify.event.VenueRepository;
 import com.eventify.user.Role;
 import com.eventify.user.User;
 import com.eventify.user.UserRepository;
@@ -31,6 +35,18 @@ abstract class E2ETestBase {
     protected UserRepository userRepository;
 
     @Autowired
+    protected EventRepository eventRepository;
+
+    @Autowired
+    protected CategoryRepository categoryRepository;
+
+    @Autowired
+    protected ArtistRepository artistRepository;
+
+    @Autowired
+    protected VenueRepository venueRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     protected WebDriver driver;
@@ -38,6 +54,10 @@ abstract class E2ETestBase {
 
     @BeforeEach
     void openBrowser() {
+        eventRepository.deleteAll();
+        venueRepository.deleteAll();
+        artistRepository.deleteAll();
+        categoryRepository.deleteAll();
         userRepository.deleteAll();
 
         ChromeOptions options = new ChromeOptions();

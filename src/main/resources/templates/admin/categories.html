@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Kategoriler')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-coral">Admin</span>
+            <h1 id="panel-title">Kategoriler</h1>
+            <p>Toplam <strong th:text="${#lists.size(categories)}" id="category-count">0</strong> kategori</p>
+        </div>
+    </section>
+
+    <section class="panel-body">
+        <div class="container">
+            <a th:href="@{/admin}" class="back-link">← Admin paneline dön</a>
+            <div th:if="${success}" class="alert alert-success" id="flash-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-error" id="flash-error" th:text="${error}"></div>
+
+            <div class="manage-layout">
+                <div class="form-card c-gold reveal">
+                    <h2>Kategori ekle</h2>
+                    <form th:action="@{/admin/categories}" th:object="${form}" method="post" class="form" novalidate>
+                        <label for="name">Kategori adı</label>
+                        <input type="text" id="name" th:field="*{name}">
+                        <small class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}" id="name-error"></small>
+
+                        <label for="imageName">Görsel</label>
+                        <select id="imageName" th:field="*{imageName}">
+                            <option th:each="img : ${images}" th:value="${img}" th:text="${img}">kategori-konser.jpg</option>
+                        </select>
+
+                        <button type="submit" class="btn btn-accent" id="save-category-button">Ekle</button>
+                    </form>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table" id="categories-table">
+                        <thead>
+                        <tr>
+                            <th>Görsel</th>
+                            <th>Kategori</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${categories}">
+                            <td><span class="thumb-sm photo" th:style="'background-image:url(' + @{/images/{img}(img=${c.imageName})} + ')'"></span></td>
+                            <td><a th:href="@{/events(category=${c.name})}" class="table-link" th:text="${c.name}">Konser</a></td>
+                            <td class="row-actions">
+                                <form th:action="@{/admin/categories/{id}/delete(id=${c.id})}" method="post" class="inline-form">
+                                    <button type="submit" class="btn btn-ink btn-xs" th:id="'delete-category-' + ${c.id}">Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${categories.isEmpty()}">
+                            <td colspan="3" class="muted">Henüz kategori eklenmemiş.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
