@@ -35,7 +35,7 @@ Panel kartları ve kategoriler pembe, mercan ve altın arasında dönüşümlü 
 | Bileşen | Açıklama |
 |---|---|
 | Üst menü | Logo, arama kutusu, sabit kategori çubuğu. Giriş yapmamış kullanıcı "Giriş yap" ve "Kayıt ol" görür. |
-| Kullanıcı menüsü | Giriş yapınca sağ üstte ad ve baş harf görünür. Açılan menüdeki panel linkleri role göre değişir: admin "Admin paneli" ve "Kullanıcılar", organizatör "Organizatör paneli" görür. |
+| Kullanıcı menüsü | Giriş yapınca sağ üstte ad ve baş harf görünür. Açılan menüdeki linkler role göre değişir: müşteri "Biletlerim", organizatör "Organizatör paneli", "Etkinliklerim" ve "Satışlarım", admin "Admin paneli", "Kullanıcılar" ve "Tüm etkinlikler" görür. |
 | Giriş ve kayıt | Ayrı sayfa yerine sağdan açılan bir çekmecedir. Arkadaki ana sayfa bulanıklaşır, solda logo görünür. Çarpı, bulanık alana tıklamak ya da Esc ile kapanır. |
 | Paneller | Üstte fotoğraflı başlık bandı, altında kartlar. Henüz hazır olmayan özellikler "Yakında" etiketi taşır. |
 | Etkinlik kartı | Kategori fotoğrafı, üzerinde gün ve ay kutusu, altında kategori, etkinlik adı, mekan ve fiyat. Ana sayfada, arama sonuçlarında ve sanatçı sayfasında aynı kart kullanılır. |
@@ -72,7 +72,7 @@ Bilgisayarında "hareketi azalt" ayarı açık olan kullanıcıda animasyonları
 | `11-admin-kullanicilar.jpg` | Kullanıcı yönetimi |
 | `12-profil.jpg` | Profilim |
 | `13-sifre.jpg` | Şifre değiştirme, hatalı mevcut şifre |
-| `14-kullanici-menusu.jpg` | Admin'in kullanıcı menüsü |
+| `14-kullanici-menusu.jpg` | Organizatörün kullanıcı menüsü |
 | `15-destek.jpg` | Destek sayfası |
 | `16-iletisim.jpg` | İletişim formu |
 | `17-sayfa-bulunamadi.jpg` | 404 sayfası |
@@ -86,6 +86,8 @@ Bilgisayarında "hareketi azalt" ayarı açık olan kullanıcıda animasyonları
 | `25-odeme.jpg` | Ödeme ekranı ve geri sayım |
 | `26-biletlerim.jpg` | Biletlerim |
 | `27-satis-raporu.jpg` | Organizatör satış raporu |
+| `28-admin-etkinlikler.jpg` | Admin, tüm organizatörlerin etkinlikleri |
+| `29-spor-kategorisi.jpg` | Spor kategorisi, etkinliklere özel fotoğraflar |
 
 ## Fotoğraflar
 

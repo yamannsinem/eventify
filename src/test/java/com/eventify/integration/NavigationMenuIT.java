@@ -36,7 +36,7 @@ class NavigationMenuIT {
 
     @ParameterizedTest(name = "{0}: admin linki={1}, organizatör linki={2}")
     @CsvSource({
-            "ADMIN, true, true",
+            "ADMIN, true, false",
             "ORGANIZER, false, true",
             "USER, false, false"
     })

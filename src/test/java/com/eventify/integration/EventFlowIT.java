@@ -154,9 +154,9 @@ class EventFlowIT {
                 .andExpect(status().isForbidden());
         assertEquals(1, eventRepository.count());
 
-        mockMvc.perform(post("/organizer/events/" + hamlet.getId() + "/delete").with(csrf())
+        mockMvc.perform(post("/admin/events/" + hamlet.getId() + "/delete").with(csrf())
                         .with(user("admin@eventify.local").roles("ADMIN")))
-                .andExpect(redirectedUrl("/organizer/events"));
+                .andExpect(redirectedUrl("/admin/events"));
         assertEquals(0, eventRepository.count());
     }
 

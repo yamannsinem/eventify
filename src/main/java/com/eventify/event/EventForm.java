@@ -38,6 +38,8 @@ public class EventForm {
     @Max(value = 100000, message = "Fiyat en fazla 100000 TL olabilir")
     private Integer price;
 
+    private String imageName;
+
     public EventForm() {
     }
 
@@ -50,6 +52,7 @@ public class EventForm {
         form.setVenueId(event.getVenue().getId());
         form.setStartsAt(event.getStartsAt());
         form.setPrice(event.getPrice());
+        form.setImageName(event.getImageName());
         return form;
     }
 
@@ -107,5 +110,13 @@ public class EventForm {
 
     public void setPrice(Integer price) {
         this.price = price;
+    }
+
+    public String getImageName() {
+        return imageName;
+    }
+
+    public void setImageName(String imageName) {
+        this.imageName = imageName;
     }
 }

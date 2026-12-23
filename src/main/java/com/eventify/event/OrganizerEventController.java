@@ -26,7 +26,7 @@ public class OrganizerEventController {
 
     @GetMapping
     public String list(Authentication authentication, Model model) {
-        model.addAttribute("events", eventService.findForManager(authentication.getName(), isAdmin(authentication)));
+        model.addAttribute("events", eventService.findForManager(authentication.getName(), false));
         return "organizer/events";
     }
 
@@ -52,7 +52,7 @@ public class OrganizerEventController {
 
     @GetMapping("/{id}/edit")
     public String editForm(@PathVariable Long id, Authentication authentication, Model model) {
-        Event event = eventService.findManageable(id, authentication.getName(), isAdmin(authentication));
+        Event event = eventService.findManageable(id, authentication.getName(), false);
         model.addAttribute("form", EventForm.from(event));
         return showForm(model, id);
     }
@@ -64,11 +64,11 @@ public class OrganizerEventController {
                          Authentication authentication,
                          Model model,
                          RedirectAttributes redirectAttributes) {
-        eventService.findManageable(id, authentication.getName(), isAdmin(authentication));
+        eventService.findManageable(id, authentication.getName(), false);
         if (result.hasErrors()) {
             return showForm(model, id);
         }
-        Event event = eventService.update(id, form, authentication.getName(), isAdmin(authentication));
+        Event event = eventService.update(id, form, authentication.getName(), false);
         redirectAttributes.addFlashAttribute("success", event.getTitle() + " etkinliği güncellendi.");
         return "redirect:/organizer/events";
     }
@@ -76,7 +76,7 @@ public class OrganizerEventController {
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id, Authentication authentication, RedirectAttributes redirectAttributes) {
         try {
-            eventService.delete(id, authentication.getName(), isAdmin(authentication));
+            eventService.delete(id, authentication.getName(), false);
             redirectAttributes.addFlashAttribute("success", "Etkinlik silindi.");
         } catch (EventHasTicketsException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
@@ -89,11 +89,7 @@ public class OrganizerEventController {
         model.addAttribute("categories", catalogService.findCategories());
         model.addAttribute("artists", catalogService.findArtists());
         model.addAttribute("venues", catalogService.findVenues());
+        model.addAttribute("images", CatalogService.IMAGES);
         return "organizer/event-form";
-    }
-
-    private boolean isAdmin(Authentication authentication) {
-        return authentication.getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
     }
 }

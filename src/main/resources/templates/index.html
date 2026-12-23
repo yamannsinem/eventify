@@ -25,6 +25,10 @@
                         <option>Ankara</option>
                         <option>İzmir</option>
                         <option>Bursa</option>
+                        <option>Antalya</option>
+                        <option>Eskişehir</option>
+                        <option>Trabzon</option>
+                        <option>Gaziantep</option>
                     </select>
                 </label>
                 <label class="sb-field">
@@ -106,7 +110,9 @@
         <div class="container">
             <h2>Sevdiğin sanatçıyı takip et, ilk sen duy.</h2>
             <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn" id="hero-register">Hemen kayıt ol</a>
-            <a sec:authorize="isAuthenticated()" th:href="@{/me}" class="btn" id="hero-account">Hesabıma git</a>
+            <a sec:authorize="hasRole('USER')" th:href="@{/tickets}" class="btn" id="hero-account">Biletlerime git</a>
+            <a sec:authorize="hasRole('ORGANIZER')" th:href="@{/organizer/events}" class="btn" id="hero-account">Etkinliklerini yönet</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="btn" id="hero-account">Admin paneline git</a>
         </div>
     </section>
 </main>

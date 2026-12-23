@@ -50,6 +50,8 @@ public class EventController {
         model.addAttribute("remaining", event.getVenue().getCapacity() - takenSeats.size());
         model.addAttribute("salesOpen", salesOpen);
         model.addAttribute("canBuy", salesOpen && customer);
+        model.addAttribute("isOwner", authentication != null
+                && event.getOrganizer().getEmail().equalsIgnoreCase(authentication.getName()));
         return "events/detail";
     }
 

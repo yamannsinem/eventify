@@ -97,6 +97,7 @@ public class EventService {
                 organizer,
                 form.getStartsAt(),
                 form.getPrice());
+        event.setImageName(validImage(form.getImageName()));
         return eventRepository.save(event);
     }
 
@@ -110,6 +111,7 @@ public class EventService {
         event.setVenue(findVenue(form.getVenueId()));
         event.setStartsAt(form.getStartsAt());
         event.setPrice(form.getPrice());
+        event.setImageName(validImage(form.getImageName()));
         return eventRepository.save(event);
     }
 
@@ -129,7 +131,9 @@ public class EventService {
         String text = q.trim().toLowerCase(TURKISH);
         return event.getTitle().toLowerCase(TURKISH).contains(text)
                 || event.getArtist().getName().toLowerCase(TURKISH).contains(text)
-                || event.getVenue().getName().toLowerCase(TURKISH).contains(text);
+                || event.getVenue().getName().toLowerCase(TURKISH).contains(text)
+                || event.getVenue().getCity().toLowerCase(TURKISH).contains(text)
+                || event.getCategory().getName().toLowerCase(TURKISH).contains(text);
     }
 
     private boolean matchesDate(Event event, String when, LocalDate today) {
@@ -162,6 +166,10 @@ public class EventService {
     private Venue findVenue(Long id) {
         return venueRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Mekan bulunamadı"));
+    }
+
+    private static String validImage(String imageName) {
+        return imageName != null && CatalogService.IMAGES.contains(imageName) ? imageName : null;
     }
 
     private static String cleanDescription(String description) {

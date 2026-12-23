@@ -8,7 +8,7 @@
 <main>
     <section class="panel-hero photo">
         <div class="container">
-            <span class="role-tag c-gold" sec:authorize="!hasRole('ADMIN')">Organizatör</span>
+            <span class="role-tag c-gold" sec:authorize="hasRole('ORGANIZER')">Organizatör</span>
             <span class="role-tag c-coral" sec:authorize="hasRole('ADMIN')">Admin</span>
             <h1 id="panel-title">Satış raporu</h1>
             <p>Toplam <strong id="total-sold" th:text="${totalSold}">0</strong> bilet,
@@ -18,7 +18,8 @@
 
     <section class="panel-body">
         <div class="container">
-            <a th:href="@{/organizer}" class="back-link">← Organizatör paneline dön</a>
+            <a sec:authorize="hasRole('ORGANIZER')" th:href="@{/organizer}" class="back-link">← Organizatör paneline dön</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="back-link">← Admin paneline dön</a>
 
             <div th:if="${rows.isEmpty()}" class="empty-state" id="no-sales">
                 <h3>Henüz etkinlik yok</h3>

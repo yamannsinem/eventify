@@ -15,7 +15,29 @@ public class CatalogService {
             "kategori-festival.jpg",
             "hero-konser.jpg",
             "giris-sahne.jpg",
-            "panel-isiklar.jpg");
+            "panel-isiklar.jpg",
+            "akustik-gitar.jpg",
+            "bale.jpg",
+            "caz-saksafon.jpg",
+            "caz-trompet.jpg",
+            "dans.jpg",
+            "dj-gecesi.jpg",
+            "elektronik-kulup.jpg",
+            "festival-gunbatimi.jpg",
+            "klasik-orkestra.jpg",
+            "konser-konfeti.jpg",
+            "konser-sahne.jpg",
+            "opera.jpg",
+            "rock-konser.jpg",
+            "spor-arena.jpg",
+            "spor-basketbol.jpg",
+            "spor-bisiklet.jpg",
+            "spor-boks.jpg",
+            "spor-futbol.jpg",
+            "spor-kosu.jpg",
+            "standup-neon.jpg",
+            "standup-sahne.jpg",
+            "tiyatro-salon.jpg");
 
     private final CategoryRepository categoryRepository;
     private final ArtistRepository artistRepository;
@@ -41,7 +63,7 @@ public class CatalogService {
         if (categoryRepository.existsByNameIgnoreCase(name)) {
             throw new DuplicateNameException("Bu isimde bir kategori zaten var");
         }
-        String image = IMAGES.contains(form.getImageName()) ? form.getImageName() : "panel-isiklar.jpg";
+        String image = form.getImageName() != null && IMAGES.contains(form.getImageName()) ? form.getImageName() : "panel-isiklar.jpg";
         return categoryRepository.save(new Category(name, image));
     }
 

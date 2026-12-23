@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tüm Etkinlikler')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-coral">Admin</span>
+            <h1 id="panel-title">Tüm etkinlikler</h1>
+            <p>Sistemde toplam <strong th:text="${#lists.size(events)}" id="event-count">0</strong> etkinlik var</p>
+        </div>
+    </section>
+
+    <section class="panel-body">
+        <div class="container">
+            <a th:href="@{/admin}" class="back-link">← Admin paneline dön</a>
+            <div th:if="${success}" class="alert alert-success" id="flash-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-error" id="flash-error" th:text="${error}"></div>
+
+            <div th:if="${events.isEmpty()}" class="empty-state" id="no-events">
+                <h3>Henüz etkinlik yok</h3>
+                <p>Organizatörler etkinlik oluşturduğunda burada listelenir.</p>
+            </div>
+
+            <div th:unless="${events.isEmpty()}" class="table-wrap">
+                <table class="data-table" id="events-table">
+                    <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Etkinlik</th>
+                        <th>Mekan</th>
+                        <th>Organizatör</th>
+                        <th>Fiyat</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="e : ${events}" th:id="'event-row-' + ${e.id}">
+                        <td th:text="${#temporals.format(e.startsAt, 'dd.MM.yyyy HH:mm')}">21.12.2026 21:00</td>
+                        <td>
+                            <a th:href="@{/events/{id}(id=${e.id})}" class="table-link" th:text="${e.title}">Etkinlik</a><br>
+                            <span class="muted" th:text="${e.category.name + ' · ' + e.artist.name}">Konser · Sanatçı</span>
+                        </td>
+                        <td th:text="${e.venue.name + ', ' + e.venue.city}">Mekan, Şehir</td>
+                        <td th:text="${e.organizer.fullName}">Organizatör</td>
+                        <td th:text="${e.free ? 'Ücretsiz' : '₺' + e.price}">₺450</td>
+                        <td class="row-actions">
+                            <form th:action="@{/admin/events/{id}/delete(id=${e.id})}" method="post" class="inline-form">
+                                <button type="submit" class="btn btn-ink btn-xs" th:id="'delete-' + ${e.id}">Sil</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="hint" th:unless="${events.isEmpty()}">Etkinlikleri organizatörler oluşturur ve düzenler. Admin uygunsuz bir etkinliği silebilir, bileti satılmış etkinlik silinemez.</p>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

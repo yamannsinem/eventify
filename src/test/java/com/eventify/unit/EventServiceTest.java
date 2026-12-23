@@ -76,7 +76,7 @@ class EventServiceTest {
     }
 
     @Test
-    @DisplayName("Arama metni etkinlik adı, sanatçı veya mekanda büyük-küçük harf fark etmeden aranır")
+    @DisplayName("Arama metni etkinlik adı, sanatçı, mekan, şehir veya kategoride büyük-küçük harf fark etmeden aranır")
     void search_matchesTitleArtistOrVenue_ignoringCase() {
         when(eventRepository.findByStartsAtAfterOrderByStartsAtAsc(NOW)).thenReturn(List.of(
                 event("Gece Yarısı Caz", "Caz Orkestrası", "Liman Sahnesi", NOW.plusDays(2), 450),
@@ -85,6 +85,8 @@ class EventServiceTest {
         assertEquals("Hamlet", eventService.search(new EventSearch("KENT", null, null, null, false)).get(0).getTitle());
         assertEquals("Hamlet", eventService.search(new EventSearch("gar", null, null, null, false)).get(0).getTitle());
         assertEquals(1, eventService.search(new EventSearch("yarısı", null, null, null, false)).size());
+        assertEquals(2, eventService.search(new EventSearch("İSTANBUL", null, null, null, false)).size());
+        assertEquals(2, eventService.search(new EventSearch("konser", null, null, null, false)).size());
     }
 
     @ParameterizedTest(name = "{0} filtresi {1} etkinlik döndürür")

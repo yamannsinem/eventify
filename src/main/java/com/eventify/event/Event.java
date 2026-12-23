@@ -48,6 +48,9 @@ public class Event {
     @Column(nullable = false)
     private int price;
 
+    @Column(name = "image_name", length = 60)
+    private String imageName;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -69,6 +72,10 @@ public class Event {
 
     public boolean isFree() {
         return price == 0;
+    }
+
+    public String getImage() {
+        return imageName != null ? imageName : category.getImageName();
     }
 
     public Long getId() {
@@ -133,6 +140,14 @@ public class Event {
 
     public void setPrice(int price) {
         this.price = price;
+    }
+
+    public String getImageName() {
+        return imageName;
+    }
+
+    public void setImageName(String imageName) {
+        this.imageName = imageName;
     }
 
     public LocalDateTime getCreatedAt() {

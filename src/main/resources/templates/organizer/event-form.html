@@ -69,6 +69,12 @@
                         </div>
                     </div>
 
+                    <label for="imageName">Afiş görseli</label>
+                    <select id="imageName" th:field="*{imageName}">
+                        <option value="">Kategori görselini kullan</option>
+                        <option th:each="img : ${images}" th:value="${img}" th:text="${img}">konser.jpg</option>
+                    </select>
+
                     <p class="hint">Listede aradığın sanatçı ya da mekan yoksa önce
                         <a th:href="@{/organizer/artists}">Sanatçılar</a> veya
                         <a th:href="@{/organizer/venues}">Mekanlar</a> sayfasından ekleyebilirsin.</p>

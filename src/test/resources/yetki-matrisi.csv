@@ -5,7 +5,7 @@ USER,/admin,403
 ADMIN,/admin/users,200
 ORGANIZER,/admin/users,403
 USER,/admin/users,403
-ADMIN,/organizer,200
+ADMIN,/organizer,403
 ORGANIZER,/organizer,200
 USER,/organizer,403
 USER,/me,200
@@ -24,5 +24,12 @@ USER,/tickets,200
 ORGANIZER,/tickets,403
 ADMIN,/tickets,403
 ORGANIZER,/organizer/sales,200
-ADMIN,/organizer/sales,200
+ADMIN,/organizer/sales,403
 USER,/organizer/sales,403
+ADMIN,/organizer/events,403
+ADMIN,/organizer/events/new,403
+ADMIN,/admin/events,200
+ORGANIZER,/admin/events,403
+USER,/admin/events,403
+ADMIN,/admin/sales,200
+ORGANIZER,/admin/sales,403

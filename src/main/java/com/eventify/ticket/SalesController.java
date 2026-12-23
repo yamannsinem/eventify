@@ -17,10 +17,16 @@ public class SalesController {
     }
 
     @GetMapping("/organizer/sales")
-    public String sales(Authentication authentication, Model model) {
-        boolean admin = authentication.getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
-        List<SalesRow> rows = ticketService.salesReport(authentication.getName(), admin);
+    public String organizerSales(Authentication authentication, Model model) {
+        return showReport(ticketService.salesReport(authentication.getName(), false), model);
+    }
+
+    @GetMapping("/admin/sales")
+    public String adminSales(Authentication authentication, Model model) {
+        return showReport(ticketService.salesReport(authentication.getName(), true), model);
+    }
+
+    private String showReport(List<SalesRow> rows, Model model) {
         model.addAttribute("rows", rows);
         model.addAttribute("totalSold", rows.stream().mapToInt(SalesRow::sold).sum());
         model.addAttribute("totalRevenue", rows.stream().mapToInt(SalesRow::revenue).sum());

@@ -21,7 +21,7 @@ public class SecurityConfig {
                                 "/api/events", "/api/events/*").permitAll()
                         .requestMatchers("/events/*/hold", "/events/*/buy", "/checkout/**", "/tickets/**").hasRole("USER")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/organizer/**").hasAnyRole("ORGANIZER", "ADMIN")
+                        .requestMatchers("/organizer/**").hasRole("ORGANIZER")
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")

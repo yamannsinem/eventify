@@ -31,10 +31,12 @@ Projenin asıl odağı, bu uygulamayı her commit'te **otomatik testlerden geçi
 
 | Rol | Yetkiler |
 |---|---|
-| 👑 **ADMIN** | Kullanıcı ve rol yönetimi, kategori yönetimi, tüm etkinliklere erişim |
-| 🎤 **ORGANIZER** | Kendi etkinliklerini oluşturma ve yönetme, satış raporu |
-| 🎫 **USER** | Koltuk seçme, bilet satın alma, sanatçı/kategori takibi |
-| 👀 **Ziyaretçi** | Giriş yapmadan yalnızca etkinlikleri görüntüleyebilir. |
+| 👑 **ADMIN** | Kullanıcı ve rol yönetimi, kategori yönetimi, iletişim mesajları, tüm etkinlikleri görme ve silme, tüm satış raporları |
+| 🎤 **ORGANIZER** | Kendi etkinliklerini oluşturma, düzenleme ve silme, sanatçı ve mekan ekleme, kendi satış raporu |
+| 🎫 **USER** | Koltuk seçme, bilet satın alma ve iptal etme, Biletlerim, sanatçı/kategori takibi |
+| 👀 **Ziyaretçi** | Giriş yapmadan etkinlikleri arayabilir ve görüntüleyebilir. |
+
+Roller birbirinden ayrıdır: organizatör paneline yalnızca organizatör, admin paneline yalnızca admin girer. Bilet yalnızca müşteri hesabıyla alınır. Menüler ve sayfalardaki butonlar da role göre değişir.
 
 > Yetkisiz istekler `403`, oturumsuz istekler giriş sayfasına yönlendirme ile sonuçlanır.
 

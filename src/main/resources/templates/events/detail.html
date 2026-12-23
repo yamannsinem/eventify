@@ -7,7 +7,7 @@
 
 <main>
     <section class="event-hero photo"
-             th:style="'background-image:linear-gradient(90deg, rgba(13,13,16,0.95) 0%, rgba(13,13,16,0.45) 100%), linear-gradient(0deg, #0d0d10 0%, transparent 55%), url(' + @{/images/{img}(img=${event.category.imageName})} + ')'">
+             th:style="'background-image:linear-gradient(90deg, rgba(13,13,16,0.95) 0%, rgba(13,13,16,0.45) 100%), linear-gradient(0deg, #0d0d10 0%, transparent 55%), url(' + @{/images/{img}(img=${event.image})} + ')'">
         <div class="container">
             <a th:href="@{/events(category=${event.category.name})}" class="role-tag c-gold" id="event-category"
                th:text="${event.category.name}">Konser</a>
@@ -98,9 +98,18 @@
                         <p class="hint">Bilet almak için müşteri hesabınla giriş yapmalısın.</p>
                     </th:block>
                     <th:block sec:authorize="hasAnyRole('ADMIN', 'ORGANIZER')">
-                        <p class="alert alert-info" id="buyer-only-note">Bilet almak için müşteri hesabıyla giriş yapmalısın. Organizatör ve admin hesapları bilet alamaz.</p>
+                        <p class="alert alert-info" id="buyer-only-note">Organizatör ve admin hesapları bilet alamaz. Bilet almak için müşteri hesabıyla giriş yapmalısın.</p>
                     </th:block>
                 </th:block>
+
+                <div class="owner-actions" th:if="${isOwner}" sec:authorize="hasRole('ORGANIZER')" id="owner-actions">
+                    <p class="hint">Bu etkinlik senin.</p>
+                    <a th:href="@{/organizer/events/{id}/edit(id=${event.id})}" class="btn btn-outline btn-block" id="owner-edit">Etkinliği düzenle</a>
+                    <a th:href="@{/organizer/sales}" class="btn btn-outline btn-block" id="owner-sales">Satışları gör</a>
+                </div>
+                <div class="owner-actions" sec:authorize="hasRole('ADMIN')" id="admin-actions">
+                    <a th:href="@{/admin/events}" class="btn btn-outline btn-block" id="admin-events-link">Tüm etkinliklerde yönet</a>
+                </div>
             </aside>
         </div>
     </section>

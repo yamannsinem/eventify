@@ -74,10 +74,10 @@
                     <h2>Yönetim</h2>
                     <div class="settings-list">
                         <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="setting-row" id="setting-admin">
-                            <span class="setting-text"><b>Admin paneli</b><small>Kullanıcılar, kategoriler ve mesajlar</small></span>
+                            <span class="setting-text"><b>Admin paneli</b><small>Kullanıcılar, kategoriler, tüm etkinlikler ve mesajlar</small></span>
                             <span class="chevron">›</span>
                         </a>
-                        <a th:href="@{/organizer}" class="setting-row" id="setting-organizer">
+                        <a sec:authorize="hasRole('ORGANIZER')" th:href="@{/organizer}" class="setting-row" id="setting-organizer">
                             <span class="setting-text"><b>Organizatör paneli</b><small>Etkinlikler, sanatçılar ve mekanlar</small></span>
                             <span class="chevron">›</span>
                         </a>

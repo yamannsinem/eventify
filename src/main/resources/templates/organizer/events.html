@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr" xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Etkinliklerim')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
@@ -8,10 +7,8 @@
 <main>
     <section class="panel-hero photo">
         <div class="container">
-            <span class="role-tag c-gold" sec:authorize="!hasRole('ADMIN')">Organizatör</span>
-            <span class="role-tag c-coral" sec:authorize="hasRole('ADMIN')">Admin</span>
-            <h1 id="panel-title" sec:authorize="!hasRole('ADMIN')">Etkinliklerim</h1>
-            <h1 id="panel-title" sec:authorize="hasRole('ADMIN')">Tüm etkinlikler</h1>
+            <span class="role-tag c-gold">Organizatör</span>
+            <h1 id="panel-title">Etkinliklerim</h1>
             <p>Toplam <strong th:text="${#lists.size(events)}" id="event-count">0</strong> etkinlik</p>
         </div>
     </section>
@@ -39,7 +36,6 @@
                         <th>Etkinlik</th>
                         <th>Mekan</th>
                         <th>Fiyat</th>
-                        <th sec:authorize="hasRole('ADMIN')">Organizatör</th>
                         <th></th>
                     </tr>
                     </thead>
@@ -52,7 +48,6 @@
                         </td>
                         <td th:text="${e.venue.name + ', ' + e.venue.city}">Mekan, Şehir</td>
                         <td th:text="${e.free ? 'Ücretsiz' : '₺' + e.price}">₺450</td>
-                        <td sec:authorize="hasRole('ADMIN')" th:text="${e.organizer.fullName}">Organizatör</td>
                         <td class="row-actions">
                             <a th:href="@{/organizer/events/{id}/edit(id=${e.id})}" class="btn btn-outline btn-xs"
                                th:id="'edit-' + ${e.id}">Düzenle</a>

@@ -28,7 +28,7 @@
             <div th:unless="${tickets.isEmpty()}" class="tickets" id="ticket-list">
                 <div th:each="t : ${tickets}" class="ticket" th:id="'ticket-' + ${t.id}"
                      th:classappend="${t.status.name() == 'CANCELLED' ? 'is-cancelled' : (t.id % 3 == 0 ? 'c-pink' : (t.id % 3 == 1 ? 'c-coral' : 'c-gold'))}">
-                    <div class="photo" th:style="'background-image:url(' + @{/images/{img}(img=${t.event.category.imageName})} + ')'"></div>
+                    <div class="photo" th:style="'background-image:url(' + @{/images/{img}(img=${t.event.image})} + ')'"></div>
                     <div class="ticket-info">
                         <div class="event-cat" th:text="${t.event.category.name}">Konser</div>
                         <h3><a th:href="@{/events/{id}(id=${t.event.id})}" class="table-link" th:text="${t.event.title}">Etkinlik</a></h3>

@@ -37,11 +37,14 @@
                     </div>
                     <a th:href="@{/me}" id="menu-account">Hesabım</a>
                     <a sec:authorize="hasRole('USER')" th:href="@{/tickets}" id="menu-tickets">Biletlerim</a>
-                    <a th:href="@{/me/profile}" id="menu-profile">Profilim</a>
-                    <a th:href="@{/me/password}" id="menu-password">Şifre değiştir</a>
-                    <a sec:authorize="hasAnyRole('ORGANIZER','ADMIN')" th:href="@{/organizer}" id="menu-organizer">Organizatör paneli</a>
+                    <a sec:authorize="hasRole('ORGANIZER')" th:href="@{/organizer}" id="menu-organizer">Organizatör paneli</a>
+                    <a sec:authorize="hasRole('ORGANIZER')" th:href="@{/organizer/events}" id="menu-my-events">Etkinliklerim</a>
+                    <a sec:authorize="hasRole('ORGANIZER')" th:href="@{/organizer/sales}" id="menu-sales">Satışlarım</a>
                     <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" id="menu-admin">Admin paneli</a>
                     <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}" id="menu-users">Kullanıcılar</a>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/events}" id="menu-all-events">Tüm etkinlikler</a>
+                    <a th:href="@{/me/profile}" id="menu-profile">Profilim</a>
+                    <a th:href="@{/me/password}" id="menu-password">Şifre değiştir</a>
                     <form th:action="@{/logout}" method="post">
                         <button type="submit" id="logout-button">Çıkış yap</button>
                     </form>
@@ -56,6 +59,8 @@
             <a th:href="@{/events(category='Tiyatro')}">Tiyatro</a>
             <a th:href="@{/events(category='Stand-up')}">Stand-up</a>
             <a th:href="@{/events(category='Festival')}">Festival</a>
+            <a th:href="@{/events(category='Klasik Müzik')}">Klasik Müzik</a>
+            <a th:href="@{/events(category='Dans')}">Dans</a>
             <a th:href="@{/events(category='Aile')}">Aile</a>
             <a th:href="@{/events(category='Spor')}">Spor</a>
         </div>
