@@ -15,6 +15,7 @@ import com.eventify.user.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -94,6 +95,8 @@ class EventFlowIT {
 
     @Test
     @DisplayName("Ziyaretçi etkinlik arar ve detay sayfasını açar, olmayan etkinlikte 404 alır")
+    @Tag("F-06")
+    @Tag("F-07")
     void visitor_searchesAndOpensEvent() throws Exception {
         mockMvc.perform(get("/events").param("q", "hamlet"))
                 .andExpect(status().isOk())
@@ -109,6 +112,7 @@ class EventFlowIT {
 
     @Test
     @DisplayName("Organizatör yeni etkinlik oluşturur, etkinlik kendi adına kaydedilir")
+    @Tag("F-08")
     void organizer_createsEvent() throws Exception {
         mockMvc.perform(post("/organizer/events").with(csrf())
                         .with(user("ayse@eventify.local").roles("ORGANIZER"))
@@ -127,6 +131,7 @@ class EventFlowIT {
 
     @Test
     @DisplayName("Geçmiş tarihli etkinlik oluşturulamaz, formda hata gösterilir")
+    @Tag("F-08")
     void pastDate_isRejected() throws Exception {
         mockMvc.perform(post("/organizer/events").with(csrf())
                         .with(user("ayse@eventify.local").roles("ORGANIZER"))
@@ -144,6 +149,8 @@ class EventFlowIT {
 
     @Test
     @DisplayName("Başka organizatörün etkinliği düzenlenemez ve silinemez (403), admin silebilir")
+    @Tag("F-08")
+    @Tag("G-04")
     void otherOrganizer_isForbidden_adminCanDelete() throws Exception {
         mockMvc.perform(get("/organizer/events/" + hamlet.getId() + "/edit")
                         .with(user("mehmet@eventify.local").roles("ORGANIZER")))
@@ -162,6 +169,7 @@ class EventFlowIT {
 
     @Test
     @DisplayName("REST API etkinlikleri JSON olarak döner, olmayan etkinlikte 404 verir")
+    @Tag("F-10")
     void api_returnsEventsAsJson() throws Exception {
         mockMvc.perform(get("/api/events").param("city", "Ankara"))
                 .andExpect(status().isOk())

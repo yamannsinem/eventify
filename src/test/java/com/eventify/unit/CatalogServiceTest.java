@@ -9,6 +9,7 @@ import com.eventify.event.CategoryRepository;
 import com.eventify.event.DuplicateNameException;
 import com.eventify.event.EventRepository;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -41,6 +42,7 @@ class CatalogServiceTest {
 
     @Test
     @DisplayName("İçinde etkinlik olan kategori silinemez")
+    @Tag("F-09")
     void deleteCategory_withEvents_isRejected() {
         Category konser = new Category("Konser", "kategori-konser.jpg");
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(konser));
@@ -52,6 +54,7 @@ class CatalogServiceTest {
 
     @Test
     @DisplayName("Aynı isimde ikinci sanatçı eklenemez")
+    @Tag("F-09")
     void createArtist_withExistingName_isRejected() {
         ArtistForm form = new ArtistForm();
         form.setName(" Deniz Aksoy ");

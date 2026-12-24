@@ -10,6 +10,7 @@ import com.eventify.user.User;
 import com.eventify.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -49,6 +50,7 @@ class AccountServiceTest {
 
     @Test
     @DisplayName("F-03: Ad soyad güncellenir")
+    @Tag("F-03")
     void updateProfile_changesName() {
         accountService.updateProfile("ayse@mail.com", new ProfileUpdateRequest("Ayşe Kaya", "ayse@mail.com"));
 
@@ -58,6 +60,7 @@ class AccountServiceTest {
 
     @Test
     @DisplayName("BR-10: Başka hesabın e-postasına geçilemez")
+    @Tag("F-03")
     void updateProfile_emailTaken_throws() {
         when(userRepository.existsByEmailIgnoreCase("ali@mail.com")).thenReturn(true);
 
@@ -68,6 +71,7 @@ class AccountServiceTest {
 
     @Test
     @DisplayName("F-04: Mevcut şifre doğruysa yeni şifre kaydedilir")
+    @Tag("F-04")
     void changePassword_valid_savesNewHash() {
         when(passwordEncoder.matches("Eski1234", "ESKI_HASH")).thenReturn(true);
         when(passwordEncoder.encode("Yeni5678")).thenReturn("YENI_HASH");
@@ -79,6 +83,7 @@ class AccountServiceTest {
 
     @Test
     @DisplayName("F-04: Mevcut şifre yanlışsa şifre değişmez")
+    @Tag("F-04")
     void changePassword_wrongCurrent_throws() {
         when(passwordEncoder.matches("Yanlis99", "ESKI_HASH")).thenReturn(false);
 

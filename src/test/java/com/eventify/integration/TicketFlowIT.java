@@ -17,6 +17,7 @@ import com.eventify.user.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -98,6 +99,8 @@ class TicketFlowIT {
 
     @Test
     @DisplayName("Müşteri iki koltuk ayırır, öder ve biletleri Biletlerim sayfasında görür")
+    @Tag("F-11")
+    @Tag("F-13")
     void customer_holdsAndPaysSeats() throws Exception {
         mockMvc.perform(post("/events/" + event.getId() + "/hold").with(csrf())
                         .with(user(CUSTOMER).roles("USER"))
@@ -122,6 +125,7 @@ class TicketFlowIT {
 
     @Test
     @DisplayName("Aynı koltuk iki farklı müşteriye satılamaz")
+    @Tag("F-12")
     void sameSeat_cannotBeTakenTwice() throws Exception {
         mockMvc.perform(post("/events/" + event.getId() + "/hold").with(csrf())
                         .with(user(CUSTOMER).roles("USER"))
@@ -139,6 +143,7 @@ class TicketFlowIT {
 
     @Test
     @DisplayName("Süresi dolan ayırma koltuğu serbest bırakır, başka müşteri alabilir")
+    @Tag("F-12")
     void expiredHold_releasesSeat() throws Exception {
         LocalDateTime now = LocalDateTime.now();
         ticketRepository.save(new Ticket(event, customer, "A1", now.minusMinutes(11), now.minusMinutes(1)));
@@ -155,6 +160,8 @@ class TicketFlowIT {
 
     @Test
     @DisplayName("Organizatör bilet alamaz (403)")
+    @Tag("F-11")
+    @Tag("G-02")
     void organizer_cannotHoldSeats() throws Exception {
         mockMvc.perform(post("/events/" + event.getId() + "/hold").with(csrf())
                         .with(user("ayse@eventify.local").roles("ORGANIZER"))
@@ -166,6 +173,7 @@ class TicketFlowIT {
 
     @Test
     @DisplayName("Satış raporu satılan bilet sayısını ve geliri gösterir")
+    @Tag("F-15")
     void salesReport_showsSoldTicketsAndRevenue() throws Exception {
         LocalDateTime now = LocalDateTime.now();
         for (String seat : List.of("B1", "B2")) {

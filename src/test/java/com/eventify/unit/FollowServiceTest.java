@@ -20,6 +20,7 @@ import com.eventify.user.User;
 import com.eventify.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -95,6 +96,7 @@ class FollowServiceTest {
 
     @Test
     @DisplayName("Sanatçı ilk kez takip edilince takip kaydı oluşur")
+    @Tag("F-16")
     void followArtist_createsFollow() {
         when(artistFollowRepository.findByFollowerEmailIgnoreCaseAndArtistId(EMAIL, 1L)).thenReturn(Optional.empty());
 
@@ -105,6 +107,7 @@ class FollowServiceTest {
 
     @Test
     @DisplayName("Zaten takip edilen sanatçı ikinci kez kaydedilmez")
+    @Tag("F-16")
     void followArtist_isIdempotent() {
         when(artistFollowRepository.findByFollowerEmailIgnoreCaseAndArtistId(EMAIL, 1L))
                 .thenReturn(Optional.of(new ArtistFollow(customer, griKuslar, NOW)));
@@ -116,6 +119,7 @@ class FollowServiceTest {
 
     @Test
     @DisplayName("Olmayan sanatçı takip edilemez")
+    @Tag("F-16")
     void followArtist_unknownArtist_throwsNotFound() {
         when(artistRepository.findById(404L)).thenReturn(Optional.empty());
 
@@ -125,6 +129,7 @@ class FollowServiceTest {
 
     @Test
     @DisplayName("Zaten takip edilen kategori ikinci kez kaydedilmez")
+    @Tag("F-17")
     void followCategory_isIdempotent() {
         when(categoryFollowRepository.findByFollowerEmailIgnoreCaseAndCategoryId(EMAIL, 10L))
                 .thenReturn(Optional.of(new CategoryFollow(customer, tiyatro, NOW)));
@@ -136,6 +141,7 @@ class FollowServiceTest {
 
     @Test
     @DisplayName("Favoride olmayan etkinlik favoriye eklenir")
+    @Tag("F-19")
     void toggleFavorite_addsWhenMissing() {
         Event event = event(5L, griKuslar, konser, NOW.plusDays(2));
         when(favoriteRepository.findByOwnerEmailIgnoreCaseAndEventId(EMAIL, 5L)).thenReturn(Optional.empty());
@@ -147,6 +153,7 @@ class FollowServiceTest {
 
     @Test
     @DisplayName("Favorideki etkinliğe tekrar basılınca favoriden çıkar")
+    @Tag("F-19")
     void toggleFavorite_removesWhenPresent() {
         Favorite favorite = new Favorite(customer, event(5L, griKuslar, konser, NOW.plusDays(2)), NOW);
         when(favoriteRepository.findByOwnerEmailIgnoreCaseAndEventId(EMAIL, 5L)).thenReturn(Optional.of(favorite));
@@ -158,6 +165,7 @@ class FollowServiceTest {
 
     @Test
     @DisplayName("Senin için akışı yalnızca takip edilen sanatçı ve kategorinin etkinliklerini gösterir")
+    @Tag("F-20")
     void feed_containsOnlyFollowedArtistsAndCategories() {
         Event sanatcidan = event(1L, griKuslar, konser, NOW.plusDays(1));
         Event kategoriden = event(2L, baskaSanatci, tiyatro, NOW.plusDays(2));
@@ -174,6 +182,7 @@ class FollowServiceTest {
 
     @Test
     @DisplayName("Hiçbir şey takip etmeyen müşterinin akışı boştur")
+    @Tag("F-20")
     void feed_withoutFollows_isEmpty() {
         when(artistFollowRepository.findByFollowerEmailIgnoreCaseOrderByCreatedAtDesc(EMAIL)).thenReturn(List.of());
         when(categoryFollowRepository.findByFollowerEmailIgnoreCaseOrderByCreatedAtDesc(EMAIL)).thenReturn(List.of());

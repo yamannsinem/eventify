@@ -4,6 +4,7 @@ import com.eventify.contact.ContactMessage;
 import com.eventify.contact.ContactMessageRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -42,6 +43,7 @@ class ContactFlowIT {
 
     @Test
     @DisplayName("Giriş yapmamış ziyaretçi mesaj gönderebilir, mesaj veritabanına kaydedilir")
+    @Tag("D-01")
     void visitor_sendsMessage() throws Exception {
         mockMvc.perform(post("/iletisim").with(csrf())
                         .param("name", "Ayşe Yılmaz")
@@ -55,6 +57,7 @@ class ContactFlowIT {
 
     @Test
     @DisplayName("Boş mesaj gönderilemez, formda hata gösterilir")
+    @Tag("D-01")
     void emptyMessage_showsError() throws Exception {
         mockMvc.perform(post("/iletisim").with(csrf())
                         .param("name", "Ayşe Yılmaz")
@@ -69,6 +72,7 @@ class ContactFlowIT {
 
     @Test
     @DisplayName("Admin gelen mesajları görür ve okundu olarak işaretler")
+    @Tag("D-01")
     void admin_readsMessage() throws Exception {
         ContactMessage saved = contactMessageRepository.save(
                 new ContactMessage("Ayşe Yılmaz", "ayse@mail.com", "Bilet iadesi", "Biletimi iade etmek istiyorum."));

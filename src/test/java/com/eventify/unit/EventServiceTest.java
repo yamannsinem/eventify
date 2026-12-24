@@ -19,6 +19,7 @@ import com.eventify.user.User;
 import com.eventify.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -77,6 +78,7 @@ class EventServiceTest {
 
     @Test
     @DisplayName("Arama metni etkinlik adı, sanatçı, mekan, şehir veya kategoride büyük-küçük harf fark etmeden aranır")
+    @Tag("F-06")
     void search_matchesTitleArtistOrVenue_ignoringCase() {
         when(eventRepository.findByStartsAtAfterOrderByStartsAtAsc(NOW)).thenReturn(List.of(
                 event("Gece Yarısı Caz", "Caz Orkestrası", "Liman Sahnesi", NOW.plusDays(2), 450),
@@ -97,6 +99,7 @@ class EventServiceTest {
             "'', 5"
     })
     @DisplayName("Tarih filtresi: bu akşam, yarın, hafta sonu (bugün 22 Aralık 2026 Salı)")
+    @Tag("F-06")
     void search_filtersByDate(String when, int expectedCount) {
         when(eventRepository.findByStartsAtAfterOrderByStartsAtAsc(NOW)).thenReturn(List.of(
                 event("Bu Akşam", "Sanatçı", "Mekan", LocalDateTime.of(2026, 12, 22, 21, 0), 100),
@@ -112,6 +115,8 @@ class EventServiceTest {
 
     @Test
     @DisplayName("Organizatör başka organizatörün etkinliğini güncelleyemez")
+    @Tag("F-08")
+    @Tag("G-04")
     void update_byAnotherOrganizer_isDenied() {
         Event event = event("Hamlet", "Kent Tiyatrosu", "Gar Sahnesi", NOW.plusDays(4), 320);
         when(eventRepository.findById(5L)).thenReturn(Optional.of(event));
@@ -123,6 +128,7 @@ class EventServiceTest {
 
     @Test
     @DisplayName("Admin herhangi bir etkinliği silebilir")
+    @Tag("F-08")
     void delete_byAdmin_isAllowed() {
         Event event = event("Hamlet", "Kent Tiyatrosu", "Gar Sahnesi", NOW.plusDays(4), 320);
         when(eventRepository.findById(5L)).thenReturn(Optional.of(event));
@@ -134,6 +140,7 @@ class EventServiceTest {
 
     @Test
     @DisplayName("Bilet satılmış etkinlik silinemez")
+    @Tag("F-08")
     void delete_withSoldTickets_isRejected() {
         Event event = event("Hamlet", "Kent Tiyatrosu", "Gar Sahnesi", NOW.plusDays(4), 320);
         when(eventRepository.findById(5L)).thenReturn(Optional.of(event));

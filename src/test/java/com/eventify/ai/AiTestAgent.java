@@ -20,6 +20,9 @@ import com.eventify.user.Role;
 import com.eventify.user.User;
 import com.eventify.user.UserRepository;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
@@ -62,7 +65,6 @@ class AiTestAgent {
     private static final String PASSWORD = "Ajan.Test123";
     private static final Path OUTPUT = Path.of("target", "ai-agent");
     private static final Path SNAPSHOT = Path.of("target", "ai-ajan-baslangic-verisi.sql");
-    private static final Pattern DISPLAY_NAME = Pattern.compile("@DisplayName\\(\"([^\"]+)\"\\)");
     private static final Pattern PAGE_TEXT = Pattern.compile(
             "<title>([^<]*)</title>|class=\"(?:alert[^\"]*|field-error)\"[^>]*>([^<]+)<");
 
@@ -121,7 +123,9 @@ class AiTestAgent {
         saveSnapshot();
 
         try {
-            JsonNode coverage = llm.askJson("1. Gereksinim kapsam analizi", coveragePrompt(requirements));
+            TraceabilityMatrix matrix = TraceabilityMatrix.build(requirements, Path.of("src", "test", "java"));
+            JsonNode coverage = mergeCoverage(matrix,
+                    llm.askJson("1. Gereksinim kapsam analizi", coveragePrompt(requirements, matrix)));
             JsonNode generated = llm.askJson("2. Test senaryosu üretimi", scenarioPrompt(requirements, testData, gaps(coverage)));
 
             List<ScenarioRun> runs = new ArrayList<>();
@@ -148,10 +152,19 @@ class AiTestAgent {
             long seconds = (System.currentTimeMillis() - start) / 1000;
             AgentReport.write(OUTPUT.resolve("ai-test-raporu.md"), config.model(), coverage, runs, log.size(), seconds);
 
-            return runs.stream().map(run -> DynamicTest.dynamicTest(
+            Stream<DynamicTest> coverageTests = matrix.requirements().stream().map(code -> DynamicTest.dynamicTest(
+                    "Kapsam " + code, () -> checkCoverage(matrix, code)));
+            Stream<DynamicTest> scenarioTests = runs.stream().map(run -> DynamicTest.dynamicTest(
                     run.scenario().id() + " " + run.scenario().title(), () -> check(run)));
+            return Stream.concat(coverageTests, scenarioTests);
         } finally {
             log.write(OUTPUT.resolve("llm-kayitlari.md"), config.model());
+        }
+    }
+
+    private void checkCoverage(TraceabilityMatrix matrix, String code) {
+        if (matrix.testsOf(code).isEmpty()) {
+            abort(code + " gereksinimini doğrulayan test yok, test eklenmeli.");
         }
     }
 
@@ -199,23 +212,51 @@ class AiTestAgent {
         }).toList();
     }
 
-    private String coveragePrompt(String requirements) throws IOException {
+    private String coveragePrompt(String requirements, TraceabilityMatrix matrix) {
         String requirementPart = requirements.substring(
                 requirements.indexOf("## Gereksinimler"), requirements.indexOf("## Adresler"));
+        String untested = matrix.untested().isEmpty() ? "yok" : String.join(", ", matrix.untested());
         return """
-                Aşağıda eventify adlı Spring Boot web uygulamasının gereksinimleri ve projedeki otomatik testlerin listesi var.
+                Aşağıda eventify adlı Spring Boot web uygulamasının gereksinimleri ve izlenebilirlik matrisi var.
+                Matris, her gereksinimi doğrulayan testleri gösterir; testlerdeki @Tag etiketlerinden çıkarıldı.
 
-                Görev: Her gereksinim için (F-01...F-20, D-01, G-01...G-05) mevcut testlerin o gereksinimi ne kadar kapsadığını değerlendir.
-                durum değerleri: TESTLI (kabul kriterlerinin hepsi test ediliyor), ZAYIF (bir kısmı test ediliyor), EKSIK (hiç test yok).
+                Testi olmayan gereksinimler (%s) zaten EKSIK sayıldı, onları değerlendirme.
+                Diğer her gereksinim için kabul kriterlerini o gereksinimin testleriyle karşılaştır:
+                - Her kabul kriteri en az bir test adında açıkça karşılanıyorsa durum TESTLI olur.
+                - Karşılanmayan kriter varsa durum ZAYIF olur ve eksik alanına o kriteri yaz. Emin değilsen ZAYIF yaz.
 
                 Cevabın şu JSON biçiminde olsun:
-                {"gereksinimler":[{"kod":"F-01","durum":"TESTLI","ilgiliTestler":["AuthFlowIT","AuthJourneyE2E"],"eksik":"test edilmeyen kabul kriteri, yoksa boş"}],"ozet":"kapsam hakkında 2-3 cümle"}
-                ilgiliTestler alanına yalnızca test dosyasının adını yaz.
+                {"gereksinimler":[{"kod":"F-01","durum":"TESTLI","eksik":"test edilmeyen kabul kriteri, yoksa boş"}],"ozet":"kapsam hakkında 2-3 cümle"}
 
                 %s
-                ## Mevcut testler (dosya: test adları)
+                ## İzlenebilirlik matrisi (gereksinim: onu doğrulayan testler)
                 %s
-                """.formatted(requirementPart, listTests());
+                """.formatted(untested, requirementPart, matrix.describe());
+    }
+
+    private JsonNode mergeCoverage(TraceabilityMatrix matrix, JsonNode llmCoverage) {
+        Map<String, JsonNode> answers = new HashMap<>();
+        llmCoverage.path("gereksinimler").forEach(item -> answers.put(item.path("kod").asText(), item));
+        ObjectNode merged = new ObjectMapper().createObjectNode();
+        ArrayNode items = merged.putArray("gereksinimler");
+        for (String code : matrix.requirements()) {
+            ObjectNode item = items.addObject().put("kod", code);
+            ArrayNode tests = item.putArray("ilgiliTestler");
+            matrix.testFilesOf(code).forEach(tests::add);
+            if (matrix.testsOf(code).isEmpty()) {
+                item.put("durum", "EKSIK").put("eksik", "Bu gereksinimi doğrulayan test yok.");
+            } else {
+                JsonNode answer = answers.get(code);
+                boolean complete = answer != null && answer.path("durum").asText().equals("TESTLI");
+                item.put("durum", complete ? "TESTLI" : "ZAYIF")
+                        .put("eksik", answer == null ? "LLM bu gereksinimi değerlendirmedi." : answer.path("eksik").asText());
+            }
+        }
+        String untested = matrix.untested().isEmpty()
+                ? "İzlenebilirlik matrisine göre bütün gereksinimlerin en az bir testi var."
+                : "İzlenebilirlik matrisine göre testi olmayan gereksinimler: " + String.join(", ", matrix.untested()) + ".";
+        merged.put("ozet", untested + " " + llmCoverage.path("ozet").asText());
+        return merged;
     }
 
     private String scenarioPrompt(String requirements, String testData, String gaps) {
@@ -231,7 +272,7 @@ class AiTestAgent {
                 - rol değerleri: ZIYARETCI, MUSTERI, MUSTERI2, ORGANIZATOR, ORGANIZATOR2, ADMIN. Ajan isteği göndermeden önce bu rolle giriş yapar.
                 - Her senaryo tek bir HTTP isteğidir. metod GET veya POST olur. form alanındaki her değer bir dizidir, örneğin {"seats":["A3","A4"]}.
                 - csrf false ise istek CSRF anahtarı olmadan gönderilir.
-                - beklenenDurum 200, 302, 403 veya 404 olur. 302 bekliyorsan beklenenYonlendirme alanına yönlendirilen yolu yaz, örneğin "/tickets". Değilse null yaz.
+                - beklenenDurum 200, 302, 400, 403 veya 404 olur. 302 bekliyorsan beklenenYonlendirme alanına yönlendirilen yolu yaz, örneğin "/tickets". Değilse null yaz.
                 - Kullanıcı kilitleme ve rol değiştirme senaryolarında yalnızca YEDEK kullanıcıyı, silme senaryolarında yalnızca "Silinecek Etkinlik" ve "Boş Kategori" kayıtlarını hedef al.
                 - Yetki, güvenlik ve parayla ilgili senaryolarda kritik true olsun.
 
@@ -285,6 +326,7 @@ class AiTestAgent {
         return """
                 Önceki adımda aşağıdaki senaryolar için UYGULAMA_HATASI kararı verildi. Bu kararları bağımsız olarak yeniden kontrol et.
                 Her senaryo için gereksinim belgesinde uygulamanın verdiği gerçek sonucu açıkça doğru kılan bir cümle ara.
+                Cümlede gerçek sonucun durum kodu (örneğin 302) geçmeli; yalnızca senaryonun beklentisini anlatan cümle sayılmaz.
                 Bulursan o cümleyi belgeden kelimesi kelimesine kopyala ve karar BEKLENTI_HATASI olsun.
                 Bulamazsan destekleyenCumle boş kalsın ve karar UYGULAMA_HATASI olsun. Cümle uydurma, kopyaladığın cümle belgede birebir aranacak.
 
@@ -314,6 +356,10 @@ class AiTestAgent {
                 return run.withVerdict(run.verdict(), run.explanation()
                         + " İkinci kontrolde gösterilen cümle belgede bulunamadı, karar değişmedi.");
             }
+            if (!quote.contains(String.valueOf(run.status()))) {
+                return run.withVerdict(run.verdict(), run.explanation()
+                        + " İkinci kontrolde gösterilen cümle gerçek sonucu (" + run.status() + ") anlatmıyor, karar değişmedi.");
+            }
             return run.withVerdict("BEKLENTI_HATASI",
                     "İkinci kontrolde belgede bu sonucu doğru kılan kural bulundu: \"" + quote + "\"");
         }).toList();
@@ -331,30 +377,6 @@ class AiTestAgent {
             }
         });
         return codes.isEmpty() ? "yok" : String.join(", ", codes);
-    }
-
-    private String listTests() throws IOException {
-        try (Stream<Path> files = Files.walk(Path.of("src", "test", "java"))) {
-            return files.filter(file -> file.toString().endsWith(".java"))
-                    .filter(file -> !file.toString().contains(Path.of("com", "eventify", "ai").toString()))
-                    .sorted()
-                    .map(this::describeTestFile)
-                    .filter(line -> !line.isBlank())
-                    .collect(Collectors.joining("\n"));
-        }
-    }
-
-    private String describeTestFile(Path file) {
-        try {
-            Matcher matcher = DISPLAY_NAME.matcher(Files.readString(file, StandardCharsets.UTF_8));
-            List<String> names = new ArrayList<>();
-            while (matcher.find()) {
-                names.add(matcher.group(1));
-            }
-            return names.isEmpty() ? "" : "- " + file.getFileName().toString().replace(".java", "") + ": " + String.join("; ", names);
-        } catch (IOException e) {
-            return "";
-        }
     }
 
     private static String pageText(String body) {

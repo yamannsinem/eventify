@@ -2,6 +2,7 @@ package com.eventify.e2e;
 
 import com.eventify.user.Role;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -14,6 +15,8 @@ class AuthJourneyE2E extends E2ETestBase {
 
     @Test
     @DisplayName("Kullanıcı kayıt olur, giriş yapar ve adı sağ üstteki menüde görünür")
+    @Tag("F-01")
+    @Tag("F-02")
     void register_thenLogin_showsNameInMenu() {
         open("/register");
         type("fullName", "Ayşe Yılmaz");
@@ -34,6 +37,7 @@ class AuthJourneyE2E extends E2ETestBase {
 
     @Test
     @DisplayName("Yanlış şifreyle giriş yapılamaz ve hata mesajı görünür")
+    @Tag("F-02")
     void wrongPassword_showsError() {
         createUser("Ayşe Yılmaz", "ayse@mail.com", "Sifre1234", Role.USER);
 
@@ -44,6 +48,7 @@ class AuthJourneyE2E extends E2ETestBase {
 
     @Test
     @DisplayName("Normal kullanıcı admin paneline girmeye çalışınca 403 sayfası açılır")
+    @Tag("G-02")
     void user_cannotOpenAdminPanel() {
         createUser("Ayşe Yılmaz", "ayse@mail.com", "Sifre1234", Role.USER);
         login("ayse@mail.com", "Sifre1234");
@@ -57,6 +62,7 @@ class AuthJourneyE2E extends E2ETestBase {
 
     @Test
     @DisplayName("Korumalı sayfaya giden kullanıcı girişten sonra o sayfaya döner")
+    @Tag("G-02")
     void protectedPage_returnsAfterLogin() {
         createUser("Ayşe Yılmaz", "ayse@mail.com", "Sifre1234", Role.USER);
 

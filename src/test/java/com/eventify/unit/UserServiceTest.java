@@ -8,6 +8,7 @@ import com.eventify.user.User;
 import com.eventify.user.UserRepository;
 import com.eventify.user.UserService;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -39,6 +40,8 @@ class UserServiceTest {
 
     @Test
     @DisplayName("Geçerli kayıt USER rolünde ve hash'lenmiş şifreyle kaydedilir")
+    @Tag("F-01")
+    @Tag("G-01")
     void register_validRequest_savesUser() {
         RegistrationRequest request = new RegistrationRequest("Ayşe Yılmaz", "ayse@mail.com", "Sifre1234", "Sifre1234");
         when(userRepository.existsByEmailIgnoreCase("ayse@mail.com")).thenReturn(false);
@@ -59,6 +62,7 @@ class UserServiceTest {
             "ayse@mail.com, ayse@mail.com"
     })
     @DisplayName("E-posta boşluksuz ve küçük harfli kaydedilir")
+    @Tag("F-01")
     void register_normalizesEmail(String girilenEposta, String beklenenEposta) {
         RegistrationRequest request = new RegistrationRequest("Ayşe Yılmaz", girilenEposta, "Sifre1234", "Sifre1234");
         when(userRepository.existsByEmailIgnoreCase(beklenenEposta)).thenReturn(false);
@@ -72,6 +76,7 @@ class UserServiceTest {
 
     @Test
     @DisplayName("BR-10: Aynı e-postayla ikinci hesap açılamaz")
+    @Tag("F-01")
     void register_duplicateEmail_throws() {
         RegistrationRequest request = new RegistrationRequest("Ayşe Yılmaz", "ayse@mail.com", "Sifre1234", "Sifre1234");
         when(userRepository.existsByEmailIgnoreCase("ayse@mail.com")).thenReturn(true);
@@ -82,6 +87,7 @@ class UserServiceTest {
 
     @Test
     @DisplayName("Şifre ve tekrarı eşleşmezse kayıt yapılmaz")
+    @Tag("F-01")
     void register_passwordMismatch_throws() {
         RegistrationRequest request = new RegistrationRequest("Ayşe Yılmaz", "ayse@mail.com", "Sifre1234", "Farkli999");
 

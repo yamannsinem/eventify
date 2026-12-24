@@ -2,6 +2,7 @@ package com.eventify.e2e;
 
 import com.eventify.user.Role;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 
@@ -13,6 +14,7 @@ class SupportJourneyE2E extends E2ETestBase {
 
     @Test
     @DisplayName("Ziyaretçi footer'dan iletişim formuna gider, mesajı admin panelinde görünür")
+    @Tag("D-01")
     void visitorMessage_appearsInAdminPanel() {
         open("/");
         click("footer-contact");

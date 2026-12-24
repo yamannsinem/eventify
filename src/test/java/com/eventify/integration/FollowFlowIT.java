@@ -19,6 +19,7 @@ import com.eventify.user.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -126,6 +127,8 @@ class FollowFlowIT {
 
     @Test
     @DisplayName("Sanatçıyı takip eden müşteri, yeni etkinlik açılınca bildirim alır ve açınca okundu olur")
+    @Tag("F-16")
+    @Tag("F-18")
     void artistFollower_getsNotificationAndOpensIt() throws Exception {
         mockMvc.perform(post("/follow/artists/" + griKuslar.getId()).with(csrf()).with(user(CUSTOMER).roles("USER")))
                 .andExpect(redirectedUrl("/artists/" + griKuslar.getId()))
@@ -157,6 +160,8 @@ class FollowFlowIT {
 
     @Test
     @DisplayName("Kategori takibi bildirim getirir, takip bırakılınca yeni bildirim gelmez")
+    @Tag("F-17")
+    @Tag("F-18")
     void categoryFollower_stopsGettingNotificationsAfterUnfollow() throws Exception {
         mockMvc.perform(post("/follow/categories/" + tiyatro.getId()).with(csrf()).with(user(CUSTOMER).roles("USER"))
                         .param("back", "/events?category=Tiyatro"))
@@ -174,6 +179,7 @@ class FollowFlowIT {
 
     @Test
     @DisplayName("Takip edilmeyen sanatçı ve kategoride açılan etkinlik bildirim üretmez")
+    @Tag("F-18")
     void unrelatedEvent_createsNoNotification() throws Exception {
         mockMvc.perform(post("/follow/artists/" + griKuslar.getId()).with(csrf()).with(user(CUSTOMER).roles("USER")));
 
@@ -185,6 +191,8 @@ class FollowFlowIT {
 
     @Test
     @DisplayName("Müşteri başka müşterinin bildirimini açamaz")
+    @Tag("F-18")
+    @Tag("G-04")
     void customer_cannotOpenOthersNotification() throws Exception {
         mockMvc.perform(post("/follow/artists/" + griKuslar.getId()).with(csrf()).with(user(CUSTOMER).roles("USER")));
         createEvent("Trabzon Rock Gecesi", konser, griKuslar);
@@ -198,6 +206,7 @@ class FollowFlowIT {
 
     @Test
     @DisplayName("Tümünü okundu işaretle bütün bildirimleri okundu yapar")
+    @Tag("F-18")
     void readAll_marksEverythingRead() throws Exception {
         mockMvc.perform(post("/follow/categories/" + konser.getId()).with(csrf()).with(user(CUSTOMER).roles("USER")));
         createEvent("Birinci Konser", konser, griKuslar);
@@ -212,6 +221,7 @@ class FollowFlowIT {
 
     @Test
     @DisplayName("Favoriye eklenen etkinlik Favorilerim sayfasında görünür, ikinci basışta çıkar")
+    @Tag("F-19")
     void favorite_toggle() throws Exception {
         Event event = savedEvent("Kuğu Gölü", konser, griKuslar, LocalDateTime.now().plusDays(4));
 
@@ -233,6 +243,7 @@ class FollowFlowIT {
 
     @Test
     @DisplayName("Senin için akışında takip edilen sanatçının yalnızca yaklaşan etkinlikleri çıkar")
+    @Tag("F-20")
     void forYou_showsOnlyUpcomingEventsOfFollowedArtists() throws Exception {
         savedEvent("Yaklaşan Konser", konser, griKuslar, LocalDateTime.now().plusDays(3));
         savedEvent("Geçmiş Konser", konser, griKuslar, LocalDateTime.now().minusDays(3));
@@ -249,6 +260,7 @@ class FollowFlowIT {
 
     @Test
     @DisplayName("Sanatçı sayfası takipçi sayısını ve takip durumunu gösterir")
+    @Tag("F-16")
     void artistPage_showsFollowerCount() throws Exception {
         mockMvc.perform(post("/follow/artists/" + griKuslar.getId()).with(csrf()).with(user(CUSTOMER).roles("USER")));
         mockMvc.perform(post("/follow/artists/" + griKuslar.getId()).with(csrf()).with(user(OTHER_CUSTOMER).roles("USER")));
@@ -267,6 +279,7 @@ class FollowFlowIT {
     @ParameterizedTest(name = "Dönüş adresi {0} kabul edilmez")
     @ValueSource(strings = {"//kotu.example", "https://kotu.example", "/\\kotu.example", "javascript:alert(1)"})
     @DisplayName("Dış siteye yönlendiren dönüş adresleri yok sayılır")
+    @Tag("G-05")
     void unsafeBackUrl_isIgnored(String back) throws Exception {
         mockMvc.perform(post("/follow/artists/" + griKuslar.getId()).with(csrf()).with(user(CUSTOMER).roles("USER"))
                         .param("back", back))
@@ -275,6 +288,8 @@ class FollowFlowIT {
 
     @Test
     @DisplayName("Organizatör ve admin takip edemez, favori ekleyemez")
+    @Tag("F-16")
+    @Tag("G-02")
     void organizerAndAdmin_cannotFollow() throws Exception {
         mockMvc.perform(post("/follow/artists/" + griKuslar.getId()).with(csrf()).with(user(ORGANIZER).roles("ORGANIZER")))
                 .andExpect(status().isForbidden());
@@ -289,6 +304,7 @@ class FollowFlowIT {
 
     @Test
     @DisplayName("Giriş yapmamış kullanıcı takip etmek isterse giriş sayfasına yönlenir")
+    @Tag("G-02")
     void anonymous_isSentToLogin() throws Exception {
         mockMvc.perform(get("/artists/" + griKuslar.getId() + "/follow"))
                 .andExpect(redirectedUrlPattern("**/login"));
@@ -298,6 +314,8 @@ class FollowFlowIT {
 
     @Test
     @DisplayName("Admin etkinliği silince o etkinliğin bildirimleri ve favorileri de silinir")
+    @Tag("F-18")
+    @Tag("F-19")
     void deletingEvent_removesItsNotificationsAndFavorites() throws Exception {
         mockMvc.perform(post("/follow/artists/" + griKuslar.getId()).with(csrf()).with(user(CUSTOMER).roles("USER")));
         createEvent("Trabzon Rock Gecesi", konser, griKuslar);

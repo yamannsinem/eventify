@@ -5,6 +5,7 @@ import com.eventify.user.User;
 import com.eventify.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -46,6 +47,8 @@ class AuthFlowIT {
 
     @Test
     @DisplayName("F-01: Başarılı kayıt sonrası login sayfasına yönlendirilir, şifre hash'li saklanır")
+    @Tag("F-01")
+    @Tag("G-01")
     void register_success() throws Exception {
         mockMvc.perform(post("/register").with(csrf())
                         .param("fullName", "Mehmet Demir")
@@ -60,6 +63,7 @@ class AuthFlowIT {
 
     @Test
     @DisplayName("BR-10: Kayıtlı e-postayla kayıt olunamaz, formda hata gösterilir")
+    @Tag("F-01")
     void register_duplicateEmail_showsError() throws Exception {
         mockMvc.perform(post("/register").with(csrf())
                         .param("fullName", "Başka Ayşe")
@@ -72,6 +76,7 @@ class AuthFlowIT {
 
     @Test
     @DisplayName("F-02: Doğru şifreyle giriş yapılır ve ana sayfaya dönülür")
+    @Tag("F-02")
     void login_correctPassword() throws Exception {
         mockMvc.perform(formLogin("/login").userParameter("email").user("ayse@mail.com").password("Sifre1234"))
                 .andExpect(redirectedUrl("/"))
@@ -80,6 +85,7 @@ class AuthFlowIT {
 
     @Test
     @DisplayName("F-02: Yanlış şifreyle giriş yapılamaz")
+    @Tag("F-02")
     void login_wrongPassword() throws Exception {
         mockMvc.perform(formLogin("/login").userParameter("email").user("ayse@mail.com").password("Yanlis999"))
                 .andExpect(redirectedUrl("/login?error"))
@@ -88,6 +94,7 @@ class AuthFlowIT {
 
     @Test
     @DisplayName("BR-09: Kilitli hesap doğru şifreyle bile giriş yapamaz")
+    @Tag("F-02")
     void login_lockedAccount() throws Exception {
         User ayse = userRepository.findByEmailIgnoreCase("ayse@mail.com").orElseThrow();
         ayse.setLocked(true);

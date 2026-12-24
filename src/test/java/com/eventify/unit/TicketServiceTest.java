@@ -15,6 +15,7 @@ import com.eventify.user.User;
 import com.eventify.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -82,6 +83,7 @@ class TicketServiceTest {
             "5, false"
     })
     @DisplayName("Koltuk sayısı sınır değerleri: en az 1, en fazla 4 koltuk")
+    @Tag("F-11")
     void holdSeats_seatCountLimits(int count, boolean accepted) {
         List<String> seats = IntStream.rangeClosed(1, count).mapToObj(n -> "A" + n).toList();
 
@@ -94,6 +96,7 @@ class TicketServiceTest {
 
     @Test
     @DisplayName("Seçilen koltuk 10 dakika boyunca ödeme bekliyor olarak ayrılır")
+    @Tag("F-12")
     void holdSeats_keepsSeatForTenMinutes() {
         Ticket ticket = ticketService.holdSeats(1L, List.of("B3"), EMAIL).get(0);
 
@@ -104,6 +107,8 @@ class TicketServiceTest {
 
     @Test
     @DisplayName("Başkasının aldığı koltuk seçilemez")
+    @Tag("F-11")
+    @Tag("F-12")
     void holdSeats_takenSeat_isRejected() {
         User other = new User("Başka Müşteri", "baska@eventify.local", "hash", Role.USER);
         Ticket taken = new Ticket(event, other, "A1", NOW, NOW.plusMinutes(10));
@@ -118,6 +123,7 @@ class TicketServiceTest {
 
     @Test
     @DisplayName("Ayırma süresi dolmuşsa ödeme yapılamaz")
+    @Tag("F-13")
     void pay_withoutActiveHold_isRejected() {
         assertThrows(TicketException.class, () -> ticketService.pay(1L, EMAIL));
     }
@@ -129,6 +135,7 @@ class TicketServiceTest {
             "23, false"
     })
     @DisplayName("Bilet etkinliğe 24 saatten fazla varken iptal edilebilir")
+    @Tag("F-14")
     void cancel_onlyMoreThan24HoursBefore(int hoursLeft, boolean allowed) {
         Ticket ticket = new Ticket(eventStartingAt(NOW.plusHours(hoursLeft)), customer, "A1", NOW.minusDays(1), NOW);
         ticket.markPaid("EVT-TEST0001", NOW.minusDays(1));

@@ -7,6 +7,7 @@ import com.eventify.event.Venue;
 import com.eventify.user.Role;
 import com.eventify.user.User;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
@@ -24,6 +25,8 @@ class FollowJourneyE2E extends E2ETestBase {
 
     @Test
     @DisplayName("Ziyaretçi giriş yapıp sanatçıyı takip eder, yeni etkinlik açılınca zilden bildirimi açar")
+    @Tag("F-16")
+    @Tag("F-18")
     void customer_followsArtist_andOpensNotification() {
         createUser("Ayşe Organizatör", "ayse@eventify.local", "Sifre1234", Role.ORGANIZER);
         createUser("Can Müşteri", "can@eventify.local", "Sifre1234", Role.USER);
@@ -68,6 +71,7 @@ class FollowJourneyE2E extends E2ETestBase {
 
     @Test
     @DisplayName("Müşteri etkinliği favoriye ekler, Favorilerim sayfasında görür ve oradan çıkarır")
+    @Tag("F-19")
     void customer_addsAndRemovesFavorite() {
         Event event = createEvent("Kuğu Gölü");
         createUser("Can Müşteri", "can@eventify.local", "Sifre1234", Role.USER);
@@ -89,6 +93,8 @@ class FollowJourneyE2E extends E2ETestBase {
 
     @Test
     @DisplayName("Müşteri kategoriyi takip eder, ana sayfada ve Senin için sayfasında o kategorinin etkinliklerini görür")
+    @Tag("F-17")
+    @Tag("F-20")
     void customer_followsCategory_andSeesFeed() {
         createEvent("Hamlet");
         createUser("Can Müşteri", "can@eventify.local", "Sifre1234", Role.USER);

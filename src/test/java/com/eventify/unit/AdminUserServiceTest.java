@@ -6,6 +6,7 @@ import com.eventify.user.SelfModificationException;
 import com.eventify.user.User;
 import com.eventify.user.UserRepository;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -36,6 +37,7 @@ class AdminUserServiceTest {
 
     @Test
     @DisplayName("Admin başka bir kullanıcının rolünü değiştirebilir")
+    @Tag("F-05")
     void changeRole_otherUser_updatesRole() {
         User ali = new User("Ali", "ali@mail.com", "HASH", Role.USER);
         when(userRepository.findById(5L)).thenReturn(Optional.of(ali));
@@ -48,6 +50,7 @@ class AdminUserServiceTest {
 
     @Test
     @DisplayName("Admin başka bir kullanıcıyı kilitleyebilir")
+    @Tag("F-05")
     void setLocked_otherUser_locksAccount() {
         User ali = new User("Ali", "ali@mail.com", "HASH", Role.USER);
         when(userRepository.findById(5L)).thenReturn(Optional.of(ali));
@@ -60,6 +63,7 @@ class AdminUserServiceTest {
 
     @Test
     @DisplayName("BR-11: Admin kendi rolünü değiştiremez")
+    @Tag("F-05")
     void changeRole_self_throws() {
         User admin = new User("Admin", ADMIN_EMAIL, "HASH", Role.ADMIN);
         when(userRepository.findById(1L)).thenReturn(Optional.of(admin));

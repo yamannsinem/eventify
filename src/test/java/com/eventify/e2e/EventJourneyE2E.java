@@ -7,6 +7,7 @@ import com.eventify.event.Venue;
 import com.eventify.user.Role;
 import com.eventify.user.User;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.support.ui.Select;
@@ -22,6 +23,8 @@ class EventJourneyE2E extends E2ETestBase {
 
     @Test
     @DisplayName("Ziyaretçi ana sayfadan etkinlik arar, sonuçtan detay sayfasını açar")
+    @Tag("F-06")
+    @Tag("F-07")
     void visitor_searchesEvent_andOpensDetail() {
         User organizer = createUser("Ayşe Organizatör", "ayse@eventify.local", "Sifre1234", Role.ORGANIZER);
         Category tiyatro = categoryRepository.save(new Category("Tiyatro", "kategori-tiyatro.jpg"));
@@ -47,6 +50,7 @@ class EventJourneyE2E extends E2ETestBase {
 
     @Test
     @DisplayName("Organizatör panelden yeni etkinlik oluşturur, etkinlik sitede listelenir")
+    @Tag("F-08")
     void organizer_createsEvent_andItIsListed() {
         createUser("Ayşe Organizatör", "ayse@eventify.local", "Sifre1234", Role.ORGANIZER);
         categoryRepository.save(new Category("Konser", "kategori-konser.jpg"));

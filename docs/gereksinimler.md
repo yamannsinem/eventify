@@ -80,6 +80,7 @@ Genel kurallar:
 - Tablodaki "Diğer roller" giriş yapmış diğer rolleri anlatır, ziyaretçiyi kapsamaz.
 - Rolün yetkisi yoksa `403` döner.
 - Olmayan kayıt için `404` döner.
+- Geçersiz parametre değeri gönderilirse (örneğin tanımsız bir rol ya da sayı yerine yazı) `400` döner.
 
 | Metot ve adres | Kim | Beklenen |
 |---|---|---|

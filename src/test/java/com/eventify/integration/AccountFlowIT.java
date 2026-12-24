@@ -5,6 +5,7 @@ import com.eventify.user.User;
 import com.eventify.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -47,6 +48,7 @@ class AccountFlowIT {
 
     @Test
     @DisplayName("F-03: Ad soyad güncellenir ve veritabanına yazılır")
+    @Tag("F-03")
     void updateProfile_changesName() throws Exception {
         mockMvc.perform(post("/me/profile").with(user(EMAIL).roles("USER")).with(csrf())
                         .param("fullName", "Ayşe Kaya")
@@ -58,6 +60,7 @@ class AccountFlowIT {
 
     @Test
     @DisplayName("F-04: Mevcut şifre doğruysa şifre değişir")
+    @Tag("F-04")
     void changePassword_success() throws Exception {
         mockMvc.perform(post("/me/password").with(user(EMAIL).roles("USER")).with(csrf())
                         .param("currentPassword", "Eski1234")
@@ -71,6 +74,7 @@ class AccountFlowIT {
 
     @Test
     @DisplayName("F-04: Mevcut şifre yanlışsa hata gösterilir, şifre değişmez")
+    @Tag("F-04")
     void changePassword_wrongCurrentPassword() throws Exception {
         mockMvc.perform(post("/me/password").with(user(EMAIL).roles("USER")).with(csrf())
                         .param("currentPassword", "Yanlis999")

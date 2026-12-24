@@ -5,6 +5,7 @@ import com.eventify.user.User;
 import com.eventify.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -47,6 +48,7 @@ class AdminUserManagementIT {
 
     @Test
     @DisplayName("Admin bir kullanıcının rolünü değiştirir")
+    @Tag("F-05")
     void admin_changesRole() throws Exception {
         mockMvc.perform(post("/admin/users/" + ali.getId() + "/role")
                         .with(user(ADMIN_EMAIL).roles("ADMIN")).with(csrf())
@@ -59,6 +61,7 @@ class AdminUserManagementIT {
 
     @Test
     @DisplayName("Admin bir kullanıcıyı kilitler")
+    @Tag("F-05")
     void admin_locksUser() throws Exception {
         mockMvc.perform(post("/admin/users/" + ali.getId() + "/lock")
                         .with(user(ADMIN_EMAIL).roles("ADMIN")).with(csrf()))
@@ -69,6 +72,7 @@ class AdminUserManagementIT {
 
     @Test
     @DisplayName("BR-11: Admin kendi hesabını kilitleyemez")
+    @Tag("F-05")
     void admin_cannotLockSelf() throws Exception {
         mockMvc.perform(post("/admin/users/" + admin.getId() + "/lock")
                         .with(user(ADMIN_EMAIL).roles("ADMIN")).with(csrf()))

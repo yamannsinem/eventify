@@ -8,6 +8,7 @@ import com.eventify.ticket.Ticket;
 import com.eventify.user.Role;
 import com.eventify.user.User;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
@@ -20,6 +21,8 @@ class TicketJourneyE2E extends E2ETestBase {
 
     @Test
     @DisplayName("Ziyaretçi giriş yapar, iki koltuk seçer, öder ve biletlerini görür")
+    @Tag("F-11")
+    @Tag("F-13")
     void customer_buysTwoSeats() {
         Event event = createEvent(LocalDateTime.now().plusDays(5));
         createUser("Can Müşteri", "can@eventify.local", "Sifre1234", Role.USER);
@@ -44,6 +47,7 @@ class TicketJourneyE2E extends E2ETestBase {
 
     @Test
     @DisplayName("Müşteri biletini iptal eder, bilet İptal edildi olarak görünür")
+    @Tag("F-14")
     void customer_cancelsTicket() {
         Event event = createEvent(LocalDateTime.now().plusDays(5));
         User customer = createUser("Can Müşteri", "can@eventify.local", "Sifre1234", Role.USER);

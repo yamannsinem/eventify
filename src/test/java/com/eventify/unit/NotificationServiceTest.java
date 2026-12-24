@@ -16,6 +16,7 @@ import com.eventify.user.Role;
 import com.eventify.user.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -82,6 +83,7 @@ class NotificationServiceTest {
 
     @Test
     @DisplayName("Sanatçıyı ve kategoriyi birlikte takip eden müşteriye tek bildirim gider")
+    @Tag("F-18")
     void notifyFollowers_sendsOneNotificationPerCustomer() {
         when(artistFollowRepository.findByArtistId(3L)).thenReturn(List.of(new ArtistFollow(ayse, artist, NOW)));
         when(categoryFollowRepository.findByCategoryId(4L)).thenReturn(List.of(
@@ -102,6 +104,7 @@ class NotificationServiceTest {
 
     @Test
     @DisplayName("Takipçisi olmayan etkinlik için bildirim oluşmaz")
+    @Tag("F-18")
     void notifyFollowers_withoutFollowers_sendsNothing() {
         when(artistFollowRepository.findByArtistId(3L)).thenReturn(List.of());
         when(categoryFollowRepository.findByCategoryId(4L)).thenReturn(List.of());
@@ -112,6 +115,7 @@ class NotificationServiceTest {
 
     @Test
     @DisplayName("Müşteri kendi bildirimini açınca bildirim okundu olur ve etkinliğe gider")
+    @Tag("F-18")
     void open_ownNotification_marksRead() {
         Notification notification = new Notification(ayse, event, "mesaj", NOW);
         when(notificationRepository.findById(1L)).thenReturn(Optional.of(notification));
@@ -125,6 +129,8 @@ class NotificationServiceTest {
 
     @Test
     @DisplayName("Başka müşterinin bildirimi açılamaz ve okunmamış kalır")
+    @Tag("F-18")
+    @Tag("G-04")
     void open_otherCustomersNotification_isDenied() {
         Notification notification = new Notification(ayse, event, "mesaj", NOW);
         when(notificationRepository.findById(1L)).thenReturn(Optional.of(notification));
@@ -136,6 +142,7 @@ class NotificationServiceTest {
 
     @Test
     @DisplayName("Olmayan bildirim açılmak istenirse bulunamadı hatası verilir")
+    @Tag("F-18")
     void open_missingNotification_throwsNotFound() {
         when(notificationRepository.findById(99L)).thenReturn(Optional.empty());
 
@@ -144,6 +151,7 @@ class NotificationServiceTest {
 
     @Test
     @DisplayName("Tümünü okundu işaretle, okunmamış bütün bildirimleri okundu yapar")
+    @Tag("F-18")
     void markAllRead_marksEveryUnreadNotification() {
         List<Notification> unread = List.of(
                 new Notification(ayse, event, "bir", NOW),

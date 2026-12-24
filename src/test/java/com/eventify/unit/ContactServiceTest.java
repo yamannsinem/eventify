@@ -5,6 +5,7 @@ import com.eventify.contact.ContactMessageRepository;
 import com.eventify.contact.ContactRequest;
 import com.eventify.contact.ContactService;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -31,6 +32,7 @@ class ContactServiceTest {
 
     @Test
     @DisplayName("Mesaj boşlukları temizlenip okunmamış olarak kaydedilir")
+    @Tag("D-01")
     void send_savesTrimmedUnreadMessage() {
         when(contactMessageRepository.save(any(ContactMessage.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -45,6 +47,7 @@ class ContactServiceTest {
 
     @Test
     @DisplayName("Admin mesajı okundu olarak işaretleyebilir")
+    @Tag("D-01")
     void markAsRead_setsReadTrue() {
         ContactMessage message = new ContactMessage("Ayşe", "ayse@mail.com", "Konu", "Mesaj içeriği burada.");
         when(contactMessageRepository.findById(7L)).thenReturn(Optional.of(message));

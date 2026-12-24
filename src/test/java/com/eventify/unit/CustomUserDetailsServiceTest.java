@@ -5,6 +5,7 @@ import com.eventify.user.Role;
 import com.eventify.user.User;
 import com.eventify.user.UserRepository;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -32,6 +33,7 @@ class CustomUserDetailsServiceTest {
 
     @Test
     @DisplayName("Kullanıcının rolü ROLE_ önekli yetkiye dönüşür")
+    @Tag("G-02")
     void loadUser_mapsRoleToAuthority() {
         User user = new User("Admin", "admin@mail.com", "HASH", Role.ADMIN);
         when(userRepository.findByEmailIgnoreCase("admin@mail.com")).thenReturn(Optional.of(user));
@@ -44,6 +46,7 @@ class CustomUserDetailsServiceTest {
 
     @Test
     @DisplayName("BR-09: Kilitli hesap kilitli olarak işaretlenir")
+    @Tag("F-02")
     void loadUser_lockedAccount_isLocked() {
         User user = new User("Ali", "ali@mail.com", "HASH", Role.USER);
         user.setLocked(true);
@@ -56,6 +59,7 @@ class CustomUserDetailsServiceTest {
 
     @Test
     @DisplayName("Kayıtlı olmayan e-postada hata fırlatılır")
+    @Tag("F-02")
     void loadUser_unknownEmail_throws() {
         when(userRepository.findByEmailIgnoreCase("yok@mail.com")).thenReturn(Optional.empty());
 

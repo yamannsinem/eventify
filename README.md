@@ -107,16 +107,23 @@ flowchart LR
 
 Hangi rolün hangi sayfaya girebileceği `src/test/resources/yetki-matrisi.csv` dosyasında tablo olarak durur, parametrik bir test bu tabloyu satır satır kontrol eder.
 
+### Gereksinim izlenebilirliği
+
+Her test, doğruladığı gereksinimin kodunu JUnit `@Tag` etiketiyle taşır. Örneğin kayıt testi `@Tag("F-01")` ve `@Tag("G-01")` etiketlerine sahiptir. Böylece gereksinimlerle testler arasında bir izlenebilirlik matrisi oluşur:
+
+- Bir gereksinimin bütün testleri tek komutla çalıştırılabilir: `./mvnw verify '-Dgroups=F-11'`
+- AI ajanı bu matrisi koddan okur. Hiç testi olmayan gereksinimi LLM'e sormadan, her çalıştırmada kesin olarak **Eksik** sayar ve Jenkins'te o gereksinimin kapsam testi atlanmış (skipped) olarak görünür.
+
 ## 🤖 AI Test Ajanı
 
 Jenkins'te E2E testlerinden sonra, deploy'dan önce çalışır (`src/test/java/com/eventify/ai`). LLM olarak varsayılan **Groq API** (`openai/gpt-oss-120b`) kullanılır; `LLM_BASE_URL` ve `LLM_MODEL` ile yerel **Ollama** veya başka bir OpenAI uyumlu servis seçilebilir.
 
 Ajan kendi test verisini (kullanıcılar, etkinlikler, satılmış biletler, takipler) oluşturur ve uygulamayı ayağa kaldırır, sonra şu adımlarla çalışır:
 
-1. **Gereksinim analizi:** [`docs/gereksinimler.md`](docs/gereksinimler.md) ile projedeki testlerin listesini LLM'e verir. Her gereksinimin testli, zayıf veya eksik olduğunu belirler.
+1. **Gereksinim analizi:** Testlerdeki `@Tag` etiketlerinden izlenebilirlik matrisini çıkarır. Testi olmayan gereksinimler kesin olarak eksik sayılır. Testi olan her gereksinim için [`docs/gereksinimler.md`](docs/gereksinimler.md)'deki kabul kriterleri ile o gereksinimin test adlarını LLM'e verir, kriterlerin hepsinin mi yoksa bir kısmının mı test edildiğini (testli veya zayıf) sorar.
 2. **Senaryo üretimi ve çalıştırma:** Eksik görülen konulara öncelik veren 12 senaryo ürettirir (rol yetkileri, sınır değerler, CSRF, başkasının kaydına erişim). Her senaryoyu çalışan uygulamaya gerçek HTTP isteği olarak gönderir ve beklenen sonuçla karşılaştırır. Senaryolar birbirini etkilemesin diye her senaryodan önce test verisi ilk haline döndürülür (H2 veritabanının anlık görüntüsü geri yüklenir).
 3. **Değerlendirme:** Farklı çıkan sonuçları LLM'e geri verir, sonucun uygulama hatası mı yoksa senaryodaki beklentinin hatası mı olduğunu sorar. LLM karar vermeden önce kanıtları yazar: isteği hangi rol gönderdi, kayıt kime ait, adres tablosu ne bekliyor.
-4. **İkinci kontrol:** LLM bir sonuca uygulama hatası derse karar yeniden sorulur. LLM, gerçek sonucu doğru kılan bir cümleyi gereksinim belgesinden birebir kopyalarsa ve ajan bu cümlenin belgede gerçekten geçtiğini doğrularsa karar beklenti hatasına çevrilir. Uydurulan cümle kabul edilmez.
+4. **İkinci kontrol:** LLM bir sonuca uygulama hatası derse karar yeniden sorulur. LLM, gerçek sonucu doğru kılan bir cümleyi gereksinim belgesinden birebir kopyalarsa ve ajan bu cümlenin belgede gerçekten geçtiğini doğrularsa karar beklenti hatasına çevrilir. Uydurulan cümle ve gerçek sonucun durum kodunu (örneğin `302`) içermeyen cümle kabul edilmez.
 
 Kritik bir senaryoda uygulama hatası bulunursa aşama başarısız olur ve **deploy yapılmaz**. Senaryolar Jenkins'in test sonuçlarında tek tek görünür.
 
@@ -128,7 +135,7 @@ Her çalışmada `target/ai-agent/` klasörüne şu dosyalar yazılır ve Jenkin
 
 | Dosya | İçerik |
 |---|---|
-| `ai-test-raporu.md` | Gereksinim kapsamı, üretilen senaryolar ve sonuçları |
+| `ai-test-raporu.md` | İzlenebilirlik matrisine göre gereksinim kapsamı, üretilen senaryolar ve sonuçları |
 | `llm-kayitlari.md` | LLM'e gönderilen bütün promptlar ve modelin cevapları |
 | `hata-analizi.md` | Pipeline başarısız olduğunda hata analizi |
 
