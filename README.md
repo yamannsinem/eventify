@@ -23,7 +23,7 @@
 
 ## 📖 Hakkında
 
-eventify; kullanıcıların etkinlik arayıp koltuk seçerek bilet alabildiği, sevdikleri sanatçı ve kategorileri takip edip yeni etkinliklerden haberdar olabildiği bir platformdur. Organizatörler kendi etkinliklerini yönetir, adminler ise tüm sistemi yönetir.
+eventify; kullanıcıların etkinlik arayıp koltuk seçerek bilet alabildiği, kuponla indirim kullanabildiği, katıldığı etkinliği puanlayabildiği, sevdikleri sanatçı ve kategorileri takip edip yeni etkinliklerden haberdar olabildiği bir platformdur. Organizatörler kendi etkinliklerini yönetir, adminler ise tüm sistemi yönetir.
 
 Projenin asıl odağı, bu uygulamayı her commit'te **otomatik testlerden geçiren** ve hata varsa **deploy'u durduran** bir CI/CD altyapısı kurmaktır.
 
@@ -31,9 +31,9 @@ Projenin asıl odağı, bu uygulamayı her commit'te **otomatik testlerden geçi
 
 | Rol | Yetkiler |
 |---|---|
-| 👑 **ADMIN** | Kullanıcı ve rol yönetimi, kategori yönetimi, iletişim mesajları, tüm etkinlikleri görme ve silme, tüm satış raporları |
+| 👑 **ADMIN** | Kullanıcı ve rol yönetimi, kategori ve kupon yönetimi, iletişim mesajları, tüm etkinlikleri görme ve silme, tüm satış raporları, yorum silme, işlem kaydı |
 | 🎤 **ORGANIZER** | Kendi etkinliklerini oluşturma, düzenleme ve silme, sanatçı ve mekan ekleme, kendi satış raporu |
-| 🎫 **USER** | Koltuk seçme, bilet satın alma ve iptal etme, Biletlerim, sanatçı/kategori takibi |
+| 🎫 **USER** | Koltuk seçme, kuponla bilet satın alma ve iptal etme, Biletlerim, Siparişlerim, katıldığı etkinliği değerlendirme, sanatçı/kategori takibi |
 | 👀 **Ziyaretçi** | Giriş yapmadan etkinlikleri arayabilir ve görüntüleyebilir. |
 
 Roller birbirinden ayrıdır: organizatör paneline yalnızca organizatör, admin paneline yalnızca admin girer. Bilet yalnızca müşteri hesabıyla alınır. Menüler ve sayfalardaki butonlar da role göre değişir.
@@ -48,6 +48,50 @@ Roller birbirinden ayrıdır: organizatör paneline yalnızca organizatör, admi
 | 🎪 **Etkinlik & Katalog** | Etkinlik yönetimi, kategori, sanatçı, mekan/koltuk planı, arama |
 | 💺 **Bilet & Rezervasyon** | Koltuk seçimi, 10 dk geçici ayırma, satın alma, iptal/iade, biletlerim |
 | 🔔 **Takip & Bildirim** | Sanatçı takibi, kategori takibi, bildirimler, favoriler, kişisel akış |
+| 🧾 **Sipariş & Ödeme** | Sipariş ve ödeme kaydı, indirim kuponu, kısmi ve tam iade, Siparişlerim, admin kupon yönetimi |
+| ⭐ **Değerlendirme** | Katılınan etkinliğe 1-5 puan ve yorum, ortalama puan, yorum silme |
+| 📜 **İşlem Kaydı** | Admin işlemlerinin (rol, kilit, silme, kupon) kaydı ve türe göre süzme |
+
+## 🗄️ Veritabanı
+
+PostgreSQL üzerinde **16 tablo** vardır. Tablolar JPA varlıklarından oluşturulur.
+
+| Alan | Tablolar |
+|---|---|
+| Kullanıcı | `users` |
+| Katalog | `categories`, `artists`, `venues`, `events` |
+| Bilet ve ödeme | `tickets`, `orders`, `payments`, `coupons` |
+| Takip | `artist_follows`, `category_follows`, `favorites`, `notifications` |
+| Değerlendirme | `reviews` |
+| Destek ve yönetim | `contact_messages`, `audit_logs` |
+
+```mermaid
+erDiagram
+    USERS ||--o{ EVENTS : "organizatör"
+    CATEGORIES ||--o{ EVENTS : "kategori"
+    ARTISTS ||--o{ EVENTS : "sanatçı"
+    VENUES ||--o{ EVENTS : "mekan"
+    USERS ||--o{ TICKETS : "sahibi"
+    EVENTS ||--o{ TICKETS : "koltuk"
+    USERS ||--o{ ORDERS : "müşteri"
+    EVENTS ||--o{ ORDERS : "etkinlik"
+    ORDERS ||--|{ TICKETS : "içerir"
+    ORDERS ||--|| PAYMENTS : "ödeme"
+    COUPONS |o--o{ ORDERS : "indirim"
+    USERS ||--o{ REVIEWS : "yazar"
+    EVENTS ||--o{ REVIEWS : "puan"
+    USERS ||--o{ ARTIST_FOLLOWS : "takipçi"
+    ARTISTS ||--o{ ARTIST_FOLLOWS : "takip"
+    USERS ||--o{ CATEGORY_FOLLOWS : "takipçi"
+    CATEGORIES ||--o{ CATEGORY_FOLLOWS : "takip"
+    USERS ||--o{ FAVORITES : "sahibi"
+    EVENTS ||--o{ FAVORITES : "favori"
+    USERS ||--o{ NOTIFICATIONS : "alıcı"
+    EVENTS ||--o{ NOTIFICATIONS : "etkinlik"
+    USERS ||--o{ AUDIT_LOGS : "admin"
+```
+
+`contact_messages` tablosu iletişim formundan gelen mesajları tutar, diğer tablolara bağlı değildir.
 
 ## 🎫 Bilet kuralları
 
@@ -66,6 +110,17 @@ Roller birbirinden ayrıdır: organizatör paneline yalnızca organizatör, admi
 - Okunmamış bildirim sayısı üst menüdeki zilde görünür. Bildirim açılınca okundu olur ve etkinlik sayfasına gidilir.
 - "Senin için" sayfası takip edilen sanatçı ve kategorilerin yalnızca yaklaşan etkinliklerini listeler.
 - Etkinlik silinince ona ait bildirimler ve favoriler de silinir.
+
+## 🧾 Sipariş, kupon ve değerlendirme kuralları
+
+- Her ödeme bir sipariş ve tekil `PAY-` referanslı bir ödeme kaydı oluşturur. Siparişte ara toplam, indirim ve ödenen tutar ayrı tutulur.
+- Kupon ödeme sayfasında yazılır, büyük küçük harf ayırmaz. İndirim her biletin fiyatından yüzde olarak düşülür ve tam liraya aşağı yuvarlanır.
+- Kapalı, süresi dolmuş veya kullanım hakkı bitmiş kupon reddedilir, ödeme yapılmaz ve koltuklar ayrılmış kalır. Ücretsiz siparişte kupon kullanılmaz.
+- Bilet iptal edilince o biletin indirimli tutarı iade edilir. Siparişte iptal edilmemiş bilet kaldıysa ödeme "Kısmi iade", hepsi iptal edildiyse "İade edildi" olur.
+- Admin kupon oluşturur (kod 4-20 harf veya rakam, %1-90 indirim, 1-1000 kullanım hakkı), kapatır ve yeniden açar.
+- Etkinlik başladıktan sonra o etkinliğe aktif bileti olan müşteri 1-5 puan ve en fazla 500 karakter yorum bırakır. Her müşteri bir etkinliği bir kez değerlendirir.
+- Müşteri kendi yorumunu, admin her yorumu silebilir. Adminin başkasının yorumunu silmesi işlem kaydına yazılır.
+- Rol değiştirme, hesap kilitleme ve açma, kategori ekleme ve silme, etkinlik silme ve kupon işlemleri admin işlem kaydına yazılır. Kayıtlar arayüzden silinemez.
 
 ## 🔌 REST API
 
@@ -199,6 +254,7 @@ Jenkins aynı bilgisayarda çalışır ve repoyu her dakika kontrol eder (Poll S
 - [x] Etkinlik & Katalog modülü ve REST API
 - [x] Bilet & Rezervasyon modülü ve satış raporu
 - [x] Takip & Bildirim modülü
+- [x] Sipariş, ödeme, kupon, değerlendirme ve işlem kaydı (16 tablo)
 - [x] AI Test Ajanı ve hata analizi
 - [x] JaCoCo kod kapsamı ve kalite kapısı
 - [ ] Ayrı fonksiyonel ve güvenlik ajanları (bonus)

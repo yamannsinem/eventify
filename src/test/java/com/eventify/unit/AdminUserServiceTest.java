@@ -1,5 +1,7 @@
 package com.eventify.unit;
 
+import com.eventify.audit.AuditAction;
+import com.eventify.audit.AuditService;
 import com.eventify.user.AdminUserService;
 import com.eventify.user.Role;
 import com.eventify.user.SelfModificationException;
@@ -32,12 +34,16 @@ class AdminUserServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private AuditService auditService;
+
     @InjectMocks
     private AdminUserService adminUserService;
 
     @Test
-    @DisplayName("Admin başka bir kullanıcının rolünü değiştirebilir")
+    @DisplayName("Admin başka bir kullanıcının rolünü değiştirebilir ve işlem kayda geçer")
     @Tag("F-05")
+    @Tag("F-25")
     void changeRole_otherUser_updatesRole() {
         User ali = new User("Ali", "ali@mail.com", "HASH", Role.USER);
         when(userRepository.findById(5L)).thenReturn(Optional.of(ali));
@@ -46,6 +52,7 @@ class AdminUserServiceTest {
         adminUserService.changeRole(5L, Role.ORGANIZER, ADMIN_EMAIL);
 
         assertEquals(Role.ORGANIZER, ali.getRole());
+        verify(auditService).record(ADMIN_EMAIL, AuditAction.ROLE_CHANGED, "ali@mail.com: USER → ORGANIZER");
     }
 
     @Test

@@ -1,6 +1,9 @@
 package com.eventify.ticket;
 
 import com.eventify.event.Event;
+import com.eventify.order.CouponException;
+import com.eventify.order.OrderService;
+import com.eventify.order.TicketOrder;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,9 +20,11 @@ import java.util.List;
 public class TicketController {
 
     private final TicketService ticketService;
+    private final OrderService orderService;
 
-    public TicketController(TicketService ticketService) {
+    public TicketController(TicketService ticketService, OrderService orderService) {
         this.ticketService = ticketService;
+        this.orderService = orderService;
     }
 
     @GetMapping("/events/{id}/buy")
@@ -61,10 +66,18 @@ public class TicketController {
     }
 
     @PostMapping("/checkout/{eventId}/pay")
-    public String pay(@PathVariable Long eventId, Authentication authentication, RedirectAttributes redirectAttributes) {
+    public String pay(@PathVariable Long eventId,
+                      @RequestParam(name = "couponCode", required = false) String couponCode,
+                      Authentication authentication,
+                      RedirectAttributes redirectAttributes) {
         try {
-            List<Ticket> paid = ticketService.pay(eventId, authentication.getName());
-            redirectAttributes.addFlashAttribute("success", "Ödeme tamamlandı, " + paid.size() + " biletin hazır.");
+            TicketOrder order = orderService.checkout(eventId, authentication.getName(), couponCode);
+            String discount = order.getDiscount() > 0 ? " Kupon ile ₺" + order.getDiscount() + " indirim uygulandı." : "";
+            redirectAttributes.addFlashAttribute("success",
+                    "Ödeme tamamlandı, " + order.getTicketCount() + " biletin hazır." + discount);
+        } catch (CouponException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/checkout/" + eventId;
         } catch (TicketException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
             return "redirect:/events/" + eventId;
@@ -89,9 +102,9 @@ public class TicketController {
     @PostMapping("/tickets/{id}/cancel")
     public String cancel(@PathVariable Long id, Authentication authentication, RedirectAttributes redirectAttributes) {
         try {
-            Ticket ticket = ticketService.cancel(id, authentication.getName());
+            Ticket ticket = orderService.cancelTicket(id, authentication.getName());
             redirectAttributes.addFlashAttribute("success",
-                    ticket.getCode() + " numaralı bilet iptal edildi, ₺" + ticket.getPrice() + " iade edilecek.");
+                    ticket.getCode() + " numaralı bilet iptal edildi, ₺" + ticket.getPaidPrice() + " iade edilecek.");
         } catch (TicketException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }

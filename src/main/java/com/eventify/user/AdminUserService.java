@@ -1,5 +1,7 @@
 package com.eventify.user;
 
+import com.eventify.audit.AuditAction;
+import com.eventify.audit.AuditService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -9,9 +11,11 @@ import java.util.List;
 public class AdminUserService {
 
     private final UserRepository userRepository;
+    private final AuditService auditService;
 
-    public AdminUserService(UserRepository userRepository) {
+    public AdminUserService(UserRepository userRepository, AuditService auditService) {
         this.userRepository = userRepository;
+        this.auditService = auditService;
     }
 
     @Transactional(readOnly = true)
@@ -23,8 +27,11 @@ public class AdminUserService {
     public User changeRole(Long userId, Role newRole, String actingAdminEmail) {
         User user = findById(userId);
         ensureNotSelf(user, actingAdminEmail);
+        Role oldRole = user.getRole();
         user.setRole(newRole);
-        return userRepository.save(user);
+        User saved = userRepository.save(user);
+        auditService.record(actingAdminEmail, AuditAction.ROLE_CHANGED, user.getEmail() + ": " + oldRole + " → " + newRole);
+        return saved;
     }
 
     @Transactional
@@ -32,7 +39,9 @@ public class AdminUserService {
         User user = findById(userId);
         ensureNotSelf(user, actingAdminEmail);
         user.setLocked(locked);
-        return userRepository.save(user);
+        User saved = userRepository.save(user);
+        auditService.record(actingAdminEmail, locked ? AuditAction.USER_LOCKED : AuditAction.USER_UNLOCKED, user.getEmail());
+        return saved;
     }
 
     private User findById(Long userId) {

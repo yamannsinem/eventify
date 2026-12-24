@@ -14,9 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
-import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -103,17 +101,6 @@ public class TicketService {
     }
 
     @Transactional
-    public List<Ticket> pay(Long eventId, String email) {
-        List<Ticket> held = heldTickets(eventId, email);
-        if (held.isEmpty()) {
-            throw new TicketException("Koltuk ayırma süren doldu, koltukları yeniden seçmelisin.");
-        }
-        LocalDateTime now = now();
-        held.forEach(ticket -> ticket.markPaid(newCode(), now));
-        return ticketRepository.saveAll(held);
-    }
-
-    @Transactional
     public void releaseHolds(Long eventId, String email) {
         ticketRepository.deleteAll(ticketRepository.findByEventIdAndOwnerEmailIgnoreCaseAndStatus(eventId, email, TicketStatus.HELD));
     }
@@ -175,9 +162,5 @@ public class TicketService {
         int row = matcher.group(1).charAt(0) - 'A';
         int number = Integer.parseInt(matcher.group(2));
         return row < venue.getRowCount() && number >= 1 && number <= venue.getSeatsPerRow();
-    }
-
-    private static String newCode() {
-        return "EVT-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT);
     }
 }

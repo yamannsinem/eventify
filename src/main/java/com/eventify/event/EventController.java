@@ -1,6 +1,9 @@
 package com.eventify.event;
 
 import com.eventify.follow.FollowService;
+import com.eventify.review.Review;
+import com.eventify.review.ReviewForm;
+import com.eventify.review.ReviewService;
 import com.eventify.ticket.TicketService;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -9,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.List;
 import java.util.Set;
 
 @Controller
@@ -18,13 +22,15 @@ public class EventController {
     private final CatalogService catalogService;
     private final TicketService ticketService;
     private final FollowService followService;
+    private final ReviewService reviewService;
 
     public EventController(EventService eventService, CatalogService catalogService, TicketService ticketService,
-                           FollowService followService) {
+                           FollowService followService, ReviewService reviewService) {
         this.eventService = eventService;
         this.catalogService = catalogService;
         this.ticketService = ticketService;
         this.followService = followService;
+        this.reviewService = reviewService;
     }
 
     @GetMapping("/events")
@@ -63,6 +69,13 @@ public class EventController {
                 && event.getOrganizer().getEmail().equalsIgnoreCase(authentication.getName()));
         model.addAttribute("favorite", customer && followService.isFavorite(authentication.getName(), id));
         model.addAttribute("followsArtist", customer && followService.followsArtist(authentication.getName(), event.getArtist().getId()));
+        List<Review> reviews = reviewService.forEvent(id);
+        model.addAttribute("reviews", reviews);
+        model.addAttribute("averageRating", reviewService.average(reviews));
+        model.addAttribute("canReview", customer && reviewService.canReview(event, authentication.getName()));
+        model.addAttribute("reviewForm", new ReviewForm());
+        model.addAttribute("currentEmail", authentication != null ? authentication.getName() : null);
+        model.addAttribute("isAdmin", hasRole(authentication, "ROLE_ADMIN"));
         return "events/detail";
     }
 
@@ -76,7 +89,11 @@ public class EventController {
     }
 
     private static boolean isCustomer(Authentication authentication) {
+        return hasRole(authentication, "ROLE_USER");
+    }
+
+    private static boolean hasRole(Authentication authentication, String role) {
         return authentication != null && authentication.getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equals("ROLE_USER"));
+                .anyMatch(authority -> authority.getAuthority().equals(role));
     }
 }

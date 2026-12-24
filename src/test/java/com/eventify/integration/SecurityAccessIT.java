@@ -35,7 +35,7 @@ class SecurityAccessIT {
     }
 
     @ParameterizedTest(name = "{0} -> login")
-    @ValueSource(strings = {"/admin", "/organizer", "/me", "/me/profile", "/tickets"})
+    @ValueSource(strings = {"/admin", "/organizer", "/me", "/me/profile", "/tickets", "/orders"})
     @DisplayName("Giriş yapmayan kullanıcı login sayfasına yönlendirilir")
     @Tag("G-02")
     void protectedPages_redirectAnonymousToLogin(String adres) throws Exception {

@@ -156,6 +156,9 @@ public class DemoCatalogInitializer implements CommandLineRunner {
         event("Mavi Rüzgar Bursa", "Mavi Rüzgar ilk kez Bursa'da.", konser, mavi, uludag, demo, 33, "21:00", 420, "konser-konfeti.jpg");
         event("Trabzon Rock Gecesi", "Gri Kuşlar ve konuk gruplarla Karadeniz'de rock gecesi.", konser, griKuslar, karadeniz, anadolu, 35, "21:00", 400, "konser-sahne.jpg");
         event("Ece Tunalı Antalya", "Ece Tunalı'nın yeni gösterisi Antalya'da.", standup, ece, kaleici, anadolu, 40, "21:00", 390, "standup-neon.jpg");
+
+        event("Sonbahar Caz Akşamı", "Gece Yarısı Caz Orkestrası'ndan sonbahar şarkıları ve sevilen standartlar.", konser, caz, liman, demo, -12, "21:00", 400, "caz-trompet.jpg");
+        event("Ece Tunalı: İlk Gösteri", "Ece Tunalı'nın ilk solo gösterisi, küçük salonda samimi bir gece.", standup, ece, moda, demo, -4, "21:00", 300, "standup-sahne.jpg");
         log.info("Örnek kategori, sanatçı, mekan ve etkinlikler hazır");
     }
 

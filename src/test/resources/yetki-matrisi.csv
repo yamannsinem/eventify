@@ -45,3 +45,12 @@ ADMIN,/notifications,403
 USER,/for-you,200
 ORGANIZER,/for-you,403
 ADMIN,/for-you,403
+USER,/orders,200
+ORGANIZER,/orders,403
+ADMIN,/orders,403
+ADMIN,/admin/coupons,200
+ORGANIZER,/admin/coupons,403
+USER,/admin/coupons,403
+ADMIN,/admin/logs,200
+ORGANIZER,/admin/logs,403
+USER,/admin/logs,403

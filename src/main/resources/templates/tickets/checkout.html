@@ -14,6 +14,9 @@
     </section>
 
     <section class="panel-body">
+        <div class="container checkout-alert" th:if="${error}">
+            <div class="alert alert-error" id="flash-error" th:text="${error}"></div>
+        </div>
         <div class="container checkout-layout">
             <div class="form-card c-coral">
                 <h2 th:text="${event.title}" id="checkout-event">Etkinlik</h2>
@@ -41,7 +44,10 @@
                      th:text="${#numbers.formatInteger(secondsLeft / 60, 2) + ':' + #numbers.formatInteger(secondsLeft % 60, 2)}">10:00</div>
                 <p class="alert alert-error" id="timer-expired" hidden>Süre doldu. Koltukları yeniden seçmen gerekiyor.</p>
 
-                <form th:action="@{/checkout/{id}/pay(id=${event.id})}" method="post">
+                <form th:action="@{/checkout/{id}/pay(id=${event.id})}" method="post" class="form coupon-form">
+                    <label for="coupon-code">Kupon kodu <span class="muted">(varsa)</span></label>
+                    <input type="text" id="coupon-code" name="couponCode" maxlength="20" autocomplete="off"
+                           th:disabled="${total == 0}" th:placeholder="${total == 0 ? 'Ücretsiz siparişte kupon yok' : 'Örnek: HOSGELDIN10'}">
                     <button type="submit" class="btn btn-accent btn-block" id="pay-button">Ödemeyi tamamla</button>
                 </form>
                 <p class="hint">Bu bir demo ödemedir, kart bilgisi istenmez. Butona basınca ödeme tamamlanmış sayılır.</p>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Kuponlar')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-coral">Admin</span>
+            <h1 id="panel-title">Kuponlar</h1>
+            <p>Toplam <strong th:text="${#lists.size(coupons)}" id="coupon-count">0</strong> kupon</p>
+        </div>
+    </section>
+
+    <section class="panel-body">
+        <div class="container">
+            <a th:href="@{/admin}" class="back-link">← Admin paneline dön</a>
+            <div th:if="${success}" class="alert alert-success" id="flash-success" th:text="${success}"></div>
+
+            <div class="manage-layout">
+                <div class="form-card c-gold reveal">
+                    <h2>Kupon oluştur</h2>
+                    <form th:action="@{/admin/coupons}" th:object="${form}" method="post" class="form" novalidate>
+                        <label for="code">Kupon kodu</label>
+                        <input type="text" id="code" th:field="*{code}" maxlength="20" placeholder="HOSGELDIN10">
+                        <small class="field-error" th:if="${#fields.hasErrors('code')}" th:errors="*{code}" id="code-error"></small>
+
+                        <label for="discountPercent">İndirim oranı (%)</label>
+                        <input type="number" id="discountPercent" th:field="*{discountPercent}" min="1" max="90">
+                        <small class="field-error" th:if="${#fields.hasErrors('discountPercent')}" th:errors="*{discountPercent}" id="discountPercent-error"></small>
+
+                        <label for="maxUses">Kullanım hakkı</label>
+                        <input type="number" id="maxUses" th:field="*{maxUses}" min="1" max="1000">
+                        <small class="field-error" th:if="${#fields.hasErrors('maxUses')}" th:errors="*{maxUses}" id="maxUses-error"></small>
+
+                        <label for="validUntil">Son geçerlilik tarihi</label>
+                        <input type="date" id="validUntil" th:field="*{validUntil}">
+                        <small class="field-error" th:if="${#fields.hasErrors('validUntil')}" th:errors="*{validUntil}" id="validUntil-error"></small>
+
+                        <button type="submit" class="btn btn-accent" id="save-coupon-button">Oluştur</button>
+                    </form>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="data-table" id="coupons-table">
+                        <thead>
+                        <tr>
+                            <th>Kod</th>
+                            <th>İndirim</th>
+                            <th>Kullanım</th>
+                            <th>Son gün</th>
+                            <th>Durum</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${coupons}" th:id="'coupon-' + ${c.id}">
+                            <td><strong th:text="${c.code}">HOSGELDIN10</strong></td>
+                            <td th:text="${'%' + c.discountPercent}">%10</td>
+                            <td th:text="${c.usedCount + ' / ' + c.maxUses}" th:id="'coupon-usage-' + ${c.id}">0 / 100</td>
+                            <td class="nowrap" th:text="${#temporals.format(c.validUntil, 'd MMM yyyy')}">31 Oca 2027</td>
+                            <td class="nowrap">
+                                <span class="status" th:id="'coupon-status-' + ${c.id}"
+                                      th:classappend="${c.statusLabel(today) == 'Geçerli'} ? 'status-active' : 'status-locked'"
+                                      th:text="${c.statusLabel(today)}">Geçerli</span>
+                            </td>
+                            <td class="row-actions">
+                                <form th:if="${c.active}" th:action="@{/admin/coupons/{id}/deactivate(id=${c.id})}" method="post" class="inline-form">
+                                    <button type="submit" class="btn btn-ink btn-xs" th:id="'deactivate-coupon-' + ${c.id}">Kapat</button>
+                                </form>
+                                <form th:unless="${c.active}" th:action="@{/admin/coupons/{id}/activate(id=${c.id})}" method="post" class="inline-form">
+                                    <button type="submit" class="btn btn-outline btn-xs" th:id="'activate-coupon-' + ${c.id}">Aç</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${coupons.isEmpty()}">
+                            <td colspan="6" class="muted">Henüz kupon oluşturulmamış.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

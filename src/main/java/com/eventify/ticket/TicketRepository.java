@@ -19,4 +19,6 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     List<Ticket> findByStatusAndHeldUntilBefore(TicketStatus status, LocalDateTime time);
 
     boolean existsByEventId(Long eventId);
+
+    boolean existsByEventIdAndOwnerEmailIgnoreCaseAndStatus(Long eventId, String email, TicketStatus status);
 }

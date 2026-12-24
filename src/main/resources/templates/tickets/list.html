@@ -15,7 +15,10 @@
 
     <section class="panel-body">
         <div class="container">
-            <a th:href="@{/me}" class="back-link">← Hesabıma dön</a>
+            <div class="page-actions">
+                <a th:href="@{/me}" class="back-link">← Hesabıma dön</a>
+                <a th:href="@{/orders}" class="btn btn-outline btn-sm" id="orders-link">Siparişlerim</a>
+            </div>
             <div th:if="${success}" class="alert alert-success" id="flash-success" th:text="${success}"></div>
             <div th:if="${error}" class="alert alert-error" id="flash-error" th:text="${error}"></div>
 
@@ -34,7 +37,7 @@
                         <h3><a th:href="@{/events/{id}(id=${t.event.id})}" class="table-link" th:text="${t.event.title}">Etkinlik</a></h3>
                         <div class="event-venue">
                             <span th:text="${t.event.venue.name + ' · ' + t.event.venue.city}">Mekan · Şehir</span><br>
-                            <span th:text="${#temporals.format(t.event.startsAt, 'HH:mm') + ' · Koltuk ' + t.seatLabel + ' · ' + (t.price == 0 ? 'Ücretsiz' : '₺' + t.price)}">21:00 · Koltuk A1 · ₺450</span>
+                            <span th:text="${#temporals.format(t.event.startsAt, 'HH:mm') + ' · Koltuk ' + t.seatLabel + ' · ' + (t.paidPrice == 0 ? 'Ücretsiz' : '₺' + t.paidPrice)}">21:00 · Koltuk A1 · ₺450</span>
                         </div>
                         <span class="ticket-code" th:text="${t.code}">EVT-1234ABCD</span>
                         <span class="ticket-status" th:classappend="${t.status.name() == 'CANCELLED'} ? 'status-cancelled'"
@@ -46,6 +49,9 @@
                         <form th:if="${t.canBeCancelledAt(now)}" th:action="@{/tickets/{id}/cancel(id=${t.id})}" method="post">
                             <button type="submit" class="btn btn-outline btn-xs" th:id="'cancel-' + ${t.id}">İptal et</button>
                         </form>
+                        <a th:if="${t.status.name() == 'PAID' and t.event.startsAt.isBefore(now)}"
+                           th:href="@{/events/{id}(id=${t.event.id})} + '#yorumlar'" class="btn btn-outline btn-xs"
+                           th:id="'review-' + ${t.id}">Değerlendir</a>
                     </div>
                 </div>
             </div>

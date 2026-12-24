@@ -1,5 +1,7 @@
 package com.eventify.event;
 
+import com.eventify.audit.AuditAction;
+import com.eventify.audit.AuditService;
 import com.eventify.ticket.TicketRepository;
 import com.eventify.user.User;
 import com.eventify.user.UserRepository;
@@ -25,17 +27,20 @@ public class EventService {
     private final VenueRepository venueRepository;
     private final UserRepository userRepository;
     private final TicketRepository ticketRepository;
+    private final AuditService auditService;
     private final Clock clock;
 
     public EventService(EventRepository eventRepository, CategoryRepository categoryRepository,
                         ArtistRepository artistRepository, VenueRepository venueRepository,
-                        UserRepository userRepository, TicketRepository ticketRepository, Clock clock) {
+                        UserRepository userRepository, TicketRepository ticketRepository,
+                        AuditService auditService, Clock clock) {
         this.eventRepository = eventRepository;
         this.categoryRepository = categoryRepository;
         this.artistRepository = artistRepository;
         this.venueRepository = venueRepository;
         this.userRepository = userRepository;
         this.ticketRepository = ticketRepository;
+        this.auditService = auditService;
         this.clock = clock;
     }
 
@@ -122,6 +127,9 @@ public class EventService {
             throw new EventHasTicketsException(event.getTitle());
         }
         eventRepository.delete(event);
+        if (admin) {
+            auditService.record(email, AuditAction.EVENT_DELETED, event.getTitle() + " (" + event.getOrganizer().getEmail() + ")");
+        }
     }
 
     private boolean matchesText(Event event, String q) {

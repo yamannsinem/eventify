@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Siparişlerim')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-pink">Müşteri</span>
+            <h1 id="panel-title">Siparişlerim</h1>
+            <p>Toplam <strong th:text="${#lists.size(orders)}" id="order-count">0</strong> sipariş</p>
+        </div>
+    </section>
+
+    <section class="panel-body">
+        <div class="container">
+            <div class="page-actions">
+                <a th:href="@{/me}" class="back-link">← Hesabıma dön</a>
+                <a th:href="@{/tickets}" class="btn btn-outline btn-sm" id="tickets-link">Biletlerim</a>
+            </div>
+
+            <div th:if="${orders.isEmpty()}" class="empty-state" id="no-orders">
+                <h3>Henüz siparişin yok</h3>
+                <p>Bir etkinlikte koltuk seçip ödemeyi tamamlayınca siparişin burada görünür.</p>
+                <a th:href="@{/events}" class="btn btn-accent">Etkinliklere göz at</a>
+            </div>
+
+            <div th:unless="${orders.isEmpty()}" class="table-wrap">
+                <table class="data-table" id="orders-table">
+                    <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Etkinlik</th>
+                        <th>Koltuklar</th>
+                        <th>Ara toplam</th>
+                        <th>İndirim</th>
+                        <th>Ödenen</th>
+                        <th>Ödeme</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="o : ${orders}" th:id="'order-' + ${o.id}">
+                        <td class="nowrap" th:text="${#temporals.format(o.createdAt, 'd MMM yyyy HH:mm')}">24 Ara 2026 21:00</td>
+                        <td><a th:href="@{/events/{id}(id=${o.event.id})}" class="table-link" th:text="${o.event.title}">Etkinlik</a></td>
+                        <td><span class="seat-chip" th:each="t : ${o.tickets}" th:text="${t.seatLabel}"
+                                  th:classappend="${t.status.name() == 'CANCELLED'} ? 'is-cancelled'">A1</span></td>
+                        <td th:text="${'₺' + o.subtotal}">₺900</td>
+                        <td th:id="'discount-' + ${o.id}"
+                            th:text="${o.coupon != null ? '−₺' + o.discount + ' (' + o.coupon.code + ')' : '-'}">-</td>
+                        <td><strong th:text="${'₺' + o.total}" th:id="'total-' + ${o.id}">₺900</strong></td>
+                        <td>
+                            <span class="status" th:if="${o.payment != null}" th:id="'payment-' + ${o.id}"
+                                  th:classappend="${o.payment.status.name() == 'COMPLETED'} ? 'status-active' : 'status-read'"
+                                  th:text="${o.payment.status.label}">Ödendi</span>
+                            <small class="muted payment-ref" th:if="${o.payment != null}"
+                                   th:text="${o.payment.reference + ' · ' + o.payment.method.label + (o.payment.refundedAmount > 0 ? ' · ₺' + o.payment.refundedAmount + ' iade' : '')}">PAY-1234ABCD · Kart</small>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

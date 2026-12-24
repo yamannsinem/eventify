@@ -2340,6 +2340,139 @@ button.setting-row:hover {
     font-weight: 500;
 }
 
+.reviews {
+    margin-top: 44px;
+}
+
+.reviews-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.rating-summary {
+    margin: 0;
+    color: var(--text-2);
+}
+
+.rating-summary strong {
+    color: var(--gold);
+    font-size: 20px;
+}
+
+.stars {
+    color: var(--gold);
+    letter-spacing: 2px;
+}
+
+.review-form {
+    margin: 18px 0 24px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-2);
+}
+
+.star-input {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-top: 10px;
+}
+
+.star-input input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.star-input label {
+    margin: 0;
+    color: var(--line-2);
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.star-input input:checked ~ label,
+.star-input label:hover,
+.star-input label:hover ~ label {
+    color: var(--gold);
+}
+
+.star-input input:focus-visible + label {
+    outline: 2px solid var(--coral);
+    border-radius: 4px;
+}
+
+.review-list {
+    display: grid;
+    gap: 12px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.review {
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg-2);
+}
+
+.review-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.review p {
+    margin: 8px 0 0;
+    color: var(--text-2);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.review .inline-form {
+    margin-top: 10px;
+}
+
+.coupon-form {
+    margin: 0 0 12px;
+}
+
+.checkout-alert {
+    margin-bottom: 18px;
+}
+
+.data-table .nowrap {
+    white-space: nowrap;
+}
+
+.coupon-form label {
+    margin-top: 0;
+}
+
+.coupon-form .btn {
+    margin-top: 12px;
+}
+
+.seat-chip.is-cancelled {
+    opacity: 0.5;
+    text-decoration: line-through;
+}
+
+.payment-ref {
+    display: block;
+    margin-top: 4px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
     @view-transition {
         navigation: auto;

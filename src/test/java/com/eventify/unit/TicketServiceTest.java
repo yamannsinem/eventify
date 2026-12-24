@@ -121,13 +121,6 @@ class TicketServiceTest {
         verify(ticketRepository, never()).saveAllAndFlush(anyList());
     }
 
-    @Test
-    @DisplayName("Ayırma süresi dolmuşsa ödeme yapılamaz")
-    @Tag("F-13")
-    void pay_withoutActiveHold_isRejected() {
-        assertThrows(TicketException.class, () -> ticketService.pay(1L, EMAIL));
-    }
-
     @ParameterizedTest(name = "Etkinliğe {0} saat kala iptal edilebilir mi: {1}")
     @CsvSource({
             "25, true",

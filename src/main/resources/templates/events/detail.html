@@ -71,6 +71,53 @@
                         </div>
                     </div>
                 </form>
+
+                <section class="reviews" id="yorumlar">
+                    <div class="reviews-head">
+                        <h2>Değerlendirmeler</h2>
+                        <p class="rating-summary" id="rating-summary" th:unless="${reviews.isEmpty()}">
+                            <span class="stars">★</span>
+                            <strong id="average-rating" th:text="${#numbers.formatDecimal(averageRating, 1, 1)}">4,5</strong> / 5 ·
+                            <span id="review-count" th:text="${#lists.size(reviews)}">2</span> değerlendirme
+                        </p>
+                    </div>
+
+                    <div th:if="${reviewSuccess}" class="alert alert-success" id="review-success" th:text="${reviewSuccess}"></div>
+                    <div th:if="${reviewError}" class="alert alert-error" id="review-error" th:text="${reviewError}"></div>
+
+                    <form th:if="${canReview}" th:action="@{/events/{id}/reviews(id=${event.id})}" th:object="${reviewForm}"
+                          method="post" class="form review-form" id="review-form">
+                        <span class="eyebrow">Etkinliğe katıldın, nasıldı?</span>
+                        <div class="star-input" role="radiogroup" aria-label="Puan">
+                            <th:block th:each="n : ${#numbers.sequence(5, 1)}">
+                                <input type="radio" name="rating" th:value="${n}" th:id="'rating-' + ${n}">
+                                <label th:for="'rating-' + ${n}" th:id="'rating-label-' + ${n}" th:title="${n + ' puan'}">★</label>
+                            </th:block>
+                        </div>
+                        <label for="review-comment">Yorumun <span class="muted">(isteğe bağlı)</span></label>
+                        <textarea id="review-comment" name="comment" maxlength="500" rows="3"
+                                  placeholder="Ses, sahne, salon... Diğer müşterilere ne söylemek istersin?"></textarea>
+                        <button type="submit" class="btn btn-accent" id="review-submit">Değerlendirmeyi gönder</button>
+                    </form>
+
+                    <p th:if="${reviews.isEmpty()}" class="muted" id="no-reviews">Henüz değerlendirme yok. Bileti olanlar etkinlikten sonra puan verebilir.</p>
+
+                    <ul class="review-list" th:unless="${reviews.isEmpty()}" id="review-list">
+                        <li th:each="r : ${reviews}" class="review" th:id="'review-' + ${r.id}">
+                            <div class="review-head">
+                                <b th:text="${r.authorName}">Ayşe K.</b>
+                                <span class="stars" th:text="${#strings.repeat('★', r.rating) + #strings.repeat('☆', 5 - r.rating)}"
+                                      th:title="${r.rating + ' puan'}">★★★★☆</span>
+                                <small class="muted" th:text="${#temporals.format(r.createdAt, 'd MMMM yyyy')}">24 Aralık 2026</small>
+                            </div>
+                            <p th:if="${r.comment != null}" th:text="${r.comment}">Harika bir geceydi.</p>
+                            <form th:if="${isAdmin or (currentEmail != null and #strings.equalsIgnoreCase(r.author.email, currentEmail))}"
+                                  th:action="@{/reviews/{id}/delete(id=${r.id})}" method="post" class="inline-form">
+                                <button type="submit" class="btn btn-outline btn-xs" th:id="'delete-review-' + ${r.id}">Yorumu sil</button>
+                            </form>
+                        </li>
+                    </ul>
+                </section>
             </div>
 
             <aside class="ticket-box c-coral">

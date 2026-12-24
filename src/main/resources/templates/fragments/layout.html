@@ -42,6 +42,7 @@
                     </div>
                     <a th:href="@{/me}" id="menu-account">Hesabım</a>
                     <a sec:authorize="hasRole('USER')" th:href="@{/tickets}" id="menu-tickets">Biletlerim</a>
+                    <a sec:authorize="hasRole('USER')" th:href="@{/orders}" id="menu-orders">Siparişlerim</a>
                     <a sec:authorize="hasRole('USER')" th:href="@{/for-you}" id="menu-for-you">Senin için</a>
                     <a sec:authorize="hasRole('USER')" th:href="@{/following}" id="menu-following">Takip ettiklerim</a>
                     <a sec:authorize="hasRole('USER')" th:href="@{/favorites}" id="menu-favorites">Favorilerim</a>
@@ -51,6 +52,8 @@
                     <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" id="menu-admin">Admin paneli</a>
                     <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}" id="menu-users">Kullanıcılar</a>
                     <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/events}" id="menu-all-events">Tüm etkinlikler</a>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/coupons}" id="menu-coupons">Kuponlar</a>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/logs}" id="menu-logs">İşlem kaydı</a>
                     <a th:href="@{/me/profile}" id="menu-profile">Profilim</a>
                     <a th:href="@{/me/password}" id="menu-password">Şifre değiştir</a>
                     <form th:action="@{/logout}" method="post">

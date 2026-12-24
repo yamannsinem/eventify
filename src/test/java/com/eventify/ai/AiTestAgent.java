@@ -14,6 +14,10 @@ import com.eventify.follow.CategoryFollow;
 import com.eventify.follow.CategoryFollowRepository;
 import com.eventify.follow.Notification;
 import com.eventify.follow.NotificationRepository;
+import com.eventify.order.Coupon;
+import com.eventify.order.CouponRepository;
+import com.eventify.review.Review;
+import com.eventify.review.ReviewRepository;
 import com.eventify.ticket.Ticket;
 import com.eventify.ticket.TicketRepository;
 import com.eventify.user.Role;
@@ -97,6 +101,12 @@ class AiTestAgent {
 
     @Autowired
     private NotificationRepository notificationRepository;
+
+    @Autowired
+    private CouponRepository couponRepository;
+
+    @Autowired
+    private ReviewRepository reviewRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -300,7 +310,7 @@ class AiTestAgent {
                 UYGULAMA_HATASI: uygulama gereksinime aykırı davranıyor.
                 BEKLENTI_HATASI: senaryodaki beklenti yanlış, uygulamanın davranışı gereksinime uygun.
 
-                Karar vermeden önce her senaryo için şu kanıtları yaz: isteği hangi rol gönderdi, istekteki kayıt (koltuk, bilet, etkinlik, bildirim) test verisinde kime ait, adres tablosundaki satır bu istek için ne bekliyor.
+                Karar vermeden önce her senaryo için şu kanıtları yaz: isteği hangi rol gönderdi, istekteki kayıt (koltuk, bilet, etkinlik, bildirim, yorum, kupon) test verisinde kime ait, adres tablosundaki satır bu istek için ne bekliyor.
                 UYGULAMA_HATASI kararını yalnızca gerçek sonuç bu satıra veya test verisine açıkça aykırıysa ver.
 
                 Cevabın şu JSON biçiminde olsun:
@@ -408,6 +418,7 @@ class AiTestAgent {
         artistRepository.deleteAll();
         categoryRepository.deleteAll();
         userRepository.deleteAll();
+        couponRepository.deleteAll();
 
         User admin = user("Ajan Admin", "admin@ajan.test", Role.ADMIN, "ADMIN");
         User ayse = user("Ayşe Organizatör", "ayse@ajan.test", Role.ORGANIZER, "ORGANIZATOR");
@@ -439,6 +450,14 @@ class AiTestAgent {
         categoryFollowRepository.save(new CategoryFollow(can, tiyatro, now));
         Notification notification = notificationRepository.save(new Notification(can, hamlet,
                 "Takip ettiğin Kent Tiyatrosu için yeni etkinlik: Hamlet", now));
+        paidTicket(gecmis, can, "C1", now.minusDays(5));
+        paidTicket(gecmis, ela, "C2", now.minusDays(5));
+        Review elaReview = reviewRepository.save(new Review(ela, gecmis, 3, "Fena değildi.", now.minusDays(1)));
+        Coupon ajan20 = couponRepository.save(new Coupon("AJAN20", 20, 10, now.toLocalDate().plusDays(10), now));
+        Coupon kapali10 = new Coupon("KAPALI10", 10, 10, now.toLocalDate().plusDays(10), now);
+        kapali10.setActive(false);
+        couponRepository.save(kapali10);
+        Coupon eski15 = couponRepository.save(new Coupon("ESKI15", 15, 10, now.toLocalDate().minusDays(1), now));
 
         return """
                 Bugün: %s
@@ -458,7 +477,9 @@ class AiTestAgent {
                 - id=%d Yarınki Konser: ORGANIZATOR'ün, Gar Sahnesi, 20 saat sonra, 200 TL. B1 koltuğu MUSTERI'ye satıldı (bilet id=%d).
                 - id=%d Ücretsiz Konser: ORGANIZATOR'ün, Liman Sahnesi, 2 gün sonra, ücretsiz.
                 - id=%d Silinecek Etkinlik: ORGANIZATOR'ün, Gar Sahnesi, 9 gün sonra, bileti yok.
-                - id=%d Geçmiş Oyun: ORGANIZATOR'ün, Gar Sahnesi, 2 gün önce yapıldı.
+                - id=%d Geçmiş Oyun: ORGANIZATOR'ün, Gar Sahnesi, 2 gün önce yapıldı. C1 koltuğu MUSTERI'ye satıldı, MUSTERI bu etkinliği henüz değerlendirmedi. C2 koltuğu MUSTERI2'ye satıldı, MUSTERI2 3 puanlı bir yorum bıraktı (yorum id=%d).
+                Kuponlar: AJAN20 (yüzde 20, geçerli, 10 kullanım hakkı, hiç kullanılmadı) id=%d; KAPALI10 (yüzde 10, admin kapattı) id=%d; ESKI15 (yüzde 15, süresi dün doldu) id=%d.
+                Siparişler: test verisindeki biletler sipariş kaydı olmadan oluşturuldu, bu yüzden başlangıçta kimsenin siparişi yok. Yeni ödeme yapılınca sipariş oluşur.
                 Takip: MUSTERI, Kent Tiyatrosu sanatçısını ve Tiyatro kategorisini takip ediyor. MUSTERI'nin Hamlet için okunmamış bir bildirimi var (bildirim id=%d). MUSTERI2'nin takibi ve bildirimi yok.
                 Etkinlik formunda kullanılabilecek görseller: rock-konser.jpg, opera.jpg, bale.jpg
                 """.formatted(now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")),
@@ -468,7 +489,8 @@ class AiTestAgent {
                 tiyatro.getId(), konser.getId(), bos.getId(), kent.getId(), orkestra.getId(),
                 gar.getId(), liman.getId(),
                 hamlet.getId(), hamletTicket.getId(), caz.getId(), yarin.getId(), yarinTicket.getId(),
-                ucretsiz.getId(), silinecek.getId(), gecmis.getId(), notification.getId());
+                ucretsiz.getId(), silinecek.getId(), gecmis.getId(), elaReview.getId(),
+                ajan20.getId(), kapali10.getId(), eski15.getId(), notification.getId());
     }
 
     private void saveSnapshot() throws IOException {

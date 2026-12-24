@@ -1,5 +1,7 @@
 package com.eventify.unit;
 
+import com.eventify.audit.AuditAction;
+import com.eventify.audit.AuditService;
 import com.eventify.event.Artist;
 import com.eventify.event.ArtistRepository;
 import com.eventify.event.Category;
@@ -36,6 +38,8 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -65,6 +69,9 @@ class EventServiceTest {
     @Mock
     private TicketRepository ticketRepository;
 
+    @Mock
+    private AuditService auditService;
+
     private EventService eventService;
 
     private final User organizer = new User("Organizatör", "org@eventify.local", "hash", Role.ORGANIZER);
@@ -73,7 +80,7 @@ class EventServiceTest {
     void setUp() {
         Clock clock = Clock.fixed(NOW.atZone(ISTANBUL).toInstant(), ISTANBUL);
         eventService = new EventService(eventRepository, categoryRepository, artistRepository,
-                venueRepository, userRepository, ticketRepository, clock);
+                venueRepository, userRepository, ticketRepository, auditService, clock);
     }
 
     @Test
@@ -127,8 +134,9 @@ class EventServiceTest {
     }
 
     @Test
-    @DisplayName("Admin herhangi bir etkinliği silebilir")
+    @DisplayName("Admin herhangi bir etkinliği silebilir ve silme işlem kaydına yazılır")
     @Tag("F-08")
+    @Tag("F-25")
     void delete_byAdmin_isAllowed() {
         Event event = event("Hamlet", "Kent Tiyatrosu", "Gar Sahnesi", NOW.plusDays(4), 320);
         when(eventRepository.findById(5L)).thenReturn(Optional.of(event));
@@ -136,6 +144,7 @@ class EventServiceTest {
         eventService.delete(5L, "admin@eventify.local", true);
 
         verify(eventRepository).delete(event);
+        verify(auditService).record(eq("admin@eventify.local"), eq(AuditAction.EVENT_DELETED), contains("Hamlet"));
     }
 
     @Test
