@@ -145,17 +145,18 @@ class AiTestAgent {
             }
             assertFalse(runs.isEmpty(), "LLM hiç senaryo üretmedi");
 
+            AddressTable addressTable = AddressTable.parse(requirements);
             List<ScenarioRun> mismatched = runs.stream().filter(run -> !run.matched()).toList();
             if (!mismatched.isEmpty()) {
                 JsonNode review = llm.askJson("3. Farklı çıkan sonuçların değerlendirmesi",
-                        reviewPrompt(requirements.substring(requirements.indexOf("## Adresler")), testData, mismatched), "medium");
+                        reviewPrompt(requirements.substring(requirements.indexOf("## Adresler")), testData, mismatched, addressTable), "medium");
                 runs = applyVerdicts(runs, review);
             }
 
             List<ScenarioRun> claimedBugs = runs.stream().filter(ScenarioRun::appBug).toList();
             if (!claimedBugs.isEmpty()) {
                 JsonNode recheck = llm.askJson("4. Uygulama hatası kararlarının ikinci kontrolü",
-                        recheckPrompt(requirements, testData, claimedBugs), "medium");
+                        recheckPrompt(requirements, testData, claimedBugs, addressTable), "medium");
                 runs = applyRecheck(runs, recheck, requirements);
             }
 
@@ -295,18 +296,19 @@ class AiTestAgent {
                 """.formatted(gaps, requirements, testData);
     }
 
-    private String reviewPrompt(String addresses, String testData, List<ScenarioRun> mismatched) {
+    private String reviewPrompt(String addresses, String testData, List<ScenarioRun> mismatched, AddressTable addressTable) {
         String list = mismatched.stream().map(run -> "- " + run.scenario().id() + " " + run.scenario().title()
                         + " | rol: " + run.scenario().role()
                         + " | istek: " + run.scenario().request()
                         + " | beklenen: " + run.scenario().expected()
                         + " | gerçek: " + run.actual()
                         + " | sayfadaki metinler: " + run.pageInfo()
-                        + " | senaryonun gerekçesi: " + run.scenario().reason())
+                        + " | senaryonun gerekçesi: " + run.scenario().reason()
+                        + " | adres tablosundaki satır: " + addressTable.rowsFor(run.scenario().method(), run.scenario().path()))
                 .collect(Collectors.joining("\n"));
         return """
                 Aşağıdaki senaryolarda beklenen sonuç ile uygulamanın verdiği gerçek cevap farklı çıktı. Her senaryo test verisinin ilk hali üzerinde ayrı çalıştırıldı.
-                Her biri için önce adres tablosunda isteğin satırını bul. O satırdaki beklenen sonuç genel kurallardan önce gelir. Gerçek sonuç o satıra ve test verisine uyuyorsa karar BEKLENTI_HATASI olur.
+                Her senaryonun yanında isteğin adres tablosundaki satırı verildi. O satırdaki beklenen sonuç genel kurallardan önce gelir. Satırdaki durumlardan hangisinin bu isteğe uyduğunu test verisine bakarak seç. Gerçek sonuç o duruma uyuyorsa karar BEKLENTI_HATASI olur.
                 UYGULAMA_HATASI: uygulama gereksinime aykırı davranıyor.
                 BEKLENTI_HATASI: senaryodaki beklenti yanlış, uygulamanın davranışı gereksinime uygun.
 
@@ -325,17 +327,18 @@ class AiTestAgent {
                 """.formatted(list, addresses, testData);
     }
 
-    private String recheckPrompt(String requirements, String testData, List<ScenarioRun> claimedBugs) {
+    private String recheckPrompt(String requirements, String testData, List<ScenarioRun> claimedBugs, AddressTable addressTable) {
         String list = claimedBugs.stream().map(run -> "- " + run.scenario().id() + " " + run.scenario().title()
                         + " | rol: " + run.scenario().role()
                         + " | istek: " + run.scenario().request()
                         + " | beklenen: " + run.scenario().expected()
                         + " | gerçek: " + run.actual()
-                        + " | önceki karar: " + run.explanation())
+                        + " | önceki karar: " + run.explanation()
+                        + " | adres tablosundaki satır: " + addressTable.rowsFor(run.scenario().method(), run.scenario().path()))
                 .collect(Collectors.joining("\n"));
         return """
                 Önceki adımda aşağıdaki senaryolar için UYGULAMA_HATASI kararı verildi. Bu kararları bağımsız olarak yeniden kontrol et.
-                Her senaryo için gereksinim belgesinde uygulamanın verdiği gerçek sonucu açıkça doğru kılan bir cümle ara.
+                Her senaryo için gereksinim belgesinde uygulamanın verdiği gerçek sonucu açıkça doğru kılan bir cümle ara. Önce senaryonun yanında verilen adres satırına bak, test verisine göre bu isteğe uyan durumu bul ve o kısmı kopyala (örneğin Ayırma yoksa: `302 /events/{id}`).
                 Cümlede gerçek sonucun durum kodu (örneğin 302) geçmeli; yalnızca senaryonun beklentisini anlatan cümle sayılmaz.
                 Bulursan o cümleyi belgeden kelimesi kelimesine kopyala ve karar BEKLENTI_HATASI olsun.
                 Bulamazsan destekleyenCumle boş kalsın ve karar UYGULAMA_HATASI olsun. Cümle uydurma, kopyaladığın cümle belgede birebir aranacak.
@@ -472,7 +475,7 @@ class AiTestAgent {
                 Sanatçılar: Kent Tiyatrosu id=%d, Caz Orkestrası id=%d
                 Mekanlar: Gar Sahnesi (Ankara) id=%d, 5 sıra x 10 koltuk (A1-E10); Liman Sahnesi (İzmir) id=%d, 4 sıra x 8 koltuk (A1-D8)
                 Etkinlikler:
-                - id=%d Hamlet: ORGANIZATOR'ün, Gar Sahnesi, 5 gün sonra, 300 TL. A1 koltuğu MUSTERI'ye satıldı (bilet id=%d). A2 koltuğu MUSTERI2 adına 10 dakikalığına ayrıldı, henüz ödenmedi: A2'yi MUSTERI2 tekrar seçebilir, diğer müşteriler seçemez.
+                - id=%d Hamlet: ORGANIZATOR'ün, Gar Sahnesi, 5 gün sonra, 300 TL. A1 koltuğu MUSTERI'ye satıldı (bilet id=%d). A2 koltuğu MUSTERI2 adına 10 dakikalığına ayrıldı, henüz ödenmedi: A2'yi MUSTERI2 tekrar seçebilir, diğer müşteriler seçemez. Test verisindeki tek ödenmemiş ayırma budur: MUSTERI'nin hiçbir etkinlikte ödenmemiş ayırması yoktur, MUSTERI2'nin de Hamlet dışında yoktur.
                 - id=%d Caz Gecesi: ORGANIZATOR2'nin, Liman Sahnesi, 3 gün sonra, 450 TL.
                 - id=%d Yarınki Konser: ORGANIZATOR'ün, Gar Sahnesi, 20 saat sonra, 200 TL. B1 koltuğu MUSTERI'ye satıldı (bilet id=%d).
                 - id=%d Ücretsiz Konser: ORGANIZATOR'ün, Liman Sahnesi, 2 gün sonra, ücretsiz.

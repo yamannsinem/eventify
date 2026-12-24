@@ -90,7 +90,7 @@ Genel kurallar:
 - Tablodaki "Diğer roller" giriş yapmış diğer rolleri anlatır, ziyaretçiyi kapsamaz.
 - Rolün yetkisi yoksa `403` döner.
 - Olmayan kayıt için `404` döner.
-- Geçersiz parametre değeri gönderilirse (örneğin tanımsız bir rol ya da sayı yerine yazı) `400` döner.
+- Geçersiz parametre değeri gönderilirse (örneğin tanımsız bir rol ya da sayı yerine yazı) `400` döner. Bu kural yalnızca sayı, tarih veya sabit listeden seçilen parametreler (rol, işlem türü, id gibi) içindir. Serbest metin alanlarında (ad, açıklama, yorum, kupon kodu gibi) her değer metin olarak kabul edilir, rakamlardan oluşsa da `400` dönmez.
 
 | Metot ve adres | Kim | Beklenen |
 |---|---|---|
@@ -102,7 +102,7 @@ Genel kurallar:
 | `POST /me/password` (`currentPassword`, `newPassword`, `confirmNewPassword`) | Giriş yapmış herkes | Başarılı: `302 /me/password`. Yanlış mevcut şifre: `200` |
 | `POST /events/{id}/hold` (`seats`, örneğin `A1`; birden fazla olabilir) | Müşteri | Başarılı: `302 /checkout/{id}`. Kural ihlali: `302 /events/{id}#koltuklar`. Diğer roller: `403` |
 | `GET /checkout/{id}` | Müşteri | Ayrılmış koltuk varsa `200`, yoksa `302 /events/{id}` |
-| `POST /checkout/{id}/pay` (isteğe bağlı `couponCode`) | Müşteri | Başarılı: `302 /tickets`. Ayırma yoksa: `302 /events/{id}`. Kupon geçersizse: `302 /checkout/{id}` ve hata mesajı, ödeme yapılmaz |
+| `POST /checkout/{id}/pay` (isteğe bağlı `couponCode`) | Müşteri | Önce ayrılmış koltuk aranır. Ayırma yoksa: `302 /events/{id}`, kupon kodu ne olursa olsun. Ayırma varsa ve kupon geçersizse: `302 /checkout/{id}` ve hata mesajı, ödeme yapılmaz. Başarılı: `302 /tickets` |
 | `POST /checkout/{id}/release` | Müşteri | `302 /events/{id}` |
 | `GET /tickets` | Müşteri | `200`. Diğer roller: `403` |
 | `POST /tickets/{ticketId}/cancel` | Müşteri | Kendi bileti: `302 /tickets`. Başkasının bileti: `403` |
