@@ -83,13 +83,15 @@ flowchart LR
     B --> C["🧪 Unit Test"]
     C --> D["🔗 Integration Test"]
     D --> E["🌐 E2E Test"]
-    E --> F["🤖 AI Agent Test"]
+    E --> K["📊 Coverage (JaCoCo)"]
+    K --> F["🤖 AI Agent Test"]
     F --> G["🚀 Local Deploy"]
 
     B -. hata .-> X["⛔ Deploy YOK"]
     C -. hata .-> X
     D -. hata .-> X
     E -. hata .-> X
+    K -. hata .-> X
     F -. hata .-> X
 
     style G fill:#2ea44f,color:#fff
@@ -104,6 +106,13 @@ flowchart LR
 | **Integration** | Spring Boot Test, MockMvc, H2 | Katmanlar ve veritabanı birlikte, rol bazlı erişim | `*IT.java` |
 | **E2E** | Selenium (görünmez Chrome) | Tarayıcı üzerinden kullanıcı senaryoları | `*E2E.java` |
 | **AI** | LLM API (Groq) | Gereksinim kapsamı, LLM'in ürettiği senaryolar | `ai/AiTestAgent.java` |
+
+### Kod kapsamı (JaCoCo)
+
+Birim, entegrasyon ve E2E testleri çalışırken JaCoCo hangi satırların ve dalların (if/else) çalıştığını ölçer. Üç test seviyesi aynı ölçüm dosyasına (`target/jacoco.exec`) yazar, rapor hepsini birlikte gösterir. Uygulamayı açarken örnek veri yükleyen sınıflar (`DataInitializer`, `Demo*Initializer`) ve `main` sınıfı testlerde çalışmadığı için ölçüme katılmaz.
+
+- Rapor: `./mvnw verify` sonrasında `target/site/jacoco/index.html`
+- Kalite kapısı: satır kapsamı en az **%80**, dal kapsamı en az **%70**. Altına düşerse Jenkins'teki Coverage aşaması başarısız olur ve deploy yapılmaz. Kapıyı elle denemek için: `./mvnw jacoco:check@kapsam-esigi`
 
 Hangi rolün hangi sayfaya girebileceği `src/test/resources/yetki-matrisi.csv` dosyasında tablo olarak durur, parametrik bir test bu tabloyu satır satır kontrol eder.
 
@@ -174,6 +183,7 @@ Jenkins aynı bilgisayarda çalışır ve repoyu her dakika kontrol eder (Poll S
 | Unit Test | Birim testlerini çalıştırır, sonuçları raporlar |
 | Integration Test | Entegrasyon testlerini çalıştırır, sonuçları raporlar |
 | E2E Test | Selenium testlerini çalıştırır, sonuçları raporlar |
+| Coverage | Üç test seviyesinin JaCoCo kapsamını tek raporda toplar, raporu build'e ekler, kapsam eşiğin altındaysa pipeline'ı durdurur |
 | AI Agent Test | AI test ajanını çalıştırır, raporu ve LLM kayıtlarını build'e ekler. Groq anahtarı Jenkins'te `groq-api-key` adlı Secret text olarak saklanır |
 | Deploy | Eski sürümü durdurur, yeni jar'ı `C:/eventify-deploy` klasörüne kopyalayıp 8090 portunda başlatır |
 | Deploy Kontrol | `/actuator/health` adresi `UP` dönene kadar bekler, 60 saniyede açılmazsa pipeline başarısız olur |
@@ -190,6 +200,7 @@ Jenkins aynı bilgisayarda çalışır ve repoyu her dakika kontrol eder (Poll S
 - [x] Bilet & Rezervasyon modülü ve satış raporu
 - [x] Takip & Bildirim modülü
 - [x] AI Test Ajanı ve hata analizi
+- [x] JaCoCo kod kapsamı ve kalite kapısı
 - [ ] Ayrı fonksiyonel ve güvenlik ajanları (bonus)
 
 ---

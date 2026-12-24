@@ -69,6 +69,17 @@ pipeline {
             }
         }
 
+        stage('Coverage') {
+            steps {
+                script { mvn('jacoco:report@rapor jacoco:check@kapsam-esigi') }
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'target/site/jacoco/**', allowEmptyArchive: true
+                }
+            }
+        }
+
         stage('AI Agent Test') {
             steps {
                 withCredentials([string(credentialsId: 'groq-api-key', variable: 'LLM_API_KEY')]) {
