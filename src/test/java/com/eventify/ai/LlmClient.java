@@ -70,7 +70,15 @@ public class LlmClient {
     private HttpResponse<String> send(HttpRequest request) throws IOException, InterruptedException {
         HttpResponse<String> response = null;
         for (int attempt = 1; attempt <= 4; attempt++) {
-            response = http.send(request, HttpResponse.BodyHandlers.ofString());
+            try {
+                response = http.send(request, HttpResponse.BodyHandlers.ofString());
+            } catch (IOException e) {
+                if (attempt == 4) {
+                    throw e;
+                }
+                Thread.sleep(attempt * 10_000L);
+                continue;
+            }
             if (response.statusCode() == 200) {
                 return response;
             }
