@@ -35,6 +35,18 @@ class SupportJourneyE2E extends E2ETestBase {
     }
 
     @Test
+    @DisplayName("Ziyaretçi footer'dan sık sorulan sorulara gider, destek sayfası bölümleriyle açılır")
+    void visitor_opensSupportPageFromFooter() {
+        open("/");
+        click("footer-faq");
+
+        assertEquals("Destek", textOf("panel-title"));
+        waitFor("sss");
+        waitFor("gizlilik");
+        waitFor("kosullar");
+    }
+
+    @Test
     @DisplayName("Giriş yapmış kullanıcı olmayan bir adres açınca Türkçe 404 sayfası görür")
     void unknownPage_showsNotFoundPage() {
         createUser("Ayşe Yılmaz", "ayse@mail.com", "Sifre1234", Role.USER);

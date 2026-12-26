@@ -159,8 +159,19 @@ flowchart LR
 |---|---|---|---|
 | **Unit** | JUnit 5, Mockito | Service sınıfları ve iş kuralları | `*Test.java` |
 | **Integration** | Spring Boot Test, MockMvc, H2 | Katmanlar ve veritabanı birlikte, rol bazlı erişim | `*IT.java` |
-| **E2E** | Selenium (görünmez Chrome) | Tarayıcı üzerinden kullanıcı senaryoları | `*E2E.java` |
+| **E2E** | Selenium (görünmez Chrome) | Her rol için baştan sona kullanıcı senaryoları, her sayfa en az bir testte açılır | `*E2E.java` |
 | **AI** | LLM API (Groq) | Gereksinim kapsamı, LLM'in ürettiği senaryolar | `ai/AiTestAgent.java` |
+
+### E2E sayfa kapsamı
+
+E2E testleri çalışırken her istek sunucu tarafında kaydedilir (`PageVisitRecorder`). En son çalışan `PageCoverageE2E`, uygulamadaki bütün sayfa adreslerini Spring'den alır ve E2E testlerinde hiç açılmamış sayfa kalırsa başarısız olur. Yeni bir sayfa eklenip E2E testi yazılmazsa pipeline durur. Sonuç `target/e2e-sayfa-kapsami.md` dosyasına yazılır.
+
+| Rol | Akış | Test |
+|---|---|---|
+| Ziyaretçi | Arama, etkinlik ve sanatçı sayfası, kayıt, giriş, iletişim formu, destek sayfası | `EventJourneyE2E`, `AuthJourneyE2E`, `SupportJourneyE2E` |
+| Müşteri | Koltuk seçme, ödeme, kupon, Siparişlerim, iptal ve iade, değerlendirme, takip, favori, bildirim, şifre değiştirme | `TicketJourneyE2E`, `OrderJourneyE2E`, `ReviewJourneyE2E`, `FollowJourneyE2E`, `AccountJourneyE2E` |
+| Organizatör | Etkinlik oluşturma ve düzenleme, sanatçı ve mekan ekleme, satışlar | `EventJourneyE2E`, `OrganizerJourneyE2E` |
+| Admin | Kullanıcı kilitleme, mesajlar, kategoriler, tüm etkinlikler, satışlar, kuponlar, işlem kaydı, yorum silme | `AdminJourneyE2E`, `AdminManagementJourneyE2E`, `ReviewJourneyE2E`, `SupportJourneyE2E` |
 
 ### Kod kapsamı (JaCoCo)
 
@@ -237,11 +248,13 @@ Jenkins aynı bilgisayarda çalışır ve repoyu her dakika kontrol eder (Poll S
 | Build | Projeyi derler |
 | Unit Test | Birim testlerini çalıştırır, sonuçları raporlar |
 | Integration Test | Entegrasyon testlerini çalıştırır, sonuçları raporlar |
-| E2E Test | Selenium testlerini çalıştırır, sonuçları raporlar |
+| E2E Test | Selenium testlerini çalıştırır, sonuçları ve sayfa kapsamı raporunu build'e ekler |
 | Coverage | Üç test seviyesinin JaCoCo kapsamını tek raporda toplar, raporu build'e ekler, kapsam eşiğin altındaysa pipeline'ı durdurur |
 | AI Agent Test | AI test ajanını çalıştırır, raporu ve LLM kayıtlarını build'e ekler. Groq anahtarı Jenkins'te `groq-api-key` adlı Secret text olarak saklanır |
 | Deploy | Eski sürümü durdurur, yeni jar'ı `C:/eventify-deploy` klasörüne kopyalayıp 8090 portunda başlatır |
 | Deploy Kontrol | `/actuator/health` adresi `UP` dönene kadar bekler, 60 saniyede açılmazsa pipeline başarısız olur |
+
+Pipeline 60 dakikadan uzun sürerse (örneğin bilgisayar uykuya geçip tarayıcı bağlantısı koparsa) Jenkins onu kendiliğinden durdurur.
 
 ## 🗺️ Yol Haritası
 
@@ -250,6 +263,7 @@ Jenkins aynı bilgisayarda çalışır ve repoyu her dakika kontrol eder (Poll S
 - [x] Destek ve iletişim sayfaları
 - [x] Unit ve Integration testleri
 - [x] Selenium E2E testleri
+- [x] Her sayfayı kapsayan rol bazlı E2E akışları ve testsiz sayfa kontrolü
 - [x] Jenkins pipeline ve Local Deploy
 - [x] Etkinlik & Katalog modülü ve REST API
 - [x] Bilet & Rezervasyon modülü ve satış raporu

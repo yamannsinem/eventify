@@ -4,6 +4,7 @@ import com.eventify.event.ArtistRepository;
 import com.eventify.event.CategoryRepository;
 import com.eventify.event.EventRepository;
 import com.eventify.event.VenueRepository;
+import com.eventify.order.CouponRepository;
 import com.eventify.ticket.TicketRepository;
 import com.eventify.user.Role;
 import com.eventify.user.User;
@@ -20,6 +21,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -27,6 +29,7 @@ import java.time.Duration;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
+@Import(PageVisitRecorder.class)
 abstract class E2ETestBase {
 
     @LocalServerPort
@@ -51,6 +54,9 @@ abstract class E2ETestBase {
     protected VenueRepository venueRepository;
 
     @Autowired
+    protected CouponRepository couponRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     protected WebDriver driver;
@@ -64,6 +70,7 @@ abstract class E2ETestBase {
         artistRepository.deleteAll();
         categoryRepository.deleteAll();
         userRepository.deleteAll();
+        couponRepository.deleteAll();
 
         ChromeOptions options = new ChromeOptions();
         options.addArguments("--headless=new", "--window-size=1280,900", "--no-sandbox", "--force-prefers-reduced-motion");

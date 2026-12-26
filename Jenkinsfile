@@ -16,11 +16,13 @@ pipeline {
     options {
         disableConcurrentBuilds()
         buildDiscarder(logRotator(numToKeepStr: '20'))
+        timeout(time: 60, unit: 'MINUTES')
     }
 
     environment {
         DEPLOY_DIR = 'C:/eventify-deploy'
         DEPLOY_PORT = '8090'
+        MAVEN_OPTS = '-Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8'
     }
 
     stages {
@@ -65,6 +67,7 @@ pipeline {
             post {
                 always {
                     junit allowEmptyResults: true, testResults: 'target/failsafe-reports/TEST-*E2E.xml'
+                    archiveArtifacts artifacts: 'target/e2e-sayfa-kapsami.md', allowEmptyArchive: true
                 }
             }
         }
