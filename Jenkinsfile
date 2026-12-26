@@ -10,7 +10,8 @@ pipeline {
     agent any
 
     triggers {
-        pollSCM('* * * * *')
+        githubPush()
+        pollSCM('H/5 * * * *')
     }
 
     options {

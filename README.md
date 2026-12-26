@@ -240,7 +240,7 @@ AI ajanını yerelde çalıştırmak için `.env` dosyasına `LLM_API_KEY` eklen
 
 ## 🏗️ Jenkins
 
-Jenkins aynı bilgisayarda çalışır ve repoyu her dakika kontrol eder (Poll SCM). Yeni bir commit görünce `Jenkinsfile`'daki aşamaları sırayla çalıştırır. Bir aşama başarısız olursa sonraki aşamalara geçilmez, eski sürüm çalışmaya devam eder.
+Jenkins aynı bilgisayarda çalışır. GitHub'a push yapılınca GitHub webhook ile Jenkins'e haber verir ve build hemen başlar. Jenkins bilgisayarda (`localhost:8081`) çalıştığı için GitHub'ın ona ulaşabilmesi için ngrok tüneli kullanılır. Tünel kapalıysa Jenkins repoyu yedek olarak 5 dakikada bir kendisi kontrol eder (Poll SCM). Yeni bir commit görünce `Jenkinsfile`'daki aşamaları sırayla çalıştırır. Bir aşama başarısız olursa sonraki aşamalara geçilmez, eski sürüm çalışmaya devam eder.
 
 | Aşama | Ne yapar |
 |---|---|
@@ -255,6 +255,28 @@ Jenkins aynı bilgisayarda çalışır ve repoyu her dakika kontrol eder (Poll S
 | Deploy Kontrol | `/actuator/health` adresi `UP` dönene kadar bekler, 60 saniyede açılmazsa pipeline başarısız olur |
 
 Pipeline 60 dakikadan uzun sürerse (örneğin bilgisayar uykuya geçip tarayıcı bağlantısı koparsa) Jenkins onu kendiliğinden durdurur.
+
+### GitHub webhook ve ngrok
+
+1. ngrok kurulur ve hesabın authtoken'ı kaydedilir (`ngrok config add-authtoken ...`).
+2. Dışarıdan yalnızca webhook isteğinin geçmesi için bir kural dosyası yazılır. Jenkins'in diğer sayfaları internete açılmaz, `404` döner:
+
+   ```yaml
+   on_http_request:
+     - name: Yalnizca GitHub webhook
+       expressions:
+         - "!(req.method == 'POST' && req.url.path == '/github-webhook/')"
+       actions:
+         - type: deny
+           config:
+             status_code: 404
+   ```
+
+3. Tünel açılır: `ngrok http 8081 --traffic-policy-file C:\ngrok\webhook-politika.yml`. Ücretsiz planda adres hesaba sabittir, yeniden açınca değişmez.
+4. GitHub'da repo ayarlarına webhook eklenir: adres `https://<ngrok-adresi>/github-webhook/`, içerik türü `application/json`, yalnızca push olayı.
+5. Jenkins'te GitHub eklentisi kuruludur, `Jenkinsfile`'daki `githubPush()` tetikleyicisi haberi alınca build'i başlatır.
+
+GitHub webhook'u eklerken gönderdiği deneme isteği (`ping`) Türkçe Windows'ta `400` dönebilir: olay adı büyük harfe çevrilince "PİNG" oluyor. `push` olayları bundan etkilenmez.
 
 ## 🗺️ Yol Haritası
 
