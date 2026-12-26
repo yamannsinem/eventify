@@ -67,6 +67,9 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 class AiTestAgent {
 
     private static final String PASSWORD = "Ajan.Test123";
+    private static final int MAX_SCENARIOS = 12;
+    private static final int MIN_SCENARIOS = 4;
+    private static final int TOKENS_PER_SCENARIO = 130;
     private static final Path OUTPUT = Path.of("target", "ai-agent");
     private static final Path SNAPSHOT = Path.of("target", "ai-ajan-baslangic-verisi.sql");
     private static final Pattern PAGE_TEXT = Pattern.compile(
@@ -136,7 +139,9 @@ class AiTestAgent {
             TraceabilityMatrix matrix = TraceabilityMatrix.build(requirements, Path.of("src", "test", "java"));
             JsonNode coverage = mergeCoverage(matrix,
                     llm.askJson("1. Gereksinim kapsam analizi", coveragePrompt(requirements, matrix)));
-            JsonNode generated = llm.askJson("2. Test senaryosu üretimi", scenarioPrompt(requirements, testData, gaps(coverage)));
+            String gaps = gaps(coverage);
+            int scenarioCount = scenarioCount(llm.answerBudget(scenarioPrompt(requirements, testData, gaps, MAX_SCENARIOS)));
+            JsonNode generated = llm.askJson("2. Test senaryosu üretimi", scenarioPrompt(requirements, testData, gaps, scenarioCount));
 
             List<ScenarioRun> runs = new ArrayList<>();
             for (JsonNode node : generated.path("senaryolar")) {
@@ -270,9 +275,13 @@ class AiTestAgent {
         return merged;
     }
 
-    private String scenarioPrompt(String requirements, String testData, String gaps) {
+    static int scenarioCount(int answerBudget) {
+        return Math.max(MIN_SCENARIOS, Math.min(MAX_SCENARIOS, (answerBudget - 500) / TOKENS_PER_SCENARIO));
+    }
+
+    private String scenarioPrompt(String requirements, String testData, String gaps, int count) {
         return """
-                eventify uygulaması şu anda çalışıyor. Aşağıdaki gereksinimler, adres tablosu ve test verisine göre uygulamaya HTTP isteğiyle gönderilecek 12 test senaryosu üret.
+                eventify uygulaması şu anda çalışıyor. Aşağıdaki gereksinimler, adres tablosu ve test verisine göre uygulamaya HTTP isteğiyle gönderilecek %d test senaryosu üret.
 
                 Öncelik ver: önceki analizde eksik veya zayıf bulunan gereksinimler (%s), rol yetkileri, iş kuralı sınır değerleri, geçersiz girdiler, başkasının kaydına erişim ve CSRF koruması.
 
@@ -293,7 +302,7 @@ class AiTestAgent {
                 %s
                 ## Test verisi
                 %s
-                """.formatted(gaps, requirements, testData);
+                """.formatted(count, gaps, requirements, testData);
     }
 
     private String reviewPrompt(String addresses, String testData, List<ScenarioRun> mismatched, AddressTable addressTable) {
