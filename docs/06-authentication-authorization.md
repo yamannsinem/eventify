@@ -1,0 +1,59 @@
+# 06 · Kimlik doğrulama ve yetkilendirme
+
+## Kimlik doğrulama
+
+- Giriş formu `/login`; kullanıcı adı alanı `email`, şifre alanı `password`. Başarılı girişte kullanıcı önce gitmek istediği korumalı sayfaya, yoksa ana sayfaya döner. Hatalı girişte `/login?error`.
+- Kayıt formu `/register`; yeni hesap her zaman `USER` rolüyle açılır. E-posta boşlukları silinip küçük harfe çevrilerek saklanır.
+- Şifreler BCrypt ile saklanır (`config/PasswordConfig`) — **G-01**.
+- Kilitli hesap doğru şifreyle de giriş yapamaz: `CustomUserDetailsService` hesabı kilitli olarak işaretler — **F-02**.
+- Çıkış `/logout` (POST), sonra `/login?logout`.
+- E-postasını değiştiren kullanıcının oturumu kapanır, yeni e-postayla yeniden giriş yapar — **F-03**.
+
+## Yetkilendirme
+
+Rol kontrolü `config/SecurityConfig` içinde adres düzeyinde yapılır — **G-02**:
+
+| Adres | Yetki |
+|---|---|
+| `/`, `/login`, `/register`, `/error`, `/destek`, `/iletisim`, statik dosyalar, `/actuator/health` | herkes |
+| `GET /events`, `/events/*`, `/artists/*`, `/api/events`, `/api/events/*` | herkes |
+| `/events/*/hold`, `/checkout/**`, `/tickets/**`, `/orders`, `/events/*/reviews` | `USER` |
+| `/reviews/**` | `USER`, `ADMIN` |
+| `/artists/*/follow`, `/follow/**`, `/following`, `/favorites/**`, `/notifications/**`, `/for-you` | `USER` |
+| `/admin/**` | `ADMIN` |
+| `/organizer/**` | `ORGANIZER` |
+| diğer adresler (`/me/**` …) | giriş yapmış herkes |
+
+- Giriş yapmamış kişi korumalı adrese giderse `302 /login` alır, `403` almaz.
+- Rolü yetmeyen kullanıcı Türkçe `403` sayfası (`error/403`) görür.
+- Tam matris `src/test/resources/yetki-matrisi.csv` dosyasındadır ve `SecurityAccessIT` tarafından satır satır doğrulanır.
+
+## Sahiplik kontrolü
+
+Aynı roldeki iki kullanıcı birbirinin kaydına dokunamaz — **G-04**. Bu kontrol serviste yapılır, çünkü adres düzeyinde iki müşteri ayırt edilemez:
+
+| Kayıt | Kural | Nerede |
+|---|---|---|
+| Etkinlik | Organizatör yalnızca kendi etkinliğini düzenler ve siler; admin her etkinliği siler | `EventService` |
+| Bilet | Müşteri yalnızca kendi biletini iptal eder | `TicketService` |
+| Bildirim | Müşteri yalnızca kendi bildirimini açar | `NotificationService` |
+| Yorum | Müşteri yalnızca kendi yorumunu siler; admin hepsini siler | `ReviewService` |
+| Sipariş | Siparişlerim sayfası yalnızca oturumdaki müşterinin siparişlerini listeler | `OrderService` |
+| Admin hesabı | Admin kendi rolünü değiştiremez ve kendini kilitleyemez | `AdminUserService` |
+
+## CSRF
+
+Bütün POST formları CSRF anahtarı taşır; Thymeleaf `th:action` ile anahtarı kendiliğinden ekler. Anahtarsız POST isteği `403` döner — **G-03**.
+
+## Güvenli yönlendirme
+
+Takip ve favori işlemlerinden sonra `back` parametresi yalnızca `/` ile başlayıp `//` ile başlamıyorsa kullanılır; dış siteye giden adres yok sayılır ve varsayılan sayfaya dönülür — **G-05**.
+
+## Gizli bilgiler
+
+- Veritabanı şifresi, demo kullanıcı şifreleri ve LLM anahtarı `.env` dosyasındadır; `.env` `.gitignore` içindedir.
+- Jenkins'te LLM anahtarı Secret text kimlik bilgisi olarak saklanır, konsolda maskelenir.
+
+## İlgili prompt
+
+[prompts/03-authentication.md](prompts/03-authentication.md)

@@ -27,6 +27,19 @@ eventify; kullanıcıların etkinlik arayıp koltuk seçerek bilet alabildiği, 
 
 Projenin asıl odağı, bu uygulamayı her commit'te **otomatik testlerden geçiren** ve hata varsa **deploy'u durduran** bir CI/CD altyapısı kurmaktır.
 
+## 📚 Dokümantasyon ve PDD
+
+Proje **PDD (Prompt Driven Development)** yaklaşımıyla yürütülür. Dokümantasyon katmanlıdır; her katman bir üstündekine bağlanır ve bir gereksinimden koda ve teste iki yönlü gidilebilir. Ayrıntı: [`docs/README.md`](docs/README.md)
+
+| Katman | Yer | İçerik |
+|---|---|---|
+| 1 · Proje | [`docs/01`–`09`](docs/README.md) | Genel bakış, gereksinimler, mimari, veritabanı, arayüz, güvenlik, test stratejisi, pipeline, AI ajanı |
+| 2 · Modül | [`docs/modules/`](docs/modules) | Her modülün gereksinimleri, iş kuralları, adresleri, sınıfları ve testleri |
+| 3 · Geliştirme prompt'u | [`docs/prompts/`](docs/prompts) | Projeyi sırayla kuran 16 prompt; AI ajanının çalışırken kullandığı prompt'lar [`docs/prompts/ai-agent/`](docs/prompts/ai-agent) |
+| 4 · Test prompt'u | [`.github/prompts/`](.github/prompts) | Her test metodu için `<TestSınıfı>/<testMetodu>.prompt.md` |
+
+Bütün prompt'lar aynı bölümlerden oluşur: Rol, Görev, Bağlam, Senaryo (Given-When-Then, test prompt'larında), Kurallar, Kaçınılacaklar, Çıktı, Kabul kriterleri.
+
 ## 👥 Roller
 
 | Rol | Yetkiler |
@@ -195,7 +208,7 @@ Jenkins'te E2E testlerinden sonra, deploy'dan önce çalışır (`src/test/java/
 
 Ajan kendi test verisini (kullanıcılar, etkinlikler, satılmış biletler, takipler) oluşturur ve uygulamayı ayağa kaldırır, sonra şu adımlarla çalışır:
 
-1. **Gereksinim analizi:** Testlerdeki `@Tag` etiketlerinden izlenebilirlik matrisini çıkarır. Testi olmayan gereksinimler kesin olarak eksik sayılır. Testi olan her gereksinim için [`docs/gereksinimler.md`](docs/gereksinimler.md)'deki kabul kriterleri ile o gereksinimin test adlarını LLM'e verir, kriterlerin hepsinin mi yoksa bir kısmının mı test edildiğini (testli veya zayıf) sorar.
+1. **Gereksinim analizi:** Testlerdeki `@Tag` etiketlerinden izlenebilirlik matrisini çıkarır. Testi olmayan gereksinimler kesin olarak eksik sayılır. Testi olan her gereksinim için [`docs/02-functional-requirements.md`](docs/02-functional-requirements.md)'deki kabul kriterleri ile o gereksinimin test adlarını LLM'e verir, kriterlerin hepsinin mi yoksa bir kısmının mı test edildiğini (testli veya zayıf) sorar.
 2. **Senaryo üretimi ve çalıştırma:** Eksik görülen konulara öncelik veren 12 senaryo ürettirir (rol yetkileri, sınır değerler, CSRF, başkasının kaydına erişim). Her senaryoyu çalışan uygulamaya gerçek HTTP isteği olarak gönderir ve beklenen sonuçla karşılaştırır. Senaryolar birbirini etkilemesin diye her senaryodan önce test verisi ilk haline döndürülür (H2 veritabanının anlık görüntüsü geri yüklenir).
 3. **Değerlendirme:** Farklı çıkan sonuçları LLM'e geri verir, sonucun uygulama hatası mı yoksa senaryodaki beklentinin hatası mı olduğunu sorar. LLM karar vermeden önce kanıtları yazar: isteği hangi rol gönderdi, kayıt kime ait, adres tablosu ne bekliyor. İsteğin adres tablosundaki satırını LLM'e ajan kendisi bulup verir, böylece LLM yanlış satıra bakarak karar veremez.
 4. **İkinci kontrol:** LLM bir sonuca uygulama hatası derse karar yeniden sorulur. LLM, gerçek sonucu doğru kılan bir cümleyi gereksinim belgesinden birebir kopyalarsa ve ajan bu cümlenin belgede gerçekten geçtiğini doğrularsa karar beklenti hatasına çevrilir. Uydurulan cümle ve gerçek sonucun durum kodunu (örneğin `302`) içermeyen cümle kabul edilmez.
@@ -203,6 +216,8 @@ Ajan kendi test verisini (kullanıcılar, etkinlikler, satılmış biletler, tak
 Kritik bir senaryoda uygulama hatası bulunursa aşama başarısız olur ve **deploy yapılmaz**. Senaryolar Jenkins'in test sonuçlarında tek tek görünür.
 
 Groq'un ücretsiz planında bu model için dakikada 8.000 token sınırı vardır. Bu yüzden her istekte cevap payı prompt'un uzunluğuna göre hesaplanır, prompt ile cevabın toplamı bu sınırın altında kalır. Senaryo üretimi düşük, değerlendirme adımları orta akıl yürütme seviyesiyle (`reasoning_effort`) çağrılır. Sınıra takılan istek Groq'un bildirdiği süre kadar bekleyip, JSON'u bozuk gelen cevap da kısa bir beklemeden sonra tekrar gönderilir. LLM kayıtları ajan hata verse bile `llm-kayitlari.md` dosyasına yazılır.
+
+Ajanın LLM'e gönderdiği sistem mesajı ve dört adımın prompt'ları Java kodunda değil, [`docs/prompts/ai-agent/`](docs/prompts/ai-agent) klasöründeki dosyalardadır. Ajan dosyayı okuyup `{{yerTutucu}}` alanlarını doldurur; `PromptFileTest` her dosyanın eksiksiz doldurulabildiğini birim testi olarak kontrol eder.
 
 Pipeline herhangi bir aşamada başarısız olursa `AiLogAnalyzer` başarısız test raporlarını LLM'e okutur, olası nedeni ve düzeltme önerisini yazar.
 
@@ -221,22 +236,22 @@ Gerekenler: Java 21, PostgreSQL, Google Chrome (Selenium testleri için).
 ```bash
 git clone https://github.com/yamannsinem/eventify.git
 cd eventify
-cp .env.example .env     # veritabanı ve demo kullanıcı şifrelerini doldur
-./mvnw spring-boot:run   # http://localhost:8080
+cp .env.example .env
+./mvnw spring-boot:run
 ```
 
-`.env` dosyası `.gitignore` içindedir, şifreler repoya yazılmaz. Windows'ta `./mvnw` yerine `.\mvnw.cmd` kullanılır.
+`.env` dosyasına veritabanı bilgileri ve demo kullanıcı şifreleri yazılır, uygulama `http://localhost:8080` adresinde açılır. `.env` dosyası `.gitignore` içindedir, şifreler repoya yazılmaz. Windows'ta `./mvnw` yerine `.\mvnw.cmd` kullanılır.
 
-```bash
-./mvnw verify                                        # unit ve entegrasyon testleri
-./mvnw verify -DskipUnitTests=true '-Dit.test=*E2E' # Selenium testleri
-```
+| Komut | Ne yapar |
+|---|---|
+| `./mvnw verify` | Unit ve entegrasyon testleri |
+| `./mvnw verify -DskipUnitTests=true '-Dit.test=*E2E'` | Selenium testleri |
 
 AI ajanını yerelde çalıştırmak için `.env` dosyasına `LLM_API_KEY` eklenir. Anahtar yoksa ajan atlanır, anahtar repoya yazılmaz.
 
-```bash
-./mvnw verify -DskipUnitTests=true '-Dit.test=AiTestAgent'   # rapor: target/ai-agent/ai-test-raporu.md
-```
+| Komut | Ne yapar |
+|---|---|
+| `./mvnw verify -DskipUnitTests=true '-Dit.test=AiTestAgent'` | AI test ajanı, rapor `target/ai-agent/ai-test-raporu.md` dosyasına yazılır |
 
 ## 🏗️ Jenkins
 
@@ -293,6 +308,7 @@ GitHub webhook'u eklerken gönderdiği deneme isteği (`ping`) Türkçe Windows'
 - [x] Sipariş, ödeme, kupon, değerlendirme ve işlem kaydı (16 tablo)
 - [x] AI Test Ajanı ve hata analizi
 - [x] JaCoCo kod kapsamı ve kalite kapısı
+- [x] PDD: katmanlı dokümantasyon, geliştirme ve test prompt'ları
 - [ ] Ayrı fonksiyonel ve güvenlik ajanları (bonus)
 
 ---
