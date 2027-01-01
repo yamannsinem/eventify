@@ -1,6 +1,6 @@
-# eventify gereksinimleri
+# 02 · Fonksiyonel gereksinimler
 
-Bu belge uygulamanın fonksiyonel gereksinimlerini, rollerini ve adreslerinin beklenen davranışını anlatır. AI test ajanı da test senaryolarını üretirken bu belgeyi kullanır.
+Bu belge uygulamanın fonksiyonel gereksinimlerini, rollerini ve adreslerinin beklenen davranışını anlatır. Gereksinimlerin tek kaynağıdır: her modül belgesi (`modules/`) ve her geliştirme prompt'u (`prompts/`) buradaki kodlara bağlanır. AI test ajanı da test senaryolarını üretirken bu belgeyi kullanır.
 
 ## Roller
 

@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
@@ -48,18 +49,7 @@ class AiLogAnalyzer {
     }
 
     private String prompt(List<String> failures) {
-        return """
-                eventify adlı Java 21, Spring Boot 3 projesinin Jenkins pipeline'ında aşağıdaki testler başarısız oldu.
-                Paketler: com.eventify.user (kullanıcı), com.eventify.event (etkinlik), com.eventify.ticket (bilet), com.eventify.contact (iletişim), com.eventify.follow (takip ve bildirim).
-                Testler: unit (JUnit 5, Mockito), entegrasyon (MockMvc, H2), uçtan uca (Selenium).
-
-                Her başarısız test için olası nedeni ve düzeltme önerisini yaz.
-                Cevabın şu JSON biçiminde olsun:
-                {"ozet":"genel durum 1-2 cümle","hatalar":[{"test":"sınıf ve test adı","neden":"olası neden","oneri":"nasıl düzeltilir","dosya":"bakılması gereken dosya"}]}
-
-                ## Başarısız test raporları
-                %s
-                """.formatted(String.join("\n\n", failures));
+        return PromptFile.fill("failure-analysis", Map.of("basarisizTestler", String.join("\n\n", failures)));
     }
 
     private List<String> collectFailures() throws IOException {

@@ -131,7 +131,7 @@ class AiTestAgent {
         long start = System.currentTimeMillis();
         LlmLog log = new LlmLog();
         LlmClient llm = new LlmClient(config, log);
-        String requirements = Files.readString(Path.of("docs", "gereksinimler.md"), StandardCharsets.UTF_8);
+        String requirements = Files.readString(Path.of("docs", "02-functional-requirements.md"), StandardCharsets.UTF_8);
         String testData = seedTestData();
         saveSnapshot();
 
@@ -232,22 +232,10 @@ class AiTestAgent {
         String requirementPart = requirements.substring(
                 requirements.indexOf("## Gereksinimler"), requirements.indexOf("## Adresler"));
         String untested = matrix.untested().isEmpty() ? "yok" : String.join(", ", matrix.untested());
-        return """
-                Aşağıda eventify adlı Spring Boot web uygulamasının gereksinimleri ve izlenebilirlik matrisi var.
-                Matris, her gereksinimi doğrulayan testleri gösterir; testlerdeki @Tag etiketlerinden çıkarıldı.
-
-                Testi olmayan gereksinimler (%s) zaten EKSIK sayıldı, onları değerlendirme.
-                Diğer her gereksinim için kabul kriterlerini o gereksinimin testleriyle karşılaştır:
-                - Her kabul kriteri en az bir test adında açıkça karşılanıyorsa durum TESTLI olur.
-                - Karşılanmayan kriter varsa durum ZAYIF olur ve eksik alanına o kriteri yaz. Emin değilsen ZAYIF yaz.
-
-                Cevabın şu JSON biçiminde olsun:
-                {"gereksinimler":[{"kod":"F-01","durum":"TESTLI","eksik":"test edilmeyen kabul kriteri, yoksa boş"}],"ozet":"kapsam hakkında 2-3 cümle"}
-
-                %s
-                ## İzlenebilirlik matrisi (gereksinim: onu doğrulayan testler)
-                %s
-                """.formatted(untested, requirementPart, matrix.describe());
+        return PromptFile.fill("coverage-analysis", Map.of(
+                "testiOlmayanlar", untested,
+                "gereksinimler", requirementPart,
+                "matris", matrix.describe()));
     }
 
     private JsonNode mergeCoverage(TraceabilityMatrix matrix, JsonNode llmCoverage) {
@@ -280,29 +268,11 @@ class AiTestAgent {
     }
 
     private String scenarioPrompt(String requirements, String testData, String gaps, int count) {
-        return """
-                eventify uygulaması şu anda çalışıyor. Aşağıdaki gereksinimler, adres tablosu ve test verisine göre uygulamaya HTTP isteğiyle gönderilecek %d test senaryosu üret.
-
-                Öncelik ver: önceki analizde eksik veya zayıf bulunan gereksinimler (%s), rol yetkileri, iş kuralı sınır değerleri, geçersiz girdiler, başkasının kaydına erişim ve CSRF koruması.
-
-                Kurallar:
-                - Yalnızca adres tablosundaki adresleri ve test verisindeki id'leri kullan.
-                - Her senaryo test verisinin aşağıdaki ilk hali üzerinde ayrı çalıştırılır, senaryolar birbirini etkilemez.
-                - beklenenDurum ve beklenenYonlendirme değerlerini adres tablosunda o isteğin satırından al. Satırda yazmayan durumlarda genel kuralları uygula.
-                - rol değerleri: ZIYARETCI, MUSTERI, MUSTERI2, ORGANIZATOR, ORGANIZATOR2, ADMIN. Ajan isteği göndermeden önce bu rolle giriş yapar.
-                - Her senaryo tek bir HTTP isteğidir. metod GET veya POST olur. form alanındaki her değer bir dizidir, örneğin {"seats":["A3","A4"]}.
-                - csrf false ise istek CSRF anahtarı olmadan gönderilir.
-                - beklenenDurum 200, 302, 400, 403 veya 404 olur. 302 bekliyorsan beklenenYonlendirme alanına yönlendirilen yolu yaz, örneğin "/tickets". Değilse null yaz.
-                - Kullanıcı kilitleme ve rol değiştirme senaryolarında yalnızca YEDEK kullanıcıyı, silme senaryolarında yalnızca "Silinecek Etkinlik" ve "Boş Kategori" kayıtlarını hedef al.
-                - Yetki, güvenlik ve parayla ilgili senaryolarda kritik true olsun.
-
-                Cevabın şu JSON biçiminde olsun:
-                {"senaryolar":[{"id":"S1","baslik":"kısa başlık","gereksinim":"F-11","rol":"ORGANIZATOR","metod":"POST","yol":"/events/1/hold","form":{"seats":["A3"]},"csrf":true,"beklenenDurum":403,"beklenenYonlendirme":null,"kritik":true,"gerekce":"neden bu sonucu bekliyorsun"}]}
-
-                %s
-                ## Test verisi
-                %s
-                """.formatted(count, gaps, requirements, testData);
+        return PromptFile.fill("scenario-generation", Map.of(
+                "senaryoSayisi", count,
+                "oncelikliGereksinimler", gaps,
+                "gereksinimBelgesi", requirements,
+                "testVerisi", testData));
     }
 
     private String reviewPrompt(String addresses, String testData, List<ScenarioRun> mismatched, AddressTable addressTable) {
@@ -315,25 +285,10 @@ class AiTestAgent {
                         + " | senaryonun gerekçesi: " + run.scenario().reason()
                         + " | adres tablosundaki satır: " + addressTable.rowsFor(run.scenario().method(), run.scenario().path()))
                 .collect(Collectors.joining("\n"));
-        return """
-                Aşağıdaki senaryolarda beklenen sonuç ile uygulamanın verdiği gerçek cevap farklı çıktı. Her senaryo test verisinin ilk hali üzerinde ayrı çalıştırıldı.
-                Her senaryonun yanında isteğin adres tablosundaki satırı verildi. O satırdaki beklenen sonuç genel kurallardan önce gelir. Satırdaki durumlardan hangisinin bu isteğe uyduğunu test verisine bakarak seç. Gerçek sonuç o duruma uyuyorsa karar BEKLENTI_HATASI olur.
-                UYGULAMA_HATASI: uygulama gereksinime aykırı davranıyor.
-                BEKLENTI_HATASI: senaryodaki beklenti yanlış, uygulamanın davranışı gereksinime uygun.
-
-                Karar vermeden önce her senaryo için şu kanıtları yaz: isteği hangi rol gönderdi, istekteki kayıt (koltuk, bilet, etkinlik, bildirim, yorum, kupon) test verisinde kime ait, adres tablosundaki satır bu istek için ne bekliyor.
-                UYGULAMA_HATASI kararını yalnızca gerçek sonuç bu satıra veya test verisine açıkça aykırıysa ver.
-
-                Cevabın şu JSON biçiminde olsun:
-                {"degerlendirmeler":[{"id":"S1","istegiYapan":"MUSTERI2","kayitSahibi":"A2 koltuğu MUSTERI2 adına ayrılmış","adresSatiri":"POST /events/{id}/hold: başarılı 302 /checkout/{id}","karar":"BEKLENTI_HATASI","aciklama":"1-2 cümle gerekçe"}]}
-
-                ## Farklı çıkan senaryolar
-                %s
-
-                %s
-                ## Test verisi
-                %s
-                """.formatted(list, addresses, testData);
+        return PromptFile.fill("scenario-review", Map.of(
+                "senaryolar", list,
+                "adresler", addresses,
+                "testVerisi", testData));
     }
 
     private String recheckPrompt(String requirements, String testData, List<ScenarioRun> claimedBugs, AddressTable addressTable) {
@@ -345,23 +300,10 @@ class AiTestAgent {
                         + " | önceki karar: " + run.explanation()
                         + " | adres tablosundaki satır: " + addressTable.rowsFor(run.scenario().method(), run.scenario().path()))
                 .collect(Collectors.joining("\n"));
-        return """
-                Önceki adımda aşağıdaki senaryolar için UYGULAMA_HATASI kararı verildi. Bu kararları bağımsız olarak yeniden kontrol et.
-                Her senaryo için gereksinim belgesinde uygulamanın verdiği gerçek sonucu açıkça doğru kılan bir cümle ara. Önce senaryonun yanında verilen adres satırına bak, test verisine göre bu isteğe uyan durumu bul ve o kısmı kopyala (örneğin Ayırma yoksa: `302 /events/{id}`).
-                Cümlede gerçek sonucun durum kodu (örneğin 302) geçmeli; yalnızca senaryonun beklentisini anlatan cümle sayılmaz.
-                Bulursan o cümleyi belgeden kelimesi kelimesine kopyala ve karar BEKLENTI_HATASI olsun.
-                Bulamazsan destekleyenCumle boş kalsın ve karar UYGULAMA_HATASI olsun. Cümle uydurma, kopyaladığın cümle belgede birebir aranacak.
-
-                Cevabın şu JSON biçiminde olsun:
-                {"kontroller":[{"id":"S1","destekleyenCumle":"belgeden birebir kopyalanan cümle veya boş","karar":"BEKLENTI_HATASI","aciklama":"1 cümle gerekçe"}]}
-
-                ## Uygulama hatası denen senaryolar
-                %s
-
-                %s
-                ## Test verisi
-                %s
-                """.formatted(list, requirements, testData);
+        return PromptFile.fill("bug-recheck", Map.of(
+                "senaryolar", list,
+                "gereksinimBelgesi", requirements,
+                "testVerisi", testData));
     }
 
     private List<ScenarioRun> applyRecheck(List<ScenarioRun> runs, JsonNode recheck, String requirements) {

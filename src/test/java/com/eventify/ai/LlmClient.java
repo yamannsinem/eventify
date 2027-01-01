@@ -14,8 +14,7 @@ import java.time.Duration;
 
 public class LlmClient {
 
-    private static final String SYSTEM = "Sen deneyimli bir yazılım test mühendisisin. Türkçe yaz. "
-            + "Cevabın yalnızca geçerli bir JSON nesnesi olsun, JSON dışında hiçbir şey yazma.";
+    private static final String SYSTEM = PromptFile.read("system-message");
     private static final int TOKENS_PER_MINUTE = 8000;
     private static final int RESERVED_TOKENS = 300;
     private static final double CHARS_PER_TOKEN = 2.8;
