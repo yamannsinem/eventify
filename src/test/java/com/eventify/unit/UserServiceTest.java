@@ -75,7 +75,7 @@ class UserServiceTest {
     }
 
     @Test
-    @DisplayName("BR-10: Aynı e-postayla ikinci hesap açılamaz")
+    @DisplayName("Aynı e-postayla ikinci hesap açılamaz")
     @Tag("F-01")
     void register_duplicateEmail_throws() {
         RegistrationRequest request = new RegistrationRequest("Ayşe Yılmaz", "ayse@mail.com", "Sifre1234", "Sifre1234");

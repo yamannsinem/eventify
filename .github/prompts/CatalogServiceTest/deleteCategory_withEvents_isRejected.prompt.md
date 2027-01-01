@@ -16,16 +16,16 @@ Sen JUnit 5 ve Mockito ile iş kurallarını yalıtılmış olarak doğrulayan b
 
 - **F-09 · Katalog yönetimi:** Organizatör sanatçı ve mekan ekler; aynı isimde iki sanatçı olamaz, mekanda 1-26 sıra ve sırada 1-40 koltuk olur. Admin kategori ekler ve siler; içinde etkinlik olan kategori silinemez.
 - Modül belgesi: [docs/modules/event-catalog.md](../../../docs/modules/event-catalog.md)
-- Geliştirme prompt'u: [docs/prompts/06-event-catalog.md](../../../docs/prompts/06-event-catalog.md)
+- Geliştirme prompt'u: [docs/prompts/05-event-catalog.md](../../../docs/prompts/05-event-catalog.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `com.eventify.event.CatalogService`
 - Test dosyası: `src/test/java/com/eventify/unit/CatalogServiceTest.java`
-- Sınıftaki hazırlık: `CategoryRepository`, `ArtistRepository`, `EventRepository` ve `AuditService` taklit edilir, servis `@InjectMocks` ile kurulur.
+- Sınıftaki hazırlık: `CategoryRepository`, `ArtistRepository` ve `EventRepository` taklit edilir, servis `@InjectMocks` ile kurulur.
 
 ## Senaryo
 
 - **Given** 1 numaralı "Konser" kategorisinde etkinlik var (`existsByCategoryId` true)
-- **When** admin `deleteCategory(1L, "admin@eventify.local")` çağırır
+- **When** admin `deleteCategory(1L)` çağırır
 - **Then**
   - `CategoryInUseException` fırlatılır
   - kategori silinmez (`delete` çağrılmaz)

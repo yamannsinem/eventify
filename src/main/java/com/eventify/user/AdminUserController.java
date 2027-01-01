@@ -15,9 +15,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AdminUserController {
 
     private final AdminUserService adminUserService;
+    private final UserSessions userSessions;
 
-    public AdminUserController(AdminUserService adminUserService) {
+    public AdminUserController(AdminUserService adminUserService, UserSessions userSessions) {
         this.adminUserService = adminUserService;
+        this.userSessions = userSessions;
     }
 
     @GetMapping
@@ -35,6 +37,7 @@ public class AdminUserController {
                              RedirectAttributes redirectAttributes) {
         try {
             User user = adminUserService.changeRole(id, role, authentication.getName());
+            userSessions.end(user.getEmail());
             redirectAttributes.addFlashAttribute("success",
                     user.getEmail() + " kullanıcısının rolü " + role + " olarak güncellendi.");
         } catch (SelfModificationException | UserNotFoundException e) {
@@ -57,6 +60,9 @@ public class AdminUserController {
                               RedirectAttributes redirectAttributes) {
         try {
             User user = adminUserService.setLocked(id, locked, authentication.getName());
+            if (locked) {
+                userSessions.end(user.getEmail());
+            }
             redirectAttributes.addFlashAttribute("success",
                     user.getEmail() + (locked ? " hesabı kilitlendi." : " hesabının kilidi açıldı."));
         } catch (SelfModificationException | UserNotFoundException e) {

@@ -15,9 +15,9 @@ Sen JUnit 5 ve Mockito ile iş kurallarını yalıtılmış olarak doğrulayan b
 ## Bağlam
 
 - **F-18 · Yeni etkinlik bildirimi:** Organizatör etkinlik oluşturunca sanatçının ve kategorinin takipçilerine bildirim gider. İkisini birden takip eden müşteri tek bildirim alır. Okunmamış bildirim sayısı zilde görünür. Bildirim açılınca okundu olur ve etkinliğe gider. Müşteri başkasının bildirimini açamaz.
-- **G-04 · Kullanıcı başkasına ait bilet, etkinlik, bildirim veya yorum üzerinde işlem yapamaz (403), başkasının siparişlerini göremez.:** Kullanıcı başkasına ait bilet, etkinlik, bildirim veya yorum üzerinde işlem yapamaz (403), başkasının siparişlerini göremez.
+- **G-04 · Güvenlik:** Kullanıcı başkasına ait bilet, etkinlik veya bildirim üzerinde işlem yapamaz (403).
 - Modül belgesi: [docs/modules/notification.md](../../../docs/modules/notification.md)
-- Geliştirme prompt'u: [docs/prompts/10-notification.md](../../../docs/prompts/10-notification.md)
+- Geliştirme prompt'u: [docs/prompts/07-notification.md](../../../docs/prompts/07-notification.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `com.eventify.follow.NotificationService`
 - Test dosyası: `src/test/java/com/eventify/unit/NotificationServiceTest.java`

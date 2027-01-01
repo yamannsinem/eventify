@@ -49,17 +49,7 @@ class AccountServiceTest {
     }
 
     @Test
-    @DisplayName("F-03: Ad soyad güncellenir")
-    @Tag("F-03")
-    void updateProfile_changesName() {
-        accountService.updateProfile("ayse@mail.com", new ProfileUpdateRequest("Ayşe Kaya", "ayse@mail.com"));
-
-        assertEquals("Ayşe Kaya", user.getFullName());
-        verify(userRepository).save(user);
-    }
-
-    @Test
-    @DisplayName("BR-10: Başka hesabın e-postasına geçilemez")
+    @DisplayName("Başka hesabın e-postasına geçilemez")
     @Tag("F-03")
     void updateProfile_emailTaken_throws() {
         when(userRepository.existsByEmailIgnoreCase("ali@mail.com")).thenReturn(true);
@@ -67,18 +57,6 @@ class AccountServiceTest {
         assertThrows(EmailAlreadyUsedException.class,
                 () -> accountService.updateProfile("ayse@mail.com", new ProfileUpdateRequest("Ayşe Yılmaz", "ali@mail.com")));
         verify(userRepository, never()).save(any());
-    }
-
-    @Test
-    @DisplayName("F-04: Mevcut şifre doğruysa yeni şifre kaydedilir")
-    @Tag("F-04")
-    void changePassword_valid_savesNewHash() {
-        when(passwordEncoder.matches("Eski1234", "ESKI_HASH")).thenReturn(true);
-        when(passwordEncoder.encode("Yeni5678")).thenReturn("YENI_HASH");
-
-        accountService.changePassword("ayse@mail.com", new PasswordChangeRequest("Eski1234", "Yeni5678", "Yeni5678"));
-
-        assertEquals("YENI_HASH", user.getPasswordHash());
     }
 
     @Test

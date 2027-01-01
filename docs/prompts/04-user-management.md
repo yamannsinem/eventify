@@ -1,16 +1,16 @@
 ---
-description: Adım 4 · Kayıt, giriş, profil ve şifre değiştirme (F-01 – F-04, G-01)
+description: Adım 4 · Kayıt, giriş, profil, şifre, roller ve admin kullanıcı yönetimi (F-01 – F-05, G-01, G-02)
 ---
 
-# 04 · Kullanıcı yönetimi
+# 04 · Kullanıcı ve roller
 
 ## Rol
 
-Sen Spring MVC ve Spring Security ile hesap yönetimi geliştiren bir backend geliştiricisisin.
+Sen Spring MVC ve Spring Security ile hesap ve yetki yönetimi geliştiren bir backend geliştiricisisin.
 
 ## Görev
 
-Ziyaretçinin kayıt olmasını, giriş yapmasını, giriş yapmış kullanıcının profilini ve şifresini güncellemesini sağlayan servisleri, controller'ları ve sayfaları yaz.
+Ziyaretçinin kayıt olmasını, giriş yapmasını, giriş yapmış kullanıcının profilini ve şifresini güncellemesini, adminin kullanıcıların rolünü değiştirip hesaplarını kilitlemesini sağlayan servisleri, controller'ları ve sayfaları yaz.
 
 ## Bağlam
 
@@ -25,19 +25,25 @@ Ziyaretçinin kayıt olmasını, giriş yapmasını, giriş yapmış kullanıcı
 - `AccountService.changePassword` sırasıyla mevcut şifreyi (`InvalidCurrentPasswordException`), yeni şifrenin eskisinden farkını (`SamePasswordException`) ve tekrarını (`PasswordMismatchException`) kontrol eder.
 - Form sınıfları (`RegistrationRequest`, `ProfileUpdateRequest`, `PasswordChangeRequest`) Jakarta Validation ile alan kurallarını taşır: ad boş olamaz, e-posta biçimi, şifre 8-64 karakter.
 - Servis istisnaları formda ilgili alanın hatası olarak gösterilir (`bindingResult.rejectValue`), sayfa `200` ile tekrar açılır.
-- Başarılı kayıt `302 /login?registered`, başarılı şifre değişikliği `302 /me/password` ile yeşil mesaj gösterir.
+- `AdminUserService.changeRole(userId, role, adminEmail)` ve `setLocked(userId, locked, adminEmail)` hedef kullanıcı admin kendisiyse `SelfModificationException`, olmayan kullanıcıda `UserNotFoundException` fırlatır.
+- `AdminUserController` `role` parametresini `Role` enum'una bağlar; tanımsız değer `400` döner. İşlem sonrası `302 /admin/users` ve başarı ya da hata flash mesajı.
+- Kullanıcılar sayfasında her satır ve buton kullanıcı id'sini taşır (`user-row-{id}`, `role-select-{id}`, `role-save-{id}`, `lock-{id}`, `unlock-{id}`); adminin kendi satırı "Sen" etiketiyle işaretlenir, rol ve kilit butonları orada devre dışıdır.
+- Rol bazlı erişim `src/test/resources/yetki-matrisi.csv` içinde `rol, adres, beklenen durum` satırlarıyla tutulur.
 
 ## Kaçınılacaklar
 
 - Şifreyi ya da özetini sayfaya, loga veya flash mesajına yazmak.
 - E-posta benzersizliğini büyük küçük harfe duyarlı kontrol etmek.
+- Adminin kendini kilitleyip sistemi yöneticisiz bırakması.
+- Yetki kontrolünü controller içinde `if (rol == …)` ile yapmak; adres kuralı `SecurityConfig` içindedir.
 
 ## Çıktı
 
-`UserService`, `AccountService`, `AuthController`, `AccountController`, form sınıfları, istisnalar, `auth/register.html`, `user/profile.html`, `user/password.html`.
+`UserService`, `AccountService`, `AdminUserService`, `AuthController`, `AccountController`, `AdminUserController`, form sınıfları, istisnalar, `auth/register.html`, `user/profile.html`, `user/password.html`, `admin/users.html`, `yetki-matrisi.csv` satırları.
 
 ## Kabul kriterleri
 
 - [ ] Modül belgesindeki birim, entegrasyon ve uçtan uca testlerin hepsi geçer.
 - [ ] Kayıtlı e-postayla ikinci kayıt formda hata gösterir, veritabanına ikinci satır eklenmez.
 - [ ] Veritabanında düz metin şifre yoktur.
+- [ ] Kilitlenen kullanıcı doğru şifreyle giriş yapamaz (E2E).

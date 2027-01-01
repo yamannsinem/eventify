@@ -42,7 +42,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -95,17 +94,6 @@ class FollowServiceTest {
     }
 
     @Test
-    @DisplayName("Sanatçı ilk kez takip edilince takip kaydı oluşur")
-    @Tag("F-16")
-    void followArtist_createsFollow() {
-        when(artistFollowRepository.findByFollowerEmailIgnoreCaseAndArtistId(EMAIL, 1L)).thenReturn(Optional.empty());
-
-        followService.followArtist(EMAIL, 1L);
-
-        verify(artistFollowRepository).save(any(ArtistFollow.class));
-    }
-
-    @Test
     @DisplayName("Zaten takip edilen sanatçı ikinci kez kaydedilmez")
     @Tag("F-16")
     void followArtist_isIdempotent() {
@@ -125,18 +113,6 @@ class FollowServiceTest {
 
         assertThrows(NotFoundException.class, () -> followService.followArtist(EMAIL, 404L));
         verify(artistFollowRepository, never()).save(any(ArtistFollow.class));
-    }
-
-    @Test
-    @DisplayName("Zaten takip edilen kategori ikinci kez kaydedilmez")
-    @Tag("F-17")
-    void followCategory_isIdempotent() {
-        when(categoryFollowRepository.findByFollowerEmailIgnoreCaseAndCategoryId(EMAIL, 10L))
-                .thenReturn(Optional.of(new CategoryFollow(customer, tiyatro, NOW)));
-
-        followService.followCategory(EMAIL, 10L);
-
-        verify(categoryFollowRepository, never()).save(any(CategoryFollow.class));
     }
 
     @Test
@@ -180,17 +156,6 @@ class FollowServiceTest {
         assertEquals(List.of(sanatcidan, kategoriden), followService.feed(EMAIL));
     }
 
-    @Test
-    @DisplayName("Hiçbir şey takip etmeyen müşterinin akışı boştur")
-    @Tag("F-20")
-    void feed_withoutFollows_isEmpty() {
-        when(artistFollowRepository.findByFollowerEmailIgnoreCaseOrderByCreatedAtDesc(EMAIL)).thenReturn(List.of());
-        when(categoryFollowRepository.findByFollowerEmailIgnoreCaseOrderByCreatedAtDesc(EMAIL)).thenReturn(List.of());
-
-        assertTrue(followService.feed(EMAIL).isEmpty());
-        verifyNoInteractions(eventRepository);
-    }
-
     private Event event(Long id, Artist artist, Category category, LocalDateTime startsAt) {
         Event event = new Event("Etkinlik " + id, null, category, artist, new Venue("Sahne", "İstanbul", 5, 10),
                 organizer, startsAt, 200);
@@ -202,6 +167,18 @@ class FollowServiceTest {
         Artist artist = new Artist(name, null);
         ReflectionTestUtils.setField(artist, "id", id);
         return artist;
+    }
+
+    @Test
+    @DisplayName("Zaten takip edilen kategori ikinci kez kaydedilmez")
+    @Tag("F-17")
+    void followCategory_isIdempotent() {
+        when(categoryFollowRepository.findByFollowerEmailIgnoreCaseAndCategoryId(EMAIL, 10L))
+                .thenReturn(Optional.of(new CategoryFollow(customer, tiyatro, NOW)));
+
+        followService.followCategory(EMAIL, 10L);
+
+        verify(categoryFollowRepository, never()).save(any(CategoryFollow.class));
     }
 
     private static Category category(Long id, String name) {

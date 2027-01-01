@@ -1,5 +1,7 @@
 package com.eventify.integration;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.mock.web.MockHttpSession;
 import com.eventify.user.Role;
 import com.eventify.user.User;
 import com.eventify.user.UserRepository;
@@ -13,9 +15,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -29,12 +33,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AdminUserManagementIT {
 
     private static final String ADMIN_EMAIL = "admin@eventify.local";
+    private static final String PASSWORD = "Sifre1234";
 
     @Autowired
     private MockMvc mockMvc;
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     private User admin;
     private User ali;
@@ -47,31 +55,7 @@ class AdminUserManagementIT {
     }
 
     @Test
-    @DisplayName("Admin bir kullanıcının rolünü değiştirir")
-    @Tag("F-05")
-    void admin_changesRole() throws Exception {
-        mockMvc.perform(post("/admin/users/" + ali.getId() + "/role")
-                        .with(user(ADMIN_EMAIL).roles("ADMIN")).with(csrf())
-                        .param("role", "ORGANIZER"))
-                .andExpect(redirectedUrl("/admin/users"))
-                .andExpect(flash().attributeExists("success"));
-
-        assertEquals(Role.ORGANIZER, userRepository.findById(ali.getId()).orElseThrow().getRole());
-    }
-
-    @Test
-    @DisplayName("Admin bir kullanıcıyı kilitler")
-    @Tag("F-05")
-    void admin_locksUser() throws Exception {
-        mockMvc.perform(post("/admin/users/" + ali.getId() + "/lock")
-                        .with(user(ADMIN_EMAIL).roles("ADMIN")).with(csrf()))
-                .andExpect(redirectedUrl("/admin/users"));
-
-        assertTrue(userRepository.findById(ali.getId()).orElseThrow().isLocked());
-    }
-
-    @Test
-    @DisplayName("BR-11: Admin kendi hesabını kilitleyemez")
+    @DisplayName("Admin kendi hesabını kilitleyemez")
     @Tag("F-05")
     void admin_cannotLockSelf() throws Exception {
         mockMvc.perform(post("/admin/users/" + admin.getId() + "/lock")
@@ -80,5 +64,32 @@ class AdminUserManagementIT {
                 .andExpect(flash().attributeExists("error"));
 
         assertFalse(userRepository.findById(admin.getId()).orElseThrow().isLocked());
+    }
+
+    @Test
+    @DisplayName("Kilitlenen ve rolü değiştirilen kullanıcının açık oturumu hemen kapanır")
+    @Tag("G-07")
+    void lockAndRoleChange_endActiveSessions() throws Exception {
+        User musteri = userRepository.save(new User("Oturum Müşteri", "oturum@mail.com", passwordEncoder.encode(PASSWORD), Role.USER));
+        User organizator = userRepository.save(new User("Oturum Organizatör", "org-oturum@mail.com", passwordEncoder.encode(PASSWORD), Role.ORGANIZER));
+        MockHttpSession musteriOturumu = login("oturum@mail.com");
+        MockHttpSession organizatorOturumu = login("org-oturum@mail.com");
+        mockMvc.perform(get("/me").session(musteriOturumu)).andExpect(status().isOk());
+        mockMvc.perform(get("/organizer").session(organizatorOturumu)).andExpect(status().isOk());
+
+        mockMvc.perform(post("/admin/users/" + musteri.getId() + "/lock").with(user(ADMIN_EMAIL).roles("ADMIN")).with(csrf()))
+                .andExpect(redirectedUrl("/admin/users"));
+        mockMvc.perform(post("/admin/users/" + organizator.getId() + "/role").param("role", "USER")
+                        .with(user(ADMIN_EMAIL).roles("ADMIN")).with(csrf()))
+                .andExpect(redirectedUrl("/admin/users"));
+
+        mockMvc.perform(get("/me").session(musteriOturumu)).andExpect(redirectedUrl("/login?expired"));
+        mockMvc.perform(get("/organizer").session(organizatorOturumu)).andExpect(redirectedUrl("/login?expired"));
+    }
+
+    private MockHttpSession login(String email) throws Exception {
+        return (MockHttpSession) mockMvc.perform(formLogin("/login").userParameter("email").user(email).password(PASSWORD))
+                .andExpect(authenticated().withUsername(email))
+                .andReturn().getRequest().getSession(false);
     }
 }

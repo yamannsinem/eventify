@@ -7,17 +7,30 @@
 | Birim | JUnit 5, Mockito | Servislerin iş kuralları, sınır değerler, sahiplik kontrolleri; depolar taklit edilir, saat sabittir | `*Test.java` | surefire | Unit Test |
 | Entegrasyon | Spring Boot Test, MockMvc, H2 | Controller + servis + veritabanı birlikte: adresler, yönlendirmeler, flash mesajları, rol yetkileri, kayıtların veritabanına yazılması | `*IT.java` | failsafe | Integration Test |
 | Uçtan uca | Selenium, headless Chrome | Her rolün tarayıcıdaki gerçek akışı; uygulamadaki her sayfa en az bir testte açılır | `*E2E.java` | failsafe, `-Dit.test=*E2E` | E2E Test |
-| AI ajanı | LLM API, Java HttpClient | Gereksinim kapsamı ve LLM'in ürettiği HTTP senaryoları | `ai/AiTestAgent.java` | failsafe, `-Dit.test=AiTestAgent` | AI Agent Test |
+| AI kapsam ajanı | LLM API, JaCoCo, JavaCompiler | JaCoCo'nun kırmızı satırları için LLM'e birim testi yazdırır, derleyip çalıştırır, geçeni projeye ekler | `ai/AiCoverageAgent.java` | failsafe, `-Dit.test=AiCoverageAgent` | AI Coverage Agent |
+| AI test ajanı | LLM API, Java HttpClient | Gereksinim kapsamı ve LLM'in ürettiği HTTP senaryoları | `ai/AiTestAgent.java` | failsafe, `-Dit.test=AiTestAgent` | AI Agent Test |
+
+## Test sayıları
+
+| Seviye | Test metodu | Sınıf |
+|---|---|---|
+| Birim | 43 | 14 (`*ServiceTest`, `LoginAttemptsTest`, `UserSessionsTest`, `PromptFileTest`, `CoverageAgentRulesTest`) |
+| Entegrasyon | 25 | 9 (`*IT`) |
+| Uçtan uca (Selenium) | 20 | 10 (`*E2E`), 34 sayfanın hepsi açılır |
+| AI ajanları | 3 | `AiCoverageAgent`, `AiTestAgent`, `AiLogAnalyzer` |
+| AI'ın eklediği birim testleri | pipeline'a göre artar | `ai/generated/*AiTest` |
+
+Parametreli testler birden fazla kez çalıştığı için Maven'ın gösterdiği çalışma sayısı metot sayısından büyüktür (örneğin yetki matrisi tek metottur ama her satırı ayrı çalışır).
 
 ## Kurallar
 
 - Her test metodu bir `@DisplayName` cümlesi ve doğruladığı gereksinimin kodunu `@Tag("F-xx")` ile taşır. Bir test birden fazla gereksinimi doğrulayabilir.
-- Sınır değerler parametreli testlerle denenir: koltuk sayısı 0, 1, 4, 5; iptal için 23, 24, 25 saat; kupon için süresi dolmuş, kapalı, tükenmiş, ücretsiz sipariş.
+- Sınır değerler parametreli testlerle denenir: koltuk sayısı 0, 1, 4, 5; iptal için 23, 24, 25 saat.
 - Birim testlerinde saat `Clock.fixed(...)` ile sabitlenir; testler çalıştırıldığı güne bağlı değildir.
 - Entegrasyon testleri `@ActiveProfiles("test")` ile H2 kullanır; her test kendi verisini kurar ve sonra temizler.
 - Selenium testleri `E2ETestBase`'den türer: rastgele port, headless Chrome, 10 saniyelik `WebDriverWait`, `Thread.sleep` yok.
 - Rol yetkileri `src/test/resources/yetki-matrisi.csv` tablosundan parametreli testle doğrulanır.
-- Her testin prompt'u `.github/prompts/<TestSınıfı>/<testMetodu>.prompt.md` dosyasındadır (bkz. [prompts/14-testing.md](prompts/14-testing.md)).
+- Her testin prompt'u `.github/prompts/<TestSınıfı>/<testMetodu>.prompt.md` dosyasındadır (bkz. [prompts/10-testing.md](prompts/10-testing.md)).
 
 ## Gereksinim izlenebilirliği
 
@@ -44,9 +57,10 @@
 |---|---|
 | `./mvnw verify` | Birim ve entegrasyon testleri, JaCoCo raporu |
 | `./mvnw verify -DskipUnitTests=true '-Dit.test=*E2E'` | Selenium (E2E) testleri |
-| `./mvnw verify -DskipUnitTests=true '-Dit.test=AiTestAgent'` | AI ajanı, `.env` içinde `LLM_API_KEY` gerekir |
-| `./mvnw verify '-Dgroups=F-22'` | Tek bir gereksinimin testleri |
+| `./mvnw verify -DskipUnitTests=true '-Dit.test=AiCoverageAgent'` | AI kapsam ajanı, önce testler ve `jacoco:report@rapor` çalışmış olmalı, `.env` içinde `LLM_API_KEY` gerekir |
+| `./mvnw verify -DskipUnitTests=true '-Dit.test=AiTestAgent'` | AI test ajanı, `.env` içinde `LLM_API_KEY` gerekir |
+| `./mvnw verify '-Dgroups=F-11'` | Tek bir gereksinimin testleri |
 
 ## İlgili prompt
 
-[prompts/14-testing.md](prompts/14-testing.md)
+[prompts/10-testing.md](prompts/10-testing.md)

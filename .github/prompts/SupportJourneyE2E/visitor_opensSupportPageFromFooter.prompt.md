@@ -15,7 +15,7 @@ Sen Selenium WebDriver ile gerçek tarayıcıda kullanıcının baştan sona ak�
 ## Bağlam
 
 - Modül belgesi: [docs/modules/contact-support.md](../../../docs/modules/contact-support.md)
-- Geliştirme prompt'u: [docs/prompts/12-contact-support.md](../../../docs/prompts/12-contact-support.md)
+- Geliştirme prompt'u: [docs/prompts/08-contact-support.md](../../../docs/prompts/08-contact-support.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `Footer, İletişim, Destek ve 404 sayfaları`
 - Test dosyası: `src/test/java/com/eventify/e2e/SupportJourneyE2E.java`

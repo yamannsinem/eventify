@@ -1,7 +1,6 @@
 package com.eventify.event;
 
 import jakarta.validation.Valid;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -33,14 +32,13 @@ public class AdminCategoryController {
     @PostMapping
     public String create(@Valid @ModelAttribute("form") CategoryForm form,
                          BindingResult result,
-                         Authentication authentication,
                          Model model,
                          RedirectAttributes redirectAttributes) {
         if (result.hasErrors()) {
             return page(model);
         }
         try {
-            Category category = catalogService.createCategory(form, authentication.getName());
+            Category category = catalogService.createCategory(form);
             redirectAttributes.addFlashAttribute("success", category.getName() + " kategorisi eklendi.");
         } catch (DuplicateNameException e) {
             result.rejectValue("name", "name.duplicate", e.getMessage());
@@ -50,9 +48,9 @@ public class AdminCategoryController {
     }
 
     @PostMapping("/{id}/delete")
-    public String delete(@PathVariable Long id, Authentication authentication, RedirectAttributes redirectAttributes) {
+    public String delete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
-            catalogService.deleteCategory(id, authentication.getName());
+            catalogService.deleteCategory(id);
             redirectAttributes.addFlashAttribute("success", "Kategori silindi.");
         } catch (CategoryInUseException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());

@@ -16,7 +16,7 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 
 - **F-12 · Geçici ayırma:** Seçilen koltuklar 10 dakika müşteriye ayrılır. Süre dolunca koltuk başka müşteriye açılır. Aynı koltuk iki kişiye satılamaz. Müşteri aynı etkinlikte yeniden koltuk seçerse kendi önceki ayırması bırakılır, yani kendi ayırdığı koltuğu tekrar seçebilir. Başka müşterinin ayırdığı koltuk seçilemez.
 - Modül belgesi: [docs/modules/ticketing.md](../../../docs/modules/ticketing.md)
-- Geliştirme prompt'u: [docs/prompts/07-ticketing.md](../../../docs/prompts/07-ticketing.md)
+- Geliştirme prompt'u: [docs/prompts/06-ticketing.md](../../../docs/prompts/06-ticketing.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `/events/{id}/hold, /checkout, /tickets, /organizer/sales · TicketController + SalesController`
 - Test dosyası: `src/test/java/com/eventify/integration/TicketFlowIT.java`

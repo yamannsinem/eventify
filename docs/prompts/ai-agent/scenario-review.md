@@ -11,7 +11,7 @@ BEKLENTI_HATASI: senaryodaki beklenti yanlış, uygulamanın davranışı gereks
 
 ## Kurallar
 
-Karar vermeden önce her senaryo için şu kanıtları yaz: isteği hangi rol gönderdi, istekteki kayıt (koltuk, bilet, etkinlik, bildirim, yorum, kupon) test verisinde kime ait, adres tablosundaki satır bu istek için ne bekliyor.
+Karar vermeden önce her senaryo için şu kanıtları yaz: isteği hangi rol gönderdi, istekteki kayıt (koltuk, bilet, etkinlik, bildirim) test verisinde kime ait, adres tablosundaki satır bu istek için ne bekliyor.
 UYGULAMA_HATASI kararını yalnızca gerçek sonuç bu satıra veya test verisine açıkça aykırıysa ver.
 
 ## Cevap biçimi

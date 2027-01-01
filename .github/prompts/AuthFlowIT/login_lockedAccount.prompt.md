@@ -1,5 +1,5 @@
 ---
-description: "F-02 · BR-09: Kilitli hesap doğru şifreyle bile giriş yapamaz"
+description: "F-02 · Kilitli hesap doğru şifreyle bile giriş yapamaz"
 ---
 
 # AuthFlowIT · login_lockedAccount
@@ -10,7 +10,7 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 
 ## Görev
 
-`AuthFlowIT` sınıfına `login_lockedAccount` adlı test metodunu yaz. Test şunu doğrular: **BR-09: Kilitli hesap doğru şifreyle bile giriş yapamaz**
+`AuthFlowIT` sınıfına `login_lockedAccount` adlı test metodunu yaz. Test şunu doğrular: **Kilitli hesap doğru şifreyle bile giriş yapamaz**
 
 ## Bağlam
 
@@ -36,7 +36,7 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 - Kullanıcıyı `with(user(e-posta).roles(ROL))` ile, POST isteklerinde CSRF anahtarını `with(csrf())` ile ver.
 - HTTP cevabını (durum, `redirectedUrl`, `flash()`, `model()`, içerik) doğrula; istek veri değiştiriyorsa sonucu repository ile veritabanından da doğrula.
 - Test, sınıfın `@BeforeEach` ile kurduğu veriyi kullanır; veritabanı testler arasında temizlenir.
-- Metoda `@DisplayName("BR-09: Kilitli hesap doğru şifreyle bile giriş yapamaz")` ve `@Tag("F-02")` ekle.
+- Metoda `@DisplayName("Kilitli hesap doğru şifreyle bile giriş yapamaz")` ve `@Tag("F-02")` ekle.
 
 ## Kaçınılacaklar
 

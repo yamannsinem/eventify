@@ -15,10 +15,9 @@ import java.time.Duration;
 public class LlmClient {
 
     private static final String SYSTEM = PromptFile.read("system-message");
-    private static final int TOKENS_PER_MINUTE = 8000;
     private static final int RESERVED_TOKENS = 300;
     private static final double CHARS_PER_TOKEN = 2.8;
-    private static final int MAX_ANSWER_TOKENS = 4500;
+    private static final int MAX_ANSWER_TOKENS = 16000;
 
     private final AgentConfig config;
     private final LlmLog log;
@@ -36,14 +35,19 @@ public class LlmClient {
 
     public JsonNode askJson(String step, String prompt, String reasoningEffort) throws IOException, InterruptedException {
         ObjectNode body = mapper.createObjectNode();
+        boolean gemini = config.model().startsWith("gemini");
         body.put("model", config.model());
-        body.put("temperature", 0);
         int answerTokens = answerBudget(prompt);
-        body.put("max_completion_tokens", answerTokens);
+        body.put("max_tokens", answerTokens);
+        if (gemini) {
+            body.put("reasoning_effort", "low");
+        } else {
+            body.put("temperature", 0);
+            body.putObject("response_format").put("type", "json_object");
+        }
         if (config.model().contains("gpt-oss")) {
             body.put("reasoning_effort", reasoningEffort);
         }
-        body.putObject("response_format").put("type", "json_object");
         ArrayNode messages = body.putArray("messages");
         messages.addObject().put("role", "system").put("content", SYSTEM);
         messages.addObject().put("role", "user").put("content", prompt);
@@ -93,9 +97,9 @@ public class LlmClient {
         throw new IllegalStateException("LLM 4 denemede geçerli cevap vermedi, son cevap (" + response.statusCode() + "): " + response.body());
     }
 
-    static int answerBudget(String prompt) {
+    int answerBudget(String prompt) {
         int promptTokens = (int) Math.ceil((SYSTEM.length() + prompt.length()) / CHARS_PER_TOKEN);
-        return Math.max(1000, Math.min(MAX_ANSWER_TOKENS, TOKENS_PER_MINUTE - RESERVED_TOKENS - promptTokens));
+        return Math.max(1000, Math.min(MAX_ANSWER_TOKENS, config.tokensPerMinute() - RESERVED_TOKENS - promptTokens));
     }
 
     private static long toSeconds(String value) {

@@ -84,9 +84,23 @@ pipeline {
             }
         }
 
+        stage('AI Coverage Agent') {
+            steps {
+                withCredentials([string(credentialsId: 'llm-api-key', variable: 'LLM_API_KEY')]) {
+                    script { mvn('verify -DskipUnitTests=true -Dit.test=AiCoverageAgent -Dai.required=true') }
+                }
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: 'target/failsafe-reports/TEST-*AiCoverageAgent.xml'
+                    archiveArtifacts artifacts: 'target/ai-agent/kapsam-*.md, target/ai-agent/yeni-testler/**', allowEmptyArchive: true
+                }
+            }
+        }
+
         stage('AI Agent Test') {
             steps {
-                withCredentials([string(credentialsId: 'groq-api-key', variable: 'LLM_API_KEY')]) {
+                withCredentials([string(credentialsId: 'llm-api-key', variable: 'LLM_API_KEY')]) {
                     script { mvn('verify -DskipUnitTests=true -Dit.test=AiTestAgent -Dai.required=true') }
                 }
             }
@@ -156,7 +170,7 @@ pipeline {
         failure {
             echo 'Pipeline basarisiz oldu, yeni surum deploy edilmedi. AI hata analizi hazirlaniyor.'
             catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
-                withCredentials([string(credentialsId: 'groq-api-key', variable: 'LLM_API_KEY')]) {
+                withCredentials([string(credentialsId: 'llm-api-key', variable: 'LLM_API_KEY')]) {
                     script { mvn('verify -DskipUnitTests=true -Dit.test=AiLogAnalyzer') }
                 }
             }

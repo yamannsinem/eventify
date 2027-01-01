@@ -12,12 +12,13 @@ Jenkins, uygulamayla aynı Windows bilgisayarda (`localhost:8081`) çalışır. 
 
 ```mermaid
 flowchart LR
-    A["Checkout"] --> B["Build"] --> C["Unit Test"] --> D["Integration Test"] --> E["E2E Test"] --> F["Coverage"] --> G["AI Agent Test"] --> H["Deploy"] --> I["Deploy Kontrol"]
+    A["Checkout"] --> B["Build"] --> C["Unit Test"] --> D["Integration Test"] --> E["E2E Test"] --> F["Coverage"] --> K["AI Coverage Agent"] --> G["AI Agent Test"] --> H["Deploy"] --> I["Deploy Kontrol"]
     B -. hata .-> X["Deploy yok<br/>AI hata analizi"]
     C -. hata .-> X
     D -. hata .-> X
     E -. hata .-> X
     F -. hata .-> X
+    K -. hata .-> X
     G -. hata .-> X
 ```
 
@@ -29,6 +30,7 @@ flowchart LR
 | Integration Test | Entegrasyon testleri | JUnit sonuçları |
 | E2E Test | Selenium testleri | JUnit sonuçları, `e2e-sayfa-kapsami.md` |
 | Coverage | JaCoCo raporu ve kalite kapısı (%80 satır, %70 dal) | `target/site/jacoco/**` |
+| AI Coverage Agent | JaCoCo'nun kırmızı satırları için LLM'e birim testi yazdırır, derleyip çalıştırır, geçeni `ai/generated` klasörüne ekler; LLM anahtarı Jenkins kimlik bilgisinden gelir | JUnit sonuçları, `kapsam-raporu.md`, `kapsam-llm-kayitlari.md`, `yeni-testler/**` |
 | AI Agent Test | AI test ajanı; LLM anahtarı Jenkins kimlik bilgisinden gelir | JUnit sonuçları, `target/ai-agent/*.md` |
 | Deploy | Eski sürümü durdurur, jar'ı `C:/eventify-deploy` klasörüne kopyalayıp 8090 portunda başlatır | — |
 | Deploy Kontrol | `/actuator/health` adresi `UP` dönene kadar bekler, 60 saniyede açılmazsa başarısız olur | — |
@@ -46,4 +48,4 @@ Jenkins eski build'leri siler; sunumda gösterilecek başarılı ve başarısız
 
 ## İlgili prompt
 
-[prompts/15-ci-cd-pipeline.md](prompts/15-ci-cd-pipeline.md)
+[prompts/11-ci-cd-pipeline.md](prompts/11-ci-cd-pipeline.md)

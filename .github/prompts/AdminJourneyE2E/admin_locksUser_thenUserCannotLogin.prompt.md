@@ -16,8 +16,8 @@ Sen Selenium WebDriver ile gerçek tarayıcıda kullanıcının baştan sona ak�
 
 - **F-05 · Kullanıcı yönetimi:** Admin kullanıcıların rolünü değiştirir, hesaplarını kilitler veya açar. Admin kendi hesabının rolünü değiştiremez ve kendini kilitleyemez.
 - **F-02 · Giriş ve çıkış:** E-posta ve şifreyle giriş yapılır. Yanlış şifrede hata gösterilir. Kilitli hesap giriş yapamaz.
-- Modül belgesi: [docs/modules/role-management.md](../../../docs/modules/role-management.md)
-- Geliştirme prompt'u: [docs/prompts/05-role-management.md](../../../docs/prompts/05-role-management.md)
+- Modül belgesi: [docs/modules/user-management.md](../../../docs/modules/user-management.md)
+- Geliştirme prompt'u: [docs/prompts/04-user-management.md](../../../docs/prompts/04-user-management.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `Admin paneli ve Kullanıcılar sayfası`
 - Test dosyası: `src/test/java/com/eventify/e2e/AdminJourneyE2E.java`

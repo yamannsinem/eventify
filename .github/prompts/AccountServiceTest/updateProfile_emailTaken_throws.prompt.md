@@ -1,5 +1,5 @@
 ---
-description: "F-03 · BR-10: Başka hesabın e-postasına geçilemez"
+description: "F-03 · Başka hesabın e-postasına geçilemez"
 ---
 
 # AccountServiceTest · updateProfile_emailTaken_throws
@@ -10,7 +10,7 @@ Sen JUnit 5 ve Mockito ile iş kurallarını yalıtılmış olarak doğrulayan b
 
 ## Görev
 
-`AccountServiceTest` sınıfına `updateProfile_emailTaken_throws` adlı test metodunu yaz. Test şunu doğrular: **BR-10: Başka hesabın e-postasına geçilemez**
+`AccountServiceTest` sınıfına `updateProfile_emailTaken_throws` adlı test metodunu yaz. Test şunu doğrular: **Başka hesabın e-postasına geçilemez**
 
 ## Bağlam
 
@@ -36,7 +36,7 @@ Sen JUnit 5 ve Mockito ile iş kurallarını yalıtılmış olarak doğrulayan b
 - Yalnızca senaryonun ihtiyaç duyduğu taklit davranışlarını `when(...).thenReturn(...)` ile tanımla.
 - Dönen değeri `assertEquals` / `assertTrue` ile, yan etkiyi `verify` ya da `ArgumentCaptor` ile doğrula; reddedilen işlemde `verify(..., never())` kullan.
 - Beklenen istisna `assertThrows` ile yakalanır; mesajı ya da alanı senaryoda geçiyorsa o da doğrulanır.
-- Metoda `@DisplayName("BR-10: Başka hesabın e-postasına geçilemez")` ve `@Tag("F-03")` ekle.
+- Metoda `@DisplayName("Başka hesabın e-postasına geçilemez")` ve `@Tag("F-03")` ekle.
 
 ## Kaçınılacaklar
 

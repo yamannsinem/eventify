@@ -26,9 +26,9 @@ Her sayfa `fragments/layout.html` içindeki ortak düzeni kullanır:
 
 | Rol | Menüdeki linkler |
 |---|---|
-| Müşteri | `menu-tickets` Biletlerim, `menu-orders` Siparişlerim, `menu-for-you` Senin için, `menu-following` Takip ettiklerim, `menu-favorites` Favorilerim |
+| Müşteri | `menu-tickets` Biletlerim, `menu-for-you` Senin için, `menu-following` Takip ettiklerim, `menu-favorites` Favorilerim |
 | Organizatör | `menu-organizer` Organizatör paneli, `menu-my-events` Etkinliklerim, `menu-sales` Satışlarım |
-| Admin | `menu-admin` Admin paneli, `menu-users` Kullanıcılar, `menu-all-events` Tüm etkinlikler, `menu-coupons` Kuponlar, `menu-logs` İşlem kaydı |
+| Admin | `menu-admin` Admin paneli, `menu-users` Kullanıcılar, `menu-all-events` Tüm etkinlikler |
 | Hepsi | `menu-account` Hesabım, `menu-profile` Profil, `menu-password` Şifre, çıkış |
 
 Sayfa içindeki butonlar da role göre gösterilir; ama gizlemek yetki kontrolünün yerini tutmaz (bkz. [06-authentication-authorization.md](06-authentication-authorization.md)).
@@ -38,17 +38,17 @@ Sayfa içindeki butonlar da role göre gösterilir; ama gizlemek yetki kontrolü
 | Alan | Sayfalar (`templates/`) |
 |---|---|
 | Herkese açık | `index`, `events/list`, `events/detail`, `events/artist`, `support/destek`, `support/iletisim`, `auth/login`, `auth/register` |
-| Müşteri | `tickets/checkout`, `tickets/list`, `orders/list`, `follow/following`, `follow/favorites`, `follow/notifications`, `follow/for-you` |
+| Müşteri | `tickets/checkout`, `tickets/list`, `follow/following`, `follow/favorites`, `follow/notifications`, `follow/for-you` |
 | Hesap | `user/dashboard`, `user/profile`, `user/password` |
 | Organizatör | `organizer/dashboard`, `organizer/events`, `organizer/event-form`, `organizer/artists`, `organizer/venues`, `organizer/sales` |
-| Admin | `admin/dashboard`, `admin/users`, `admin/categories`, `admin/events`, `admin/messages`, `admin/coupons`, `admin/logs` |
+| Admin | `admin/dashboard`, `admin/users`, `admin/categories`, `admin/events`, `admin/messages` |
 | Hata | `error/403`, `error` (404 ve diğerleri, Türkçe) |
 
 ## Etkileşim kuralları
 
 - Başarılı form işlemi başka bir sayfaya yönlendirir ve yeşil flash mesajı gösterir (Post/Redirect/Get).
 - Form doğrulama hatası aynı sayfada, ilgili alanın altında Türkçe mesajla gösterilir; girilen değerler korunur.
-- İş kuralı hatası (dolu koltuk, geçersiz kupon, biletli etkinliği silme) kırmızı flash mesajıyla önceki sayfaya döner.
+- İş kuralı hatası (dolu koltuk, süresi dolmuş ayırma, biletli etkinliği silme) kırmızı flash mesajıyla önceki sayfaya döner.
 - Salon planı mekanın sıra ve koltuk sayısından çizilir; boş koltuk koyu, seçilen sarı, dolu koltuk gri görünür.
 - Ödeme sayfasında 10 dakikadan geriye sayan süre vardır; süre bitince ödeme butonu kapanır.
 - Bütün metinler Türkçedir; para `₺` ile, tarih gün ve ay adıyla gösterilir.
@@ -61,4 +61,4 @@ Sayfa içindeki butonlar da role göre gösterilir; ama gizlemek yetki kontrolü
 
 ## İlgili prompt
 
-[prompts/13-ui-pages.md](prompts/13-ui-pages.md)
+[prompts/09-ui-pages.md](prompts/09-ui-pages.md)

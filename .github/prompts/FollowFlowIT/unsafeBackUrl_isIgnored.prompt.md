@@ -14,9 +14,9 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 
 ## Bağlam
 
-- **G-05 · Takip ve favori işlemlerinden sonra yalnızca site içi adrese yönlendirilir, dış siteye giden dönüş adresi yok sayılır.:** Takip ve favori işlemlerinden sonra yalnızca site içi adrese yönlendirilir, dış siteye giden dönüş adresi yok sayılır.
+- **G-05 · Güvenlik:** Takip ve favori işlemlerinden sonra yalnızca site içi adrese yönlendirilir, dış siteye giden dönüş adresi yok sayılır. Ters eğik çizgi, boşluk ya da kontrol karakteri, kodlanmış eğik çizgi (`%2F`, `%5C`) içeren dönüş adresi de yok sayılır.
 - Modül belgesi: [docs/modules/notification.md](../../../docs/modules/notification.md)
-- Geliştirme prompt'u: [docs/prompts/10-notification.md](../../../docs/prompts/10-notification.md)
+- Geliştirme prompt'u: [docs/prompts/07-notification.md](../../../docs/prompts/07-notification.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `/follow/**, /favorites, /notifications, /for-you, /artists/{id} · FollowController + NotificationController`
 - Test dosyası: `src/test/java/com/eventify/integration/FollowFlowIT.java`
@@ -32,7 +32,8 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 ## Test verisi
 
 ```java
-@ValueSource(strings = {"//kotu.example", "https://kotu.example", "/\\kotu.example", "javascript:alert(1)"})
+@ValueSource(strings = {"//kotu.example", "https://kotu.example", "/\\kotu.example", "javascript:alert(1)",
+        "/%2F%2Fkotu.example", "/%5Ckotu.example", "/\t/kotu.example"})
 ```
 
 ## Kurallar

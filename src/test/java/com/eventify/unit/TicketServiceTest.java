@@ -1,5 +1,7 @@
 package com.eventify.unit;
 
+import org.springframework.test.util.ReflectionTestUtils;
+import com.eventify.ticket.SalesRow;
 import com.eventify.event.Artist;
 import com.eventify.event.Category;
 import com.eventify.event.Event;
@@ -121,6 +123,13 @@ class TicketServiceTest {
         verify(ticketRepository, never()).saveAllAndFlush(anyList());
     }
 
+    @Test
+    @DisplayName("Ayırma süresi dolmuşsa ödeme yapılamaz")
+    @Tag("F-13")
+    void pay_withoutActiveHold_isRejected() {
+        assertThrows(TicketException.class, () -> ticketService.pay(1L, EMAIL));
+    }
+
     @ParameterizedTest(name = "Etkinliğe {0} saat kala iptal edilebilir mi: {1}")
     @CsvSource({
             "25, true",
@@ -141,6 +150,27 @@ class TicketServiceTest {
             assertThrows(TicketException.class, () -> ticketService.cancel(7L, EMAIL));
             assertEquals(TicketStatus.PAID, ticket.getStatus());
         }
+    }
+
+    @Test
+    @DisplayName("Satış raporu organizatöre yalnızca kendi etkinliklerinin satılan bilet, doluluk ve gelirini gösterir")
+    @Tag("F-15")
+    void salesReport_organizerSeesOnlyOwnEvents() {
+        ReflectionTestUtils.setField(event, "id", 1L);
+        Ticket first = new Ticket(event, customer, "A1", NOW, NOW.plusMinutes(10));
+        Ticket second = new Ticket(event, customer, "A2", NOW, NOW.plusMinutes(10));
+        first.markPaid("EVT-RAPOR001", NOW);
+        second.markPaid("EVT-RAPOR002", NOW);
+        when(eventRepository.findByOrganizerEmailIgnoreCaseOrderByStartsAtAsc("org@eventify.local")).thenReturn(List.of(event));
+        when(ticketRepository.findByEventIdAndStatus(1L, TicketStatus.PAID)).thenReturn(List.of(first, second));
+
+        List<SalesRow> rows = ticketService.salesReport("org@eventify.local", false);
+
+        assertEquals(1, rows.size());
+        assertEquals(2, rows.get(0).sold());
+        assertEquals(50, rows.get(0).capacity());
+        assertEquals(600, rows.get(0).revenue());
+        verify(eventRepository, never()).findAllByOrderByStartsAtAsc();
     }
 
     private Event eventStartingAt(LocalDateTime startsAt) {

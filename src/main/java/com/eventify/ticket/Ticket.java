@@ -1,7 +1,6 @@
 package com.eventify.ticket;
 
 import com.eventify.event.Event;
-import com.eventify.order.TicketOrder;
 import com.eventify.user.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -60,10 +59,6 @@ public class Ticket {
     @Column(name = "cancelled_at")
     private LocalDateTime cancelledAt;
 
-    @ManyToOne
-    @JoinColumn(name = "order_id")
-    private TicketOrder ticketOrder;
-
     protected Ticket() {
     }
 
@@ -82,11 +77,6 @@ public class Ticket {
         this.status = TicketStatus.PAID;
         this.code = code;
         this.paidAt = now;
-    }
-
-    public void markPaid(String code, TicketOrder order, LocalDateTime now) {
-        markPaid(code, now);
-        this.ticketOrder = order;
     }
 
     public void cancel(LocalDateTime now) {
@@ -141,13 +131,5 @@ public class Ticket {
 
     public LocalDateTime getCancelledAt() {
         return cancelledAt;
-    }
-
-    public TicketOrder getTicketOrder() {
-        return ticketOrder;
-    }
-
-    public int getPaidPrice() {
-        return ticketOrder == null ? price : ticketOrder.priceAfterDiscount(price);
     }
 }

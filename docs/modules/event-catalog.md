@@ -23,7 +23,7 @@ Kaynak: [02-functional-requirements.md](../02-functional-requirements.md)
 - Organizatör yalnızca kendi etkinliğini düzenler ve siler; başkasınınkine `403`. Admin her etkinliği siler.
 - Etkinlik tarihi ileri bir tarih, fiyat 0-100000 TL arasında olur. Bileti satılmış etkinlik silinemez.
 - Aynı isimde iki sanatçı olamaz. Mekanda 1-26 sıra ve sırada 1-40 koltuk olur.
-- İçinde etkinlik olan kategori silinemez. Kategori ekleme ve silme, admin etkinlik silme işlem kaydına yazılır.
+- İçinde etkinlik olan kategori silinemez.
 - Yeni etkinlik oluşturulunca sanatçının ve kategorinin takipçilerine bildirim gider (bkz. [notification](notification.md)).
 - `GET /api/events` arama filtrelerini kabul eder, `GET /api/events/{id}` olmayan etkinlikte `404` döner; giriş gerekmez.
 
@@ -39,7 +39,7 @@ Kaynak: [02-functional-requirements.md](../02-functional-requirements.md)
 | `POST /organizer/events/{id}/delete` | Organizatör | Kendi etkinliği: `302 /organizer/events`. Başkasının: `403` |
 | `POST /organizer/artists` (`name`, `bio`) | Organizatör | Başarılı: `302 /organizer/artists`. Aynı isim veya boş ad: `200` |
 | `POST /organizer/venues` (`name`, `city`, `rowCount`, `seatsPerRow`) | Organizatör | Başarılı: `302 /organizer/venues`. Sınır dışı değer: `200` |
-| `GET /admin`, `/admin/users`, `/admin/categories`, `/admin/events`, `/admin/messages`, `/admin/sales`, `/admin/coupons`, `/admin/logs` | Admin | `200`. Diğer roller: `403` |
+| `GET /admin`, `/admin/users`, `/admin/categories`, `/admin/events`, `/admin/messages`, `/admin/sales` | Admin | `200`. Diğer roller: `403` |
 | `POST /admin/categories` (`name`, `imageName`) | Admin | Başarılı: `302 /admin/categories`. Aynı isim: `200` |
 | `POST /admin/categories/{id}/delete` | Admin | `302 /admin/categories` |
 | `POST /admin/events/{id}/delete` | Admin | `302 /admin/events` |
@@ -65,21 +65,18 @@ Paket: `com.eventify.event`
 
 Her test adı, o testin prompt dosyasına gider.
 
-**Birim** (7)
+**Birim** (6)
 
 - [`CatalogServiceTest.deleteCategory_withEvents_isRejected`](../../.github/prompts/CatalogServiceTest/deleteCategory_withEvents_isRejected.prompt.md) · F-09 · İçinde etkinlik olan kategori silinemez
 - [`CatalogServiceTest.createArtist_withExistingName_isRejected`](../../.github/prompts/CatalogServiceTest/createArtist_withExistingName_isRejected.prompt.md) · F-09 · Aynı isimde ikinci sanatçı eklenemez
 - [`EventServiceTest.search_matchesTitleArtistOrVenue_ignoringCase`](../../.github/prompts/EventServiceTest/search_matchesTitleArtistOrVenue_ignoringCase.prompt.md) · F-06 · Arama metni etkinlik adı, sanatçı, mekan, şehir veya kategoride büyük-küçük harf fark etmeden aranır
 - [`EventServiceTest.search_filtersByDate`](../../.github/prompts/EventServiceTest/search_filtersByDate.prompt.md) · F-06 · Tarih filtresi: bu akşam, yarın, hafta sonu (bugün 22 Aralık 2026 Salı)
 - [`EventServiceTest.update_byAnotherOrganizer_isDenied`](../../.github/prompts/EventServiceTest/update_byAnotherOrganizer_isDenied.prompt.md) · F-08, G-04 · Organizatör başka organizatörün etkinliğini güncelleyemez
-- [`EventServiceTest.delete_byAdmin_isAllowed`](../../.github/prompts/EventServiceTest/delete_byAdmin_isAllowed.prompt.md) · F-08, F-25 · Admin herhangi bir etkinliği silebilir ve silme işlem kaydına yazılır
 - [`EventServiceTest.delete_withSoldTickets_isRejected`](../../.github/prompts/EventServiceTest/delete_withSoldTickets_isRejected.prompt.md) · F-08 · Bilet satılmış etkinlik silinemez
 
-**Entegrasyon** (5)
+**Entegrasyon** (3)
 
 - [`EventFlowIT.visitor_searchesAndOpensEvent`](../../.github/prompts/EventFlowIT/visitor_searchesAndOpensEvent.prompt.md) · F-06, F-07 · Ziyaretçi etkinlik arar ve detay sayfasını açar, olmayan etkinlikte 404 alır
-- [`EventFlowIT.organizer_createsEvent`](../../.github/prompts/EventFlowIT/organizer_createsEvent.prompt.md) · F-08 · Organizatör yeni etkinlik oluşturur, etkinlik kendi adına kaydedilir
-- [`EventFlowIT.pastDate_isRejected`](../../.github/prompts/EventFlowIT/pastDate_isRejected.prompt.md) · F-08 · Geçmiş tarihli etkinlik oluşturulamaz, formda hata gösterilir
 - [`EventFlowIT.otherOrganizer_isForbidden_adminCanDelete`](../../.github/prompts/EventFlowIT/otherOrganizer_isForbidden_adminCanDelete.prompt.md) · F-08, G-04 · Başka organizatörün etkinliği düzenlenemez ve silinemez (403), admin silebilir
 - [`EventFlowIT.api_returnsEventsAsJson`](../../.github/prompts/EventFlowIT/api_returnsEventsAsJson.prompt.md) · F-10 · REST API etkinlikleri JSON olarak döner, olmayan etkinlikte 404 verir
 
@@ -92,4 +89,4 @@ Her test adı, o testin prompt dosyasına gider.
 
 ## İlgili prompt
 
-[prompts/06-event-catalog.md](../prompts/06-event-catalog.md)
+[prompts/05-event-catalog.md](../prompts/05-event-catalog.md)

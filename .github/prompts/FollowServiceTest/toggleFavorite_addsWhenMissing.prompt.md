@@ -16,7 +16,7 @@ Sen JUnit 5 ve Mockito ile iş kurallarını yalıtılmış olarak doğrulayan b
 
 - **F-19 · Favoriler:** Müşteri etkinliği favoriye ekler, ikinci basışta çıkarır. Favoriler Favorilerim sayfasında listelenir.
 - Modül belgesi: [docs/modules/notification.md](../../../docs/modules/notification.md)
-- Geliştirme prompt'u: [docs/prompts/10-notification.md](../../../docs/prompts/10-notification.md)
+- Geliştirme prompt'u: [docs/prompts/07-notification.md](../../../docs/prompts/07-notification.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `com.eventify.follow.FollowService`
 - Test dosyası: `src/test/java/com/eventify/unit/FollowServiceTest.java`

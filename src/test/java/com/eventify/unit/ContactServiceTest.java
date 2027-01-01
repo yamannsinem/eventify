@@ -1,5 +1,6 @@
 package com.eventify.unit;
 
+import java.util.Optional;
 import com.eventify.contact.ContactMessage;
 import com.eventify.contact.ContactMessageRepository;
 import com.eventify.contact.ContactRequest;
@@ -12,11 +13,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Optional;
-
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -56,4 +55,5 @@ class ContactServiceTest {
 
         assertTrue(message.isRead());
     }
+
 }

@@ -25,7 +25,7 @@ Kaynak: [02-functional-requirements.md](../02-functional-requirements.md)
 | Metot ve adres | Kim | Beklenen |
 |---|---|---|
 | `POST /iletisim` (`name`, `email`, `subject`, `message`) | Herkes | Başarılı: `302 /iletisim`. Hatalı: `200` |
-| `GET /admin`, `/admin/users`, `/admin/categories`, `/admin/events`, `/admin/messages`, `/admin/sales`, `/admin/coupons`, `/admin/logs` | Admin | `200`. Diğer roller: `403` |
+| `GET /admin`, `/admin/users`, `/admin/categories`, `/admin/events`, `/admin/messages`, `/admin/sales` | Admin | `200`. Diğer roller: `403` |
 
 ## Sayfalar
 
@@ -52,10 +52,8 @@ Her test adı, o testin prompt dosyasına gider.
 - [`ContactServiceTest.send_savesTrimmedUnreadMessage`](../../.github/prompts/ContactServiceTest/send_savesTrimmedUnreadMessage.prompt.md) · D-01 · Mesaj boşlukları temizlenip okunmamış olarak kaydedilir
 - [`ContactServiceTest.markAsRead_setsReadTrue`](../../.github/prompts/ContactServiceTest/markAsRead_setsReadTrue.prompt.md) · D-01 · Admin mesajı okundu olarak işaretleyebilir
 
-**Entegrasyon** (3)
+**Entegrasyon** (1)
 
-- [`ContactFlowIT.visitor_sendsMessage`](../../.github/prompts/ContactFlowIT/visitor_sendsMessage.prompt.md) · D-01 · Giriş yapmamış ziyaretçi mesaj gönderebilir, mesaj veritabanına kaydedilir
-- [`ContactFlowIT.emptyMessage_showsError`](../../.github/prompts/ContactFlowIT/emptyMessage_showsError.prompt.md) · D-01 · Boş mesaj gönderilemez, formda hata gösterilir
 - [`ContactFlowIT.admin_readsMessage`](../../.github/prompts/ContactFlowIT/admin_readsMessage.prompt.md) · D-01 · Admin gelen mesajları görür ve okundu olarak işaretler
 
 **Uçtan uca** (3)
@@ -66,4 +64,4 @@ Her test adı, o testin prompt dosyasına gider.
 
 ## İlgili prompt
 
-[prompts/12-contact-support.md](../prompts/12-contact-support.md)
+[prompts/08-contact-support.md](../prompts/08-contact-support.md)

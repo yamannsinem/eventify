@@ -14,7 +14,7 @@ Sen LLM tabanlı test ajanları geliştiren ve modelin kararlarını kanıtla do
 
 ## Bağlam
 
-- Geliştirme prompt'u: [docs/prompts/16-ai-test-agent.md](../../../docs/prompts/16-ai-test-agent.md)
+- Geliştirme prompt'u: [docs/prompts/12-ai-test-agent.md](../../../docs/prompts/12-ai-test-agent.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `com.eventify.ai.AiTestAgent`
 - Test dosyası: `src/test/java/com/eventify/ai/AiTestAgent.java`
@@ -22,7 +22,7 @@ Sen LLM tabanlı test ajanları geliştiren ve modelin kararlarını kanıtla do
 
 ## Senaryo
 
-- **Given** uygulama H2 ile açık; ajan kendi test verisini (6 rol, etkinlikler, satılmış ve ayrılmış koltuklar, kuponlar, yorum, takip, bildirim) kurmuş ve anlık görüntüsünü almış
+- **Given** uygulama H2 ile açık; ajan kendi test verisini (6 rol, etkinlikler, satılmış ve ayrılmış koltuklar, takip, bildirim) kurmuş ve anlık görüntüsünü almış
 - **When** ajan izlenebilirlik matrisini çıkarır, `coverage-analysis` ve `scenario-generation` prompt'larını gönderir, her senaryoyu anlık görüntüyü geri yükleyip rolle giriş yaparak HTTP isteği olarak çalıştırır, farklı çıkanları `scenario-review` ve gerekirse `bug-recheck` ile değerlendirtir
 - **Then**
   - her gereksinim için bir kapsam testi ve her senaryo için bir dinamik test üretilir (testi olmayan gereksinimin kapsam testi atlanır)

@@ -9,7 +9,7 @@ Her başarısız test için olası nedeni ve düzeltme önerisini yaz.
 
 ## Bağlam
 
-Paketler: com.eventify.user (kullanıcı), com.eventify.event (etkinlik ve katalog), com.eventify.ticket (bilet), com.eventify.order (sipariş, ödeme ve kupon), com.eventify.review (değerlendirme), com.eventify.audit (işlem kaydı), com.eventify.follow (takip ve bildirim), com.eventify.contact (iletişim).
+Paketler: com.eventify.user (kullanıcı), com.eventify.event (etkinlik ve katalog), com.eventify.ticket (bilet ve satış), com.eventify.follow (takip ve bildirim), com.eventify.contact (iletişim).
 Testler: unit (JUnit 5, Mockito), entegrasyon (MockMvc, H2), uçtan uca (Selenium).
 
 ## Cevap biçimi

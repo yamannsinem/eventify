@@ -14,7 +14,7 @@
 ![JUnit 5](https://img.shields.io/badge/JUnit_5-25A162?style=for-the-badge&logo=junit5&logoColor=white)
 ![Selenium](https://img.shields.io/badge/Selenium-43B02A?style=for-the-badge&logo=selenium&logoColor=white)
 ![Jenkins](https://img.shields.io/badge/Jenkins-D24939?style=for-the-badge&logo=jenkins&logoColor=white)
-![LLM API](https://img.shields.io/badge/LLM-Groq_API-F55036?style=for-the-badge)
+![LLM API](https://img.shields.io/badge/LLM-Gemini_API-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)
 
 </div>
 
@@ -23,7 +23,7 @@
 
 ## 📖 Hakkında
 
-eventify; kullanıcıların etkinlik arayıp koltuk seçerek bilet alabildiği, kuponla indirim kullanabildiği, katıldığı etkinliği puanlayabildiği, sevdikleri sanatçı ve kategorileri takip edip yeni etkinliklerden haberdar olabildiği bir platformdur. Organizatörler kendi etkinliklerini yönetir, adminler ise tüm sistemi yönetir.
+eventify; kullanıcıların etkinlik arayıp koltuk seçerek bilet alabildiği, sevdikleri sanatçı ve kategorileri takip edip yeni etkinliklerden haberdar olabildiği bir platformdur. Organizatörler kendi etkinliklerini yönetir, adminler ise tüm sistemi yönetir.
 
 Projenin asıl odağı, bu uygulamayı her commit'te **otomatik testlerden geçiren** ve hata varsa **deploy'u durduran** bir CI/CD altyapısı kurmaktır.
 
@@ -34,8 +34,8 @@ Proje **PDD (Prompt Driven Development)** yaklaşımıyla yürütülür. Doküma
 | Katman | Yer | İçerik |
 |---|---|---|
 | 1 · Proje | [`docs/01`–`09`](docs/README.md) | Genel bakış, gereksinimler, mimari, veritabanı, arayüz, güvenlik, test stratejisi, pipeline, AI ajanı |
-| 2 · Modül | [`docs/modules/`](docs/modules) | Her modülün gereksinimleri, iş kuralları, adresleri, sınıfları ve testleri |
-| 3 · Geliştirme prompt'u | [`docs/prompts/`](docs/prompts) | Projeyi sırayla kuran 16 prompt; AI ajanının çalışırken kullandığı prompt'lar [`docs/prompts/ai-agent/`](docs/prompts/ai-agent) |
+| 2 · Modül | [`docs/modules/`](docs/modules) | 4 modül ve destek bölümü: gereksinimler, iş kuralları, adresler, sınıflar, testler |
+| 3 · Geliştirme prompt'u | [`docs/prompts/`](docs/prompts) | Projeyi sırayla kuran 13 prompt; AI ajanının çalışırken kullandığı prompt'lar [`docs/prompts/ai-agent/`](docs/prompts/ai-agent) |
 | 4 · Test prompt'u | [`.github/prompts/`](.github/prompts) | Her test metodu için `<TestSınıfı>/<testMetodu>.prompt.md` |
 
 Bütün prompt'lar aynı bölümlerden oluşur: Rol, Görev, Bağlam, Senaryo (Given-When-Then, test prompt'larında), Kurallar, Kaçınılacaklar, Çıktı, Kabul kriterleri.
@@ -44,9 +44,9 @@ Bütün prompt'lar aynı bölümlerden oluşur: Rol, Görev, Bağlam, Senaryo (G
 
 | Rol | Yetkiler |
 |---|---|
-| 👑 **ADMIN** | Kullanıcı ve rol yönetimi, kategori ve kupon yönetimi, iletişim mesajları, tüm etkinlikleri görme ve silme, tüm satış raporları, yorum silme, işlem kaydı |
+| 👑 **ADMIN** | Kullanıcı ve rol yönetimi, kategori yönetimi, iletişim mesajları, tüm etkinlikleri görme ve silme, tüm satış raporları |
 | 🎤 **ORGANIZER** | Kendi etkinliklerini oluşturma, düzenleme ve silme, sanatçı ve mekan ekleme, kendi satış raporu |
-| 🎫 **USER** | Koltuk seçme, kuponla bilet satın alma ve iptal etme, Biletlerim, Siparişlerim, katıldığı etkinliği değerlendirme, sanatçı/kategori takibi |
+| 🎫 **USER** | Koltuk seçme, bilet satın alma ve iptal etme, Biletlerim, sanatçı/kategori takibi, favoriler, bildirimler |
 | 👀 **Ziyaretçi** | Giriş yapmadan etkinlikleri arayabilir ve görüntüleyebilir. |
 
 Roller birbirinden ayrıdır: organizatör paneline yalnızca organizatör, admin paneline yalnızca admin girer. Bilet yalnızca müşteri hesabıyla alınır. Menüler ve sayfalardaki butonlar da role göre değişir.
@@ -55,28 +55,27 @@ Roller birbirinden ayrıdır: organizatör paneline yalnızca organizatör, admi
 
 ## 🧩 Modüller
 
-| Modül | Özellikler |
-|---|---|
-| 🔑 **Kullanıcı & Kimlik** | Kayıt, giriş/çıkış, profil, şifre değiştirme, kullanıcı yönetimi |
-| 🎪 **Etkinlik & Katalog** | Etkinlik yönetimi, kategori, sanatçı, mekan/koltuk planı, arama |
-| 💺 **Bilet & Rezervasyon** | Koltuk seçimi, 10 dk geçici ayırma, satın alma, iptal/iade, biletlerim |
-| 🔔 **Takip & Bildirim** | Sanatçı takibi, kategori takibi, bildirimler, favoriler, kişisel akış |
-| 🧾 **Sipariş & Ödeme** | Sipariş ve ödeme kaydı, indirim kuponu, kısmi ve tam iade, Siparişlerim, admin kupon yönetimi |
-| ⭐ **Değerlendirme** | Katılınan etkinliğe 1-5 puan ve yorum, ortalama puan, yorum silme |
-| 📜 **İşlem Kaydı** | Admin işlemlerinin (rol, kilit, silme, kupon) kaydı ve türe göre süzme |
+| Modül | Gereksinimler | Özellikler |
+|---|---|---|
+| 🔑 **Kullanıcı ve roller** | F-01 – F-05 | Kayıt, giriş/çıkış, profil, şifre değiştirme, admin kullanıcı yönetimi (rol, kilit), rol bazlı paneller |
+| 🎪 **Etkinlik ve katalog** | F-06 – F-10 | Etkinlik arama ve filtreler, etkinlik ve sanatçı sayfası, organizatör etkinlik yönetimi, sanatçı, mekan ve kategori, REST API |
+| 💺 **Bilet ve satış** | F-11 – F-15 | Koltuk seçimi, 10 dk geçici ayırma, demo ödeme, Biletlerim ve iptal, satış raporu |
+| 🔔 **Takip ve bildirim** | F-16 – F-20 | Sanatçı takibi, kategori takibi, yeni etkinlik bildirimi, favoriler, Senin için akışı |
+| 💬 **İletişim ve destek** | D-01 | İletişim formu, admin mesajları, SSS ve Türkçe hata sayfaları |
+
+Toplam 20 fonksiyonel gereksinim, 7 güvenlik gereksinimi (G-01 – G-07) ve 1 destek gereksinimi vardır: [`docs/02-functional-requirements.md`](docs/02-functional-requirements.md)
 
 ## 🗄️ Veritabanı
 
-PostgreSQL üzerinde **16 tablo** vardır. Tablolar JPA varlıklarından oluşturulur.
+PostgreSQL üzerinde **11 tablo** vardır. Tablolar JPA varlıklarından oluşturulur.
 
-| Alan | Tablolar |
+| Modül | Tablolar |
 |---|---|
 | Kullanıcı | `users` |
-| Katalog | `categories`, `artists`, `venues`, `events` |
-| Bilet ve ödeme | `tickets`, `orders`, `payments`, `coupons` |
-| Takip | `artist_follows`, `category_follows`, `favorites`, `notifications` |
-| Değerlendirme | `reviews` |
-| Destek ve yönetim | `contact_messages`, `audit_logs` |
+| Etkinlik ve katalog | `categories`, `artists`, `venues`, `events` |
+| Bilet | `tickets` |
+| Takip ve bildirim | `artist_follows`, `category_follows`, `favorites`, `notifications` |
+| Destek | `contact_messages` |
 
 ```mermaid
 erDiagram
@@ -86,13 +85,6 @@ erDiagram
     VENUES ||--o{ EVENTS : "mekan"
     USERS ||--o{ TICKETS : "sahibi"
     EVENTS ||--o{ TICKETS : "koltuk"
-    USERS ||--o{ ORDERS : "müşteri"
-    EVENTS ||--o{ ORDERS : "etkinlik"
-    ORDERS ||--|{ TICKETS : "içerir"
-    ORDERS ||--|| PAYMENTS : "ödeme"
-    COUPONS |o--o{ ORDERS : "indirim"
-    USERS ||--o{ REVIEWS : "yazar"
-    EVENTS ||--o{ REVIEWS : "puan"
     USERS ||--o{ ARTIST_FOLLOWS : "takipçi"
     ARTISTS ||--o{ ARTIST_FOLLOWS : "takip"
     USERS ||--o{ CATEGORY_FOLLOWS : "takipçi"
@@ -101,7 +93,6 @@ erDiagram
     EVENTS ||--o{ FAVORITES : "favori"
     USERS ||--o{ NOTIFICATIONS : "alıcı"
     EVENTS ||--o{ NOTIFICATIONS : "etkinlik"
-    USERS ||--o{ AUDIT_LOGS : "admin"
 ```
 
 `contact_messages` tablosu iletişim formundan gelen mesajları tutar, diğer tablolara bağlı değildir.
@@ -124,16 +115,15 @@ erDiagram
 - "Senin için" sayfası takip edilen sanatçı ve kategorilerin yalnızca yaklaşan etkinliklerini listeler.
 - Etkinlik silinince ona ait bildirimler ve favoriler de silinir.
 
-## 🧾 Sipariş, kupon ve değerlendirme kuralları
+## 🔒 Güvenlik
 
-- Her ödeme bir sipariş ve tekil `PAY-` referanslı bir ödeme kaydı oluşturur. Siparişte ara toplam, indirim ve ödenen tutar ayrı tutulur.
-- Kupon ödeme sayfasında yazılır, büyük küçük harf ayırmaz. İndirim her biletin fiyatından yüzde olarak düşülür ve tam liraya aşağı yuvarlanır.
-- Kapalı, süresi dolmuş veya kullanım hakkı bitmiş kupon reddedilir, ödeme yapılmaz ve koltuklar ayrılmış kalır. Ücretsiz siparişte kupon kullanılmaz.
-- Bilet iptal edilince o biletin indirimli tutarı iade edilir. Siparişte iptal edilmemiş bilet kaldıysa ödeme "Kısmi iade", hepsi iptal edildiyse "İade edildi" olur.
-- Admin kupon oluşturur (kod 4-20 harf veya rakam, %1-90 indirim, 1-1000 kullanım hakkı), kapatır ve yeniden açar.
-- Etkinlik başladıktan sonra o etkinliğe aktif bileti olan müşteri 1-5 puan ve en fazla 500 karakter yorum bırakır. Her müşteri bir etkinliği bir kez değerlendirir.
-- Müşteri kendi yorumunu, admin her yorumu silebilir. Adminin başkasının yorumunu silmesi işlem kaydına yazılır.
-- Rol değiştirme, hesap kilitleme ve açma, kategori ekleme ve silme, etkinlik silme ve kupon işlemleri admin işlem kaydına yazılır. Kayıtlar arayüzden silinemez.
+- Şifreler BCrypt ile saklanır, bütün formlar CSRF anahtarı ister (G-01, G-03).
+- Rol yetkileri adres düzeyinde `SecurityConfig` ile verilir, tam matris `yetki-matrisi.csv` dosyasında test edilir (G-02).
+- Kullanıcı başkasının biletini, etkinliğini ya da bildirimini değiştiremez; bu kontrol serviste yapılır (G-04).
+- Takip ve favori sonrası yalnızca site içi adrese dönülür, dış siteye yönlendiren adres yok sayılır (G-05).
+- Aynı e-postayla 5 hatalı girişten sonra o e-posta 15 dakika giriş yapamaz (G-06).
+- Admin bir kullanıcıyı kilitlediğinde ya da rolünü değiştirdiğinde kullanıcının açık oturumu hemen kapanır (G-07).
+- Veritabanı şifresi, demo şifreleri ve LLM anahtarı koda yazılmaz; `.env` dosyasında ve Jenkins'in Secret text kimlik bilgisinde durur.
 
 ## 🔌 REST API
 
@@ -152,7 +142,8 @@ flowchart LR
     C --> D["🔗 Integration Test"]
     D --> E["🌐 E2E Test"]
     E --> K["📊 Coverage (JaCoCo)"]
-    K --> F["🤖 AI Agent Test"]
+    K --> L["🧬 AI Coverage Agent"]
+    L --> F["🤖 AI Agent Test"]
     F --> G["🚀 Local Deploy"]
 
     B -. hata .-> X["⛔ Deploy YOK"]
@@ -160,6 +151,7 @@ flowchart LR
     D -. hata .-> X
     E -. hata .-> X
     K -. hata .-> X
+    L -. hata .-> X
     F -. hata .-> X
 
     style G fill:#2ea44f,color:#fff
@@ -173,7 +165,9 @@ flowchart LR
 | **Unit** | JUnit 5, Mockito | Service sınıfları ve iş kuralları | `*Test.java` |
 | **Integration** | Spring Boot Test, MockMvc, H2 | Katmanlar ve veritabanı birlikte, rol bazlı erişim | `*IT.java` |
 | **E2E** | Selenium (görünmez Chrome) | Her rol için baştan sona kullanıcı senaryoları, her sayfa en az bir testte açılır | `*E2E.java` |
-| **AI** | LLM API (Groq) | Gereksinim kapsamı, LLM'in ürettiği senaryolar | `ai/AiTestAgent.java` |
+| **AI** | LLM API (Gemini) | Kırmızı satırlar için yeni birim testleri, gereksinim kapsamı, LLM'in ürettiği senaryolar | `ai/AiCoverageAgent.java`, `ai/AiTestAgent.java` |
+
+Test sayıları: **43 birim**, **25 entegrasyon**, **20 E2E** test metodu. Her gereksinimin en az bir testi vardır, uygulamadaki 34 sayfanın hepsi en az bir E2E testinde açılır.
 
 ### E2E sayfa kapsamı
 
@@ -182,9 +176,9 @@ E2E testleri çalışırken her istek sunucu tarafında kaydedilir (`PageVisitRe
 | Rol | Akış | Test |
 |---|---|---|
 | Ziyaretçi | Arama, etkinlik ve sanatçı sayfası, kayıt, giriş, iletişim formu, destek sayfası | `EventJourneyE2E`, `AuthJourneyE2E`, `SupportJourneyE2E` |
-| Müşteri | Koltuk seçme, ödeme, kupon, Siparişlerim, iptal ve iade, değerlendirme, takip, favori, bildirim, şifre değiştirme | `TicketJourneyE2E`, `OrderJourneyE2E`, `ReviewJourneyE2E`, `FollowJourneyE2E`, `AccountJourneyE2E` |
+| Müşteri | Koltuk seçme, ödeme, Biletlerim ve iptal, takip, favori, bildirim, şifre değiştirme | `TicketJourneyE2E`, `FollowJourneyE2E`, `AccountJourneyE2E` |
 | Organizatör | Etkinlik oluşturma ve düzenleme, sanatçı ve mekan ekleme, satışlar | `EventJourneyE2E`, `OrganizerJourneyE2E` |
-| Admin | Kullanıcı kilitleme, mesajlar, kategoriler, tüm etkinlikler, satışlar, kuponlar, işlem kaydı, yorum silme | `AdminJourneyE2E`, `AdminManagementJourneyE2E`, `ReviewJourneyE2E`, `SupportJourneyE2E` |
+| Admin | Kullanıcı kilitleme, mesajlar, kategoriler, tüm etkinlikler, satışlar | `AdminJourneyE2E`, `AdminManagementJourneyE2E`, `SupportJourneyE2E` |
 
 ### Kod kapsamı (JaCoCo)
 
@@ -202,9 +196,18 @@ Her test, doğruladığı gereksinimin kodunu JUnit `@Tag` etiketiyle taşır. �
 - Bir gereksinimin bütün testleri tek komutla çalıştırılabilir: `./mvnw verify '-Dgroups=F-11'`
 - AI ajanı bu matrisi koddan okur. Hiç testi olmayan gereksinimi LLM'e sormadan, her çalıştırmada kesin olarak **Eksik** sayar ve Jenkins'te o gereksinimin kapsam testi atlanmış (skipped) olarak görünür.
 
+## 🧬 AI Kapsam Ajanı
+
+Jenkins'te Coverage aşamasından hemen sonra çalışır (`AiCoverageAgent`). JaCoCo raporunda hiçbir testin çalıştırmadığı **kırmızı satırları** bulur, en çok kırmızı satırı olan 3 sınıf için LLM'e JUnit 5 + Mockito birim testi yazdırır.
+
+- **Az token:** LLM'e sınıfın tamamı ya da bütün proje gönderilmez. Yalnızca sınıf başlığı, kırmızı satırı olan metotlar (satır numarası ve `✗` / `◐` işaretiyle), bu metotların çağırdığı yardımcı metotlar ve bu kodda geçen tiplerin imzaları gönderilir. Örneğin 184 satırlık `TicketService` için yaklaşık 90 satır gider.
+- **Doğrulama:** LLM'in yazdığı test ajan tarafından derlenir ve iki kez üst üste çalıştırılır. Derlenmez ya da başarısız olursa hata çıktısı LLM'e geri verilir, en fazla iki kez düzelttirilir.
+- **Projeye ekleme:** Geçen test `src/test/java/com/eventify/ai/generated/<Sınıf>AiTest.java` olarak, her test metodunun prompt'u `.github/prompts/<Sınıf>AiTest/` klasörüne yazılır. Sonraki pipeline'ların Unit Test aşamasında diğer testlerle birlikte otomatik çalışır ve kapsamı artırır.
+- **Rapor:** `kapsam-raporu.md` kırmızı satırı olan sınıfları, seçilen hedefleri, gönderilen kod satırı ve prompt boyutunu, sonucu gösterir; `kapsam-llm-kayitlari.md` bütün prompt ve cevapları içerir.
+
 ## 🤖 AI Test Ajanı
 
-Jenkins'te E2E testlerinden sonra, deploy'dan önce çalışır (`src/test/java/com/eventify/ai`). LLM olarak varsayılan **Groq API** (`openai/gpt-oss-120b`) kullanılır; `LLM_BASE_URL` ve `LLM_MODEL` ile yerel **Ollama** veya başka bir OpenAI uyumlu servis seçilebilir.
+Jenkins'te kapsam ajanından sonra, deploy'dan önce çalışır (`src/test/java/com/eventify/ai`). LLM olarak Google AI Studio'nun ücretsiz planıyla **Gemini API** (`gemini-3.8-flash`) kullanılır, Google'ın OpenAI uyumlu adresi üzerinden çağrılır. `LLM_BASE_URL`, `LLM_MODEL` ve `LLM_TOKENS_PER_MINUTE` ayarlarıyla OpenAI uyumlu başka bir API (örneğin Groq) seçilebilir.
 
 Ajan kendi test verisini (kullanıcılar, etkinlikler, satılmış biletler, takipler) oluşturur ve uygulamayı ayağa kaldırır, sonra şu adımlarla çalışır:
 
@@ -215,7 +218,7 @@ Ajan kendi test verisini (kullanıcılar, etkinlikler, satılmış biletler, tak
 
 Kritik bir senaryoda uygulama hatası bulunursa aşama başarısız olur ve **deploy yapılmaz**. Senaryolar Jenkins'in test sonuçlarında tek tek görünür.
 
-Groq'un ücretsiz planında bu model için dakikada 8.000 token sınırı vardır. Bu yüzden her istekte cevap payı prompt'un uzunluğuna göre hesaplanır, prompt ile cevabın toplamı bu sınırın altında kalır. Senaryo üretimi düşük, değerlendirme adımları orta akıl yürütme seviyesiyle (`reasoning_effort`) çağrılır. Sınıra takılan istek Groq'un bildirdiği süre kadar bekleyip, JSON'u bozuk gelen cevap da kısa bir beklemeden sonra tekrar gönderilir. LLM kayıtları ajan hata verse bile `llm-kayitlari.md` dosyasına yazılır.
+Her istekte cevap payı, sağlayıcının dakikalık token sınırına (`LLM_TOKENS_PER_MINUTE`) ve prompt'un uzunluğuna göre hesaplanır; prompt ile cevabın toplamı bu sınırın altında kalır. Dakikalık sınırı düşük olan Groq gibi bir sağlayıcıda bu değer `8000` yapılır. Gemini'nin ücretsiz planında dakikalık ve günlük istek sınırları proje başınadır ve Google AI Studio'daki Rate limit sayfasında görünür. Sınıra takılan istek sağlayıcının bildirdiği süre kadar bekleyip, JSON'u bozuk gelen cevap da kısa bir beklemeden sonra tekrar gönderilir. LLM kayıtları ajan hata verse bile `llm-kayitlari.md` dosyasına yazılır. Cevap payı küçükse ajan daha az senaryo ister (en az 4, en fazla 12), böylece cevap yarıda kesilmez.
 
 Ajanın LLM'e gönderdiği sistem mesajı ve dört adımın prompt'ları Java kodunda değil, [`docs/prompts/ai-agent/`](docs/prompts/ai-agent) klasöründeki dosyalardadır. Ajan dosyayı okuyup `{{yerTutucu}}` alanlarını doldurur; `PromptFileTest` her dosyanın eksiksiz doldurulabildiğini birim testi olarak kontrol eder.
 
@@ -247,10 +250,18 @@ cp .env.example .env
 | `./mvnw verify` | Unit ve entegrasyon testleri |
 | `./mvnw verify -DskipUnitTests=true '-Dit.test=*E2E'` | Selenium testleri |
 
-AI ajanını yerelde çalıştırmak için `.env` dosyasına `LLM_API_KEY` eklenir. Anahtar yoksa ajan atlanır, anahtar repoya yazılmaz.
+AI ajanını yerelde çalıştırmak için `.env` dosyasına Google AI Studio'dan alınan Gemini anahtarı `LLM_API_KEY` olarak eklenir. Anahtar yoksa ajan atlanır, anahtar repoya yazılmaz. Başka bir sağlayıcı kullanılacaksa `.env`'e şunlar da yazılır:
+
+| Ayar | Gemini (varsayılan) | Groq |
+|---|---|---|
+| `LLM_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai` | `https://api.groq.com/openai/v1` |
+| `LLM_MODEL` | `gemini-3.8-flash` | `openai/gpt-oss-120b` |
+| `LLM_TOKENS_PER_MINUTE` | `250000` | `8000` |
 
 | Komut | Ne yapar |
 |---|---|
+| `./mvnw verify jacoco:report@rapor` | Testler ve JaCoCo raporu (kapsam ajanından önce) |
+| `./mvnw verify -DskipUnitTests=true '-Dit.test=AiCoverageAgent'` | AI kapsam ajanı, rapor `target/ai-agent/kapsam-raporu.md` dosyasına yazılır |
 | `./mvnw verify -DskipUnitTests=true '-Dit.test=AiTestAgent'` | AI test ajanı, rapor `target/ai-agent/ai-test-raporu.md` dosyasına yazılır |
 
 ## 🏗️ Jenkins
@@ -265,7 +276,8 @@ Jenkins aynı bilgisayarda çalışır. GitHub'a push yapılınca GitHub webhook
 | Integration Test | Entegrasyon testlerini çalıştırır, sonuçları raporlar |
 | E2E Test | Selenium testlerini çalıştırır, sonuçları ve sayfa kapsamı raporunu build'e ekler |
 | Coverage | Üç test seviyesinin JaCoCo kapsamını tek raporda toplar, raporu build'e ekler, kapsam eşiğin altındaysa pipeline'ı durdurur |
-| AI Agent Test | AI test ajanını çalıştırır, raporu ve LLM kayıtlarını build'e ekler. Groq anahtarı Jenkins'te `groq-api-key` adlı Secret text olarak saklanır |
+| AI Coverage Agent | AI kapsam ajanını çalıştırır, eklenen testleri, kapsam raporunu ve LLM kayıtlarını build'e ekler |
+| AI Agent Test | AI test ajanını çalıştırır, raporu ve LLM kayıtlarını build'e ekler. LLM anahtarı Jenkins'te `llm-api-key` adlı Secret text olarak saklanır |
 | Deploy | Eski sürümü durdurur, yeni jar'ı `C:/eventify-deploy` klasörüne kopyalayıp 8090 portunda başlatır |
 | Deploy Kontrol | `/actuator/health` adresi `UP` dönene kadar bekler, 60 saniyede açılmazsa pipeline başarısız olur |
 
@@ -305,8 +317,8 @@ GitHub webhook'u eklerken gönderdiği deneme isteği (`ping`) Türkçe Windows'
 - [x] Etkinlik & Katalog modülü ve REST API
 - [x] Bilet & Rezervasyon modülü ve satış raporu
 - [x] Takip & Bildirim modülü
-- [x] Sipariş, ödeme, kupon, değerlendirme ve işlem kaydı (16 tablo)
 - [x] AI Test Ajanı ve hata analizi
+- [x] AI Kapsam Ajanı: JaCoCo'nun kırmızı satırları için test yazıp projeye ekler
 - [x] JaCoCo kod kapsamı ve kalite kapısı
 - [x] PDD: katmanlı dokümantasyon, geliştirme ve test prompt'ları
 - [ ] Ayrı fonksiyonel ve güvenlik ajanları (bonus)

@@ -17,7 +17,7 @@ Sen Selenium WebDriver ile gerçek tarayıcıda kullanıcının baştan sona ak�
 - **F-17 · Kategori takibi:** Müşteri kategori sayfasından kategoriyi takip eder ve bırakır. Takip ettikleri Takip ettiklerim sayfasında listelenir.
 - **F-20 · Kişisel akış:** Senin için sayfası takip edilen sanatçı ve kategorilerin yalnızca yaklaşan etkinliklerini gösterir. Ana sayfada ilk dördü görünür.
 - Modül belgesi: [docs/modules/notification.md](../../../docs/modules/notification.md)
-- Geliştirme prompt'u: [docs/prompts/10-notification.md](../../../docs/prompts/10-notification.md)
+- Geliştirme prompt'u: [docs/prompts/07-notification.md](../../../docs/prompts/07-notification.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `Sanatçı sayfası, zil, Favorilerim, kategori takibi ve Senin için`
 - Test dosyası: `src/test/java/com/eventify/e2e/FollowJourneyE2E.java`

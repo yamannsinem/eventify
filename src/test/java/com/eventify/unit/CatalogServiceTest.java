@@ -1,6 +1,5 @@
 package com.eventify.unit;
 
-import com.eventify.audit.AuditService;
 import com.eventify.event.ArtistForm;
 import com.eventify.event.ArtistRepository;
 import com.eventify.event.CatalogService;
@@ -38,9 +37,6 @@ class CatalogServiceTest {
     @Mock
     private EventRepository eventRepository;
 
-    @Mock
-    private AuditService auditService;
-
     @InjectMocks
     private CatalogService catalogService;
 
@@ -52,7 +48,7 @@ class CatalogServiceTest {
         when(categoryRepository.findById(1L)).thenReturn(Optional.of(konser));
         when(eventRepository.existsByCategoryId(1L)).thenReturn(true);
 
-        assertThrows(CategoryInUseException.class, () -> catalogService.deleteCategory(1L, "admin@eventify.local"));
+        assertThrows(CategoryInUseException.class, () -> catalogService.deleteCategory(1L));
         verify(categoryRepository, never()).delete(any());
     }
 

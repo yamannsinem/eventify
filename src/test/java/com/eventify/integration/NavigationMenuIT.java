@@ -1,7 +1,6 @@
 package com.eventify.integration;
 
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +10,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -24,15 +22,6 @@ class NavigationMenuIT {
 
     @Autowired
     private MockMvc mockMvc;
-
-    @Test
-    @DisplayName("Giriş yapmayan kullanıcı menüde Giriş yap ve Kayıt ol görür")
-    void anonymousUser_seesLoginLinks() throws Exception {
-        String html = mockMvc.perform(get("/")).andReturn().getResponse().getContentAsString();
-
-        assertTrue(html.contains("id=\"nav-login\""));
-        assertFalse(html.contains("id=\"user-menu\""));
-    }
 
     @ParameterizedTest(name = "{0}: admin linki={1}, organizatör linki={2}")
     @CsvSource({

@@ -15,7 +15,7 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 ## Bağlam
 
 - **F-01 · Kayıt olma:** Ad soyad, e-posta, 8-64 karakter şifre ve şifre tekrarı istenir. Aynı e-posta ikinci kez kullanılamaz. Yeni hesap müşteri rolüyle açılır.
-- **G-01 · Şifreler BCrypt ile saklanır.:** Şifreler BCrypt ile saklanır.
+- **G-01 · Güvenlik:** Şifreler BCrypt ile saklanır.
 - Modül belgesi: [docs/modules/user-management.md](../../../docs/modules/user-management.md)
 - Geliştirme prompt'u: [docs/prompts/04-user-management.md](../../../docs/prompts/04-user-management.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)

@@ -1,6 +1,6 @@
-# 09 · AI test ajanı
+# 09 · AI ajanları
 
-Ajan `src/test/java/com/eventify/ai` paketindedir ve Jenkins'te E2E ve Coverage aşamalarından sonra, deploy'dan önce çalışır. OpenAI uyumlu bir LLM API'siyle konuşur; anahtar ve adres `.env` dosyasından (`LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`) ya da Jenkins kimlik bilgisinden gelir.
+Projede iki AI ajanı vardır: JaCoCo'nun kırmızı satırları için birim testi yazan **kapsam ajanı** (`AiCoverageAgent`) ve gereksinimlerden HTTP senaryosu üreten **test ajanı** (`AiTestAgent`). İkisi de `src/test/java/com/eventify/ai` paketindedir ve Jenkins'te Coverage aşamasından sonra, deploy'dan önce çalışır. OpenAI uyumlu bir LLM API'siyle konuşur; anahtar ve adres `.env` dosyasından (`LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_TOKENS_PER_MINUTE`) ya da Jenkins kimlik bilgisinden gelir; varsayılan sağlayıcı Google AI Studio'nun ücretsiz planıyla Gemini'dir (`gemini-3.8-flash`, OpenAI uyumlu adres `https://generativelanguage.googleapis.com/v1beta/openai`).
 
 ## Prompt'lar
 
@@ -14,12 +14,33 @@ Ajanın LLM'e gönderdiği bütün prompt'lar kodun içinde değil, [prompts/ai-
 | `scenario-review.md` | 3. Farklı çıkan senaryoların değerlendirmesi | `senaryolar`, `adresler`, `testVerisi` |
 | `bug-recheck.md` | 4. Uygulama hatası kararının ikinci kontrolü | `senaryolar`, `gereksinimBelgesi`, `testVerisi` |
 | `failure-analysis.md` | Pipeline başarısız olunca hata analizi | `basarisizTestler` |
+| `unit-test-generation.md` | Kapsam ajanı: kırmızı satırlar için birim testi | `hedefSinif`, `hedefBasit`, `testSinifi`, `eksikMetotlar`, `gereksinimler`, `kaynakYolu`, `eksikKod`, `tipler` |
+| `unit-test-fix.md` | Kapsam ajanı: derlenmeyen ya da başarısız testin düzeltilmesi | `hedefSinif`, `testSinifi`, `hatalar`, `kod`, `kaynakYolu`, `eksikKod`, `tipler` |
 
-## Adımlar
+## Kapsam ajanı
 
 ```mermaid
 flowchart TB
-    T["Test verisi kur<br/>6 rol, etkinlikler, biletler, kuponlar"] --> M["İzlenebilirlik matrisi<br/>@Tag etiketlerinden"]
+    J["JaCoCo raporu<br/>target/site/jacoco/jacoco.xml"] --> G["Kırmızı satırı olan metotlar<br/>en çok eksiği olan 3 sınıf"]
+    G --> K["Yalnızca bu metotlar, sınıf başlığı<br/>ve kullandığı tiplerin imzaları"]
+    K --> L["LLM · unit-test-generation<br/>JUnit 5 + Mockito testi"]
+    L --> D{"Derlendi ve iki kez<br/>üst üste geçti mi?"}
+    D -- evet --> S["Kaydet<br/>ai/generated/&lt;Sınıf&gt;AiTest.java<br/>.github/prompts/&lt;Sınıf&gt;AiTest/"]
+    D -- hayır --> F["LLM · unit-test-fix<br/>hata çıktısıyla, en fazla 2 kez"]
+    F --> D
+    S --> N["Sonraki pipeline'da Unit Test<br/>aşamasında çalışır"]
+```
+
+1. **Eksikleri bulma:** `CoverageReport` JaCoCo'nun XML raporunu okur. Hiçbir testin çalıştırmadığı satırlar kırmızı (`✗`), dallarının bir kısmı denenmemiş satırlar sarı (`◐`) işaretlenir. En az bir kırmızı satırı olan metotlar hedef olur, en çok kırmızı satırı olan 3 sınıf seçilir.
+2. **Az token:** LLM'e sınıfın tamamı gönderilmez. `GapCode` yalnızca sınıf başlığını, sabitleri, kırmızı satırı olan metotları ve bu metotların çağırdığı yardımcı metotları satır numarası ve işaretiyle çıkarır; `TypeSignatures` bu kodda geçen tiplerin imzalarını ekler. Örneğin 184 satırlık `TicketService` için yaklaşık 90 satır gider. Gereksinim listesi de yalnızca o modülün gereksinimleridir.
+3. **Doğrulama:** `GeneratedTestRunner` LLM'in yazdığı testi derler ve iki kez üst üste çalıştırır. Derlenmezse ya da başarısız olursa hata çıktısı LLM'e geri verilir, en fazla iki düzeltme istenir.
+4. **Kaydetme:** Geçen test `src/test/java/com/eventify/ai/generated/` klasörüne, her test metodunun prompt'u `.github/prompts/<TestSınıfı>/` klasörüne yazılır. Adı `Test` ile bittiği için sonraki pipeline'ın Unit Test aşamasında diğer birim testleriyle birlikte çalışır ve JaCoCo kapsamını artırır.
+
+## Test ajanının adımları
+
+```mermaid
+flowchart TB
+    T["Test verisi kur<br/>6 rol, etkinlikler, biletler, bildirimler"] --> M["İzlenebilirlik matrisi<br/>@Tag etiketlerinden"]
     M --> A1["1 · Kapsam analizi<br/>TESTLI / ZAYIF / EKSIK"]
     A1 --> A2["2 · Senaryo üretimi<br/>4-12 HTTP senaryosu"]
     A2 --> R["Her senaryodan önce H2 anlık görüntüsü geri yüklenir,<br/>rolle giriş yapılır, istek gönderilir"]
@@ -52,7 +73,11 @@ flowchart TB
 | `ai-test-raporu.md` | Gereksinim kapsamı, üretilen senaryolar, sonuçları ve kararları |
 | `llm-kayitlari.md` | Gönderilen sistem mesajı, prompt'lar, cevaplar ve süreleri |
 | `hata-analizi.md` | Pipeline başarısız olduğunda hata analizi |
+| `kapsam-raporu.md` | Kapsam ajanı: kırmızı satırı olan sınıflar, seçilen hedefler, gönderilen kod ve prompt boyutu, sonuçlar |
+| `kapsam-llm-kayitlari.md` | Kapsam ajanının prompt'ları ve LLM cevapları |
+| `yeni-testler/` | Kapsam ajanının eklediği test sınıfları ve prompt'larının kopyası |
 
-## İlgili prompt
+## İlgili prompt'lar
 
-[prompts/16-ai-test-agent.md](prompts/16-ai-test-agent.md)
+- [prompts/12-ai-test-agent.md](prompts/12-ai-test-agent.md)
+- [prompts/13-ai-coverage-agent.md](prompts/13-ai-coverage-agent.md)

@@ -11,8 +11,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.regex.Pattern;
+
 @Controller
 public class FollowController {
+
+    private static final Pattern UNSAFE_ESCAPE = Pattern.compile("%(2f|5c|0[0-9a-f]|1[0-9a-f]|7f)", Pattern.CASE_INSENSITIVE);
 
     private final FollowService followService;
 
@@ -87,7 +91,9 @@ public class FollowController {
     }
 
     private static String redirectTo(String back, String fallback) {
-        boolean safe = back != null && back.startsWith("/") && !back.startsWith("//") && !back.contains("\\");
+        boolean safe = back != null && back.startsWith("/") && !back.startsWith("//")
+                && back.chars().noneMatch(c -> c <= ' ' || c == '\\' || c == 127)
+                && !UNSAFE_ESCAPE.matcher(back).find();
         return "redirect:" + (safe ? back : fallback);
     }
 }

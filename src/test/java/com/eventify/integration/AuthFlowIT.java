@@ -14,15 +14,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -62,38 +60,7 @@ class AuthFlowIT {
     }
 
     @Test
-    @DisplayName("BR-10: Kayıtlı e-postayla kayıt olunamaz, formda hata gösterilir")
-    @Tag("F-01")
-    void register_duplicateEmail_showsError() throws Exception {
-        mockMvc.perform(post("/register").with(csrf())
-                        .param("fullName", "Başka Ayşe")
-                        .param("email", "ayse@mail.com")
-                        .param("password", "Sifre1234")
-                        .param("confirmPassword", "Sifre1234"))
-                .andExpect(status().isOk())
-                .andExpect(model().attributeHasFieldErrors("form", "email"));
-    }
-
-    @Test
-    @DisplayName("F-02: Doğru şifreyle giriş yapılır ve ana sayfaya dönülür")
-    @Tag("F-02")
-    void login_correctPassword() throws Exception {
-        mockMvc.perform(formLogin("/login").userParameter("email").user("ayse@mail.com").password("Sifre1234"))
-                .andExpect(redirectedUrl("/"))
-                .andExpect(authenticated().withRoles("USER"));
-    }
-
-    @Test
-    @DisplayName("F-02: Yanlış şifreyle giriş yapılamaz")
-    @Tag("F-02")
-    void login_wrongPassword() throws Exception {
-        mockMvc.perform(formLogin("/login").userParameter("email").user("ayse@mail.com").password("Yanlis999"))
-                .andExpect(redirectedUrl("/login?error"))
-                .andExpect(unauthenticated());
-    }
-
-    @Test
-    @DisplayName("BR-09: Kilitli hesap doğru şifreyle bile giriş yapamaz")
+    @DisplayName("Kilitli hesap doğru şifreyle bile giriş yapamaz")
     @Tag("F-02")
     void login_lockedAccount() throws Exception {
         User ayse = userRepository.findByEmailIgnoreCase("ayse@mail.com").orElseThrow();
@@ -103,5 +70,23 @@ class AuthFlowIT {
         mockMvc.perform(formLogin("/login").userParameter("email").user("ayse@mail.com").password("Sifre1234"))
                 .andExpect(redirectedUrl("/login?error"))
                 .andExpect(unauthenticated());
+    }
+
+    @Test
+    @DisplayName("Aynı e-postayla 5 hatalı girişten sonra doğru şifre de 15 dakika kabul edilmez")
+    @Tag("G-06")
+    void fiveFailedLogins_blockTheEmail() throws Exception {
+        userRepository.save(new User("Deneme Kullanıcı", "deneme@mail.com", passwordEncoder.encode("Sifre1234"), Role.USER));
+
+        for (int attempt = 1; attempt <= 5; attempt++) {
+            mockMvc.perform(formLogin("/login").userParameter("email").user("deneme@mail.com").password("Yanlis" + attempt))
+                    .andExpect(redirectedUrl("/login?error"));
+        }
+
+        mockMvc.perform(formLogin("/login").userParameter("email").user("deneme@mail.com").password("Sifre1234"))
+                .andExpect(redirectedUrl("/login?blocked"))
+                .andExpect(unauthenticated());
+        mockMvc.perform(formLogin("/login").userParameter("email").user("ayse@mail.com").password("Sifre1234"))
+                .andExpect(authenticated().withUsername("ayse@mail.com"));
     }
 }

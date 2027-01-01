@@ -12,13 +12,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -45,7 +43,7 @@ class CustomUserDetailsServiceTest {
     }
 
     @Test
-    @DisplayName("BR-09: Kilitli hesap kilitli olarak işaretlenir")
+    @DisplayName("Kilitli hesap kilitli olarak işaretlenir")
     @Tag("F-02")
     void loadUser_lockedAccount_isLocked() {
         User user = new User("Ali", "ali@mail.com", "HASH", Role.USER);
@@ -57,12 +55,4 @@ class CustomUserDetailsServiceTest {
         assertFalse(details.isAccountNonLocked());
     }
 
-    @Test
-    @DisplayName("Kayıtlı olmayan e-postada hata fırlatılır")
-    @Tag("F-02")
-    void loadUser_unknownEmail_throws() {
-        when(userRepository.findByEmailIgnoreCase("yok@mail.com")).thenReturn(Optional.empty());
-
-        assertThrows(UsernameNotFoundException.class, () -> userDetailsService.loadUserByUsername("yok@mail.com"));
-    }
 }

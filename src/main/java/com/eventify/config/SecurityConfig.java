@@ -1,27 +1,31 @@
 package com.eventify.config;
 
+import com.eventify.user.LoginAttempts;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.session.HttpSessionEventPublisher;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, SessionRegistry sessionRegistry,
+                                                   LoginAttempts loginAttempts) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/login", "/register", "/error", "/destek", "/iletisim",
+                        .requestMatchers("/", "/login", "/register", "/error", "/403", "/destek", "/iletisim",
                                 "/css/**", "/js/**", "/images/**", "/fonts/**", "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.GET, "/events", "/events/*", "/artists/*",
                                 "/api/events", "/api/events/*").permitAll()
-                        .requestMatchers("/events/*/hold", "/events/*/buy", "/checkout/**", "/tickets/**", "/orders").hasRole("USER")
-                        .requestMatchers("/events/*/reviews").hasRole("USER")
-                        .requestMatchers("/reviews/**").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers("/events/*/hold", "/events/*/buy", "/checkout/**", "/tickets/**").hasRole("USER")
                         .requestMatchers("/artists/*/follow", "/follow/**", "/following", "/favorites/**",
                                 "/notifications/**", "/for-you").hasRole("USER")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
@@ -37,8 +41,23 @@ public class SecurityConfig {
                         .logoutUrl("/logout")
                         .logoutSuccessUrl("/login?logout")
                         .permitAll())
-                .exceptionHandling(ex -> ex.accessDeniedPage("/403"));
+                .exceptionHandling(ex -> ex.accessDeniedPage("/403"))
+                .sessionManagement(session -> session
+                        .maximumSessions(-1)
+                        .sessionRegistry(sessionRegistry)
+                        .expiredUrl("/login?expired"))
+                .addFilterBefore(new LoginAttemptFilter(loginAttempts), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
+    }
+
+    @Bean
+    public SessionRegistry sessionRegistry() {
+        return new SessionRegistryImpl();
+    }
+
+    @Bean
+    public HttpSessionEventPublisher httpSessionEventPublisher() {
+        return new HttpSessionEventPublisher();
     }
 }

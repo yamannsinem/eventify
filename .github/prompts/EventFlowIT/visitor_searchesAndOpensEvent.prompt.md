@@ -17,7 +17,7 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 - **F-06 · Etkinlik arama:** Yalnızca yaklaşan etkinlikler listelenir. Metin araması etkinlik adı, sanatçı, mekan, şehir ve kategoride yapılır. Şehir, kategori, tarih (bu akşam, yarın, hafta sonu) ve ücretsiz filtreleri vardır.
 - **F-07 · Etkinlik ve sanatçı sayfası:** Etkinlik sayfasında tarih, mekan, fiyat ve salon planı görünür. Olmayan etkinlik için 404 döner. Sanatçı sayfasında sanatçının yaklaşan etkinlikleri listelenir.
 - Modül belgesi: [docs/modules/event-catalog.md](../../../docs/modules/event-catalog.md)
-- Geliştirme prompt'u: [docs/prompts/06-event-catalog.md](../../../docs/prompts/06-event-catalog.md)
+- Geliştirme prompt'u: [docs/prompts/05-event-catalog.md](../../../docs/prompts/05-event-catalog.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `/events, /organizer/events, /admin/events, /api/events · etkinlik controller'ları`
 - Test dosyası: `src/test/java/com/eventify/integration/EventFlowIT.java`

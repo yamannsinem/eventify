@@ -15,12 +15,12 @@ Sen JUnit 5 ve Mockito ile iş kurallarını yalıtılmış olarak doğrulayan b
 ## Bağlam
 
 - **F-05 · Kullanıcı yönetimi:** Admin kullanıcıların rolünü değiştirir, hesaplarını kilitler veya açar. Admin kendi hesabının rolünü değiştiremez ve kendini kilitleyemez.
-- Modül belgesi: [docs/modules/role-management.md](../../../docs/modules/role-management.md)
-- Geliştirme prompt'u: [docs/prompts/05-role-management.md](../../../docs/prompts/05-role-management.md)
+- Modül belgesi: [docs/modules/user-management.md](../../../docs/modules/user-management.md)
+- Geliştirme prompt'u: [docs/prompts/04-user-management.md](../../../docs/prompts/04-user-management.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `com.eventify.user.AdminUserService`
 - Test dosyası: `src/test/java/com/eventify/unit/AdminUserServiceTest.java`
-- Sınıftaki hazırlık: `UserRepository` ve `AuditService` taklit edilir, servis `@InjectMocks` ile kurulur. İşlemi yapan admin `admin@eventify.local`.
+- Sınıftaki hazırlık: `UserRepository` taklit edilir, servis `@InjectMocks` ile kurulur. İşlemi yapan admin `admin@eventify.local`.
 
 ## Senaryo
 

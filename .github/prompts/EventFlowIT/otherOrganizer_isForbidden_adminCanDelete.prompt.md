@@ -15,9 +15,9 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 ## Bağlam
 
 - **F-08 · Etkinlik yönetimi:** Organizatör etkinlik oluşturur, düzenler ve siler. Yalnızca kendi etkinliğini yönetebilir. Tarih ileri bir tarih olmalı, fiyat 0-100000 TL arasında olmalıdır. Bileti satılmış etkinlik silinemez.
-- **G-04 · Kullanıcı başkasına ait bilet, etkinlik, bildirim veya yorum üzerinde işlem yapamaz (403), başkasının siparişlerini göremez.:** Kullanıcı başkasına ait bilet, etkinlik, bildirim veya yorum üzerinde işlem yapamaz (403), başkasının siparişlerini göremez.
+- **G-04 · Güvenlik:** Kullanıcı başkasına ait bilet, etkinlik veya bildirim üzerinde işlem yapamaz (403).
 - Modül belgesi: [docs/modules/event-catalog.md](../../../docs/modules/event-catalog.md)
-- Geliştirme prompt'u: [docs/prompts/06-event-catalog.md](../../../docs/prompts/06-event-catalog.md)
+- Geliştirme prompt'u: [docs/prompts/05-event-catalog.md](../../../docs/prompts/05-event-catalog.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `/events, /organizer/events, /admin/events, /api/events · etkinlik controller'ları`
 - Test dosyası: `src/test/java/com/eventify/integration/EventFlowIT.java`

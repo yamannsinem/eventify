@@ -17,10 +17,10 @@ Sen Selenium WebDriver ile gerçek tarayıcıda kullanıcının baştan sona ak�
 - **F-09 · Katalog yönetimi:** Organizatör sanatçı ve mekan ekler; aynı isimde iki sanatçı olamaz, mekanda 1-26 sıra ve sırada 1-40 koltuk olur. Admin kategori ekler ve siler; içinde etkinlik olan kategori silinemez.
 - **F-08 · Etkinlik yönetimi:** Organizatör etkinlik oluşturur, düzenler ve siler. Yalnızca kendi etkinliğini yönetebilir. Tarih ileri bir tarih olmalı, fiyat 0-100000 TL arasında olmalıdır. Bileti satılmış etkinlik silinemez.
 - **F-15 · Satış raporu:** Organizatör kendi etkinliklerinin satılan bilet, doluluk ve gelirini görür. Admin tüm etkinliklerinkini görür.
-- Modül belgesi: [docs/modules/reporting.md](../../../docs/modules/reporting.md)
-- Geliştirme prompt'u: [docs/prompts/11-reporting.md](../../../docs/prompts/11-reporting.md)
+- Modül belgesi: [docs/modules/event-catalog.md](../../../docs/modules/event-catalog.md)
+- Geliştirme prompt'u: [docs/prompts/05-event-catalog.md](../../../docs/prompts/05-event-catalog.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
-- Test edilen: `Admin paneli: Kuponlar, İşlem kaydı, Kategoriler, Tüm etkinlikler, Satışlar`
+- Test edilen: `Admin paneli: Kategoriler, Tüm etkinlikler, Satışlar`
 - Test dosyası: `src/test/java/com/eventify/e2e/AdminManagementJourneyE2E.java`
 - Sınıftaki hazırlık: `E2ETestBase`: uygulama rastgele portta H2 ile açılır, headless Chrome `--force-prefers-reduced-motion` ile çalışır, `WebDriverWait` 10 saniyedir. `createUser`, `login`, `logout`, `open`, `click`, `type`, `textOf`, `waitFor`, `menuName` yardımcıları vardır.
 

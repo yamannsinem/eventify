@@ -16,7 +16,7 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 
 - **F-15 · Satış raporu:** Organizatör kendi etkinliklerinin satılan bilet, doluluk ve gelirini görür. Admin tüm etkinliklerinkini görür.
 - Modül belgesi: [docs/modules/ticketing.md](../../../docs/modules/ticketing.md)
-- Geliştirme prompt'u: [docs/prompts/07-ticketing.md](../../../docs/prompts/07-ticketing.md)
+- Geliştirme prompt'u: [docs/prompts/06-ticketing.md](../../../docs/prompts/06-ticketing.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `/events/{id}/hold, /checkout, /tickets, /organizer/sales · TicketController + SalesController`
 - Test dosyası: `src/test/java/com/eventify/integration/TicketFlowIT.java`

@@ -21,6 +21,12 @@
     <div th:if="${param.error}" class="alert alert-error" id="login-error">
         E-posta veya şifre hatalı ya da hesabın kilitli.
     </div>
+    <div th:if="${param.blocked}" class="alert alert-error" id="login-blocked">
+        Çok fazla hatalı deneme yaptın. 15 dakika sonra tekrar dene.
+    </div>
+    <div th:if="${param.expired}" class="alert alert-info" id="session-expired-message">
+        Oturumun sonlandırıldı. Lütfen yeniden giriş yap.
+    </div>
     <div th:if="${param.logout}" class="alert alert-info" id="logout-message">
         Çıkış yaptın. Görüşmek üzere.
     </div>

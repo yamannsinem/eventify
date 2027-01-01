@@ -16,7 +16,7 @@ Sen JUnit 5 ve Mockito ile iş kurallarını yalıtılmış olarak doğrulayan b
 
 - **F-11 · Koltuk seçimi:** Yalnızca müşteri bilet alır. Tek seferde en az 1, en fazla 4 koltuk seçilir. Dolu koltuk, salonda olmayan koltuk veya başlamış etkinlik için ayırma yapılamaz.
 - Modül belgesi: [docs/modules/ticketing.md](../../../docs/modules/ticketing.md)
-- Geliştirme prompt'u: [docs/prompts/07-ticketing.md](../../../docs/prompts/07-ticketing.md)
+- Geliştirme prompt'u: [docs/prompts/06-ticketing.md](../../../docs/prompts/06-ticketing.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `com.eventify.ticket.TicketService`
 - Test dosyası: `src/test/java/com/eventify/unit/TicketServiceTest.java`

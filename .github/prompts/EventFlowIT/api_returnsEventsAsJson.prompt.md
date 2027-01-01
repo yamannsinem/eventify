@@ -16,7 +16,7 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 
 - **F-10 · REST API:** `GET /api/events` yaklaşan etkinlikleri JSON döner ve arama filtrelerini kabul eder. `GET /api/events/{id}` tek etkinliği döner, yoksa 404 verir. Giriş gerektirmez.
 - Modül belgesi: [docs/modules/event-catalog.md](../../../docs/modules/event-catalog.md)
-- Geliştirme prompt'u: [docs/prompts/06-event-catalog.md](../../../docs/prompts/06-event-catalog.md)
+- Geliştirme prompt'u: [docs/prompts/05-event-catalog.md](../../../docs/prompts/05-event-catalog.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `/events, /organizer/events, /admin/events, /api/events · etkinlik controller'ları`
 - Test dosyası: `src/test/java/com/eventify/integration/EventFlowIT.java`

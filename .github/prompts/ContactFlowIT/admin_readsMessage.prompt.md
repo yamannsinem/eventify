@@ -16,7 +16,7 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 
 - **D-01 · İletişim formu:** Herkes mesaj gönderebilir, mesaj en az 10 karakterdir. Admin mesajları okur ve okundu olarak işaretler.
 - Modül belgesi: [docs/modules/contact-support.md](../../../docs/modules/contact-support.md)
-- Geliştirme prompt'u: [docs/prompts/12-contact-support.md](../../../docs/prompts/12-contact-support.md)
+- Geliştirme prompt'u: [docs/prompts/08-contact-support.md](../../../docs/prompts/08-contact-support.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `/iletisim, /admin/messages · ContactController + AdminMessageController`
 - Test dosyası: `src/test/java/com/eventify/integration/ContactFlowIT.java`

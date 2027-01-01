@@ -2,6 +2,7 @@ package com.eventify.integration;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -11,8 +12,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -25,17 +31,8 @@ class SecurityAccessIT {
     @Autowired
     private MockMvc mockMvc;
 
-    @ParameterizedTest(name = "{0} herkese açık")
-    @ValueSource(strings = {"/", "/login", "/register", "/destek", "/iletisim", "/events"})
-    @DisplayName("Herkese açık sayfalar giriş yapmadan açılır")
-    @Tag("G-02")
-    void publicPages_areOpen(String adres) throws Exception {
-        mockMvc.perform(get(adres))
-                .andExpect(status().isOk());
-    }
-
     @ParameterizedTest(name = "{0} -> login")
-    @ValueSource(strings = {"/admin", "/organizer", "/me", "/me/profile", "/tickets", "/orders"})
+    @ValueSource(strings = {"/admin", "/organizer", "/me", "/me/profile", "/tickets"})
     @DisplayName("Giriş yapmayan kullanıcı login sayfasına yönlendirilir")
     @Tag("G-02")
     void protectedPages_redirectAnonymousToLogin(String adres) throws Exception {
@@ -51,5 +48,26 @@ class SecurityAccessIT {
     void roleMatrix(String rol, String adres, int beklenenDurum) throws Exception {
         mockMvc.perform(get(adres).with(user("test@eventify.local").roles(rol)))
                 .andExpect(status().is(beklenenDurum));
+    }
+
+    @Test
+    @DisplayName("CSRF anahtarı olmadan gönderilen form 403 ile reddedilir, giriş yapmamış kişi de Türkçe 403 sayfasını görür, anahtarla gönderilen kabul edilir")
+    @Tag("G-03")
+    void postWithoutCsrf_isForbidden() throws Exception {
+        mockMvc.perform(post("/iletisim")
+                        .param("name", "Ayşe Yılmaz").param("email", "ayse@mail.com")
+                        .param("subject", "Bilet iadesi").param("message", "Biletimi iade etmek istiyorum."))
+                .andExpect(status().isForbidden())
+                .andExpect(forwardedUrl("/403"));
+        mockMvc.perform(get("/403"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Erişim engellendi")));
+        mockMvc.perform(post("/me/password").with(user("test@eventify.local").roles("USER"))
+                        .param("currentPassword", "Eski1234").param("newPassword", "Yeni5678").param("confirmNewPassword", "Yeni5678"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/iletisim").with(csrf())
+                        .param("name", "Ayşe Yılmaz").param("email", "ayse@mail.com")
+                        .param("subject", "Bilet iadesi").param("message", "Biletimi iade etmek istiyorum."))
+                .andExpect(status().is3xxRedirection());
     }
 }

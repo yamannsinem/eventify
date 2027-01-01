@@ -14,7 +14,7 @@ Sen yardımcı sınıfları gerçek dosyalarla, taklit nesne kullanmadan test ed
 
 ## Bağlam
 
-- Geliştirme prompt'u: [docs/prompts/16-ai-test-agent.md](../../../docs/prompts/16-ai-test-agent.md)
+- Geliştirme prompt'u: [docs/prompts/12-ai-test-agent.md](../../../docs/prompts/12-ai-test-agent.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `com.eventify.ai.PromptFile`
 - Test dosyası: `src/test/java/com/eventify/ai/PromptFileTest.java`
@@ -37,7 +37,9 @@ Sen yardımcı sınıfları gerçek dosyalarla, taklit nesne kullanmadan test ed
         "scenario-generation   | senaryoSayisi,oncelikliGereksinimler,gereksinimBelgesi,testVerisi",
         "scenario-review       | senaryolar,adresler,testVerisi",
         "bug-recheck           | senaryolar,gereksinimBelgesi,testVerisi",
-        "failure-analysis      | basarisizTestler"
+        "failure-analysis      | basarisizTestler",
+        "unit-test-generation  | hedefSinif,hedefBasit,testSinifi,eksikMetotlar,gereksinimler,kaynakYolu,eksikKod,tipler",
+        "unit-test-fix         | hedefSinif,testSinifi,hatalar,kod,kaynakYolu,eksikKod,tipler"
 })
 ```
 

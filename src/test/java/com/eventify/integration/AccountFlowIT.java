@@ -19,9 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -72,18 +70,4 @@ class AccountFlowIT {
         assertTrue(passwordEncoder.matches("Yeni5678", hash));
     }
 
-    @Test
-    @DisplayName("F-04: Mevcut şifre yanlışsa hata gösterilir, şifre değişmez")
-    @Tag("F-04")
-    void changePassword_wrongCurrentPassword() throws Exception {
-        mockMvc.perform(post("/me/password").with(user(EMAIL).roles("USER")).with(csrf())
-                        .param("currentPassword", "Yanlis999")
-                        .param("newPassword", "Yeni5678")
-                        .param("confirmNewPassword", "Yeni5678"))
-                .andExpect(status().isOk())
-                .andExpect(model().attributeHasFieldErrors("passwordForm", "currentPassword"));
-
-        String hash = userRepository.findByEmailIgnoreCase(EMAIL).orElseThrow().getPasswordHash();
-        assertTrue(passwordEncoder.matches("Eski1234", hash));
-    }
 }

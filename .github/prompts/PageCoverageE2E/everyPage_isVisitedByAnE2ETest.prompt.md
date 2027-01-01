@@ -14,7 +14,7 @@ Sen test setinin kendisinin eksiksizliğini ölçen kontroller yazan bir test ot
 
 ## Bağlam
 
-- Geliştirme prompt'u: [docs/prompts/14-testing.md](../../../docs/prompts/14-testing.md)
+- Geliştirme prompt'u: [docs/prompts/10-testing.md](../../../docs/prompts/10-testing.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `PageVisitRecorder ve RequestMappingHandlerMapping`
 - Test dosyası: `src/test/java/com/eventify/e2e/PageCoverageE2E.java`

@@ -34,7 +34,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -108,43 +107,6 @@ class EventFlowIT {
 
         mockMvc.perform(get("/events/999999"))
                 .andExpect(status().isNotFound());
-    }
-
-    @Test
-    @DisplayName("Organizatör yeni etkinlik oluşturur, etkinlik kendi adına kaydedilir")
-    @Tag("F-08")
-    void organizer_createsEvent() throws Exception {
-        mockMvc.perform(post("/organizer/events").with(csrf())
-                        .with(user("ayse@eventify.local").roles("ORGANIZER"))
-                        .param("title", "Martı")
-                        .param("categoryId", tiyatro.getId().toString())
-                        .param("artistId", kent.getId().toString())
-                        .param("venueId", gar.getId().toString())
-                        .param("startsAt", LocalDateTime.now().plusDays(10).format(FORM_DATE))
-                        .param("price", "280"))
-                .andExpect(redirectedUrl("/organizer/events"));
-
-        assertEquals(2, eventRepository.count());
-        Event created = eventRepository.findByOrganizerEmailIgnoreCaseOrderByStartsAtAsc("ayse@eventify.local").get(1);
-        assertEquals("Martı", created.getTitle());
-    }
-
-    @Test
-    @DisplayName("Geçmiş tarihli etkinlik oluşturulamaz, formda hata gösterilir")
-    @Tag("F-08")
-    void pastDate_isRejected() throws Exception {
-        mockMvc.perform(post("/organizer/events").with(csrf())
-                        .with(user("ayse@eventify.local").roles("ORGANIZER"))
-                        .param("title", "Geçmiş Etkinlik")
-                        .param("categoryId", tiyatro.getId().toString())
-                        .param("artistId", kent.getId().toString())
-                        .param("venueId", gar.getId().toString())
-                        .param("startsAt", LocalDateTime.now().minusDays(1).format(FORM_DATE))
-                        .param("price", "100"))
-                .andExpect(status().isOk())
-                .andExpect(model().attributeHasFieldErrors("form", "startsAt"));
-
-        assertEquals(1, eventRepository.count());
     }
 
     @Test

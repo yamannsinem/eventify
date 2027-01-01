@@ -7,9 +7,9 @@ Bu belge uygulamanın fonksiyonel gereksinimlerini, rollerini ve adreslerinin be
 | Rol | Kod | Açıklama |
 |---|---|---|
 | Ziyaretçi | `ZIYARETCI` | Giriş yapmamış kişi. Etkinlikleri arar ve görüntüler. |
-| Müşteri | `MUSTERI` | Kayıt olan herkes bu rolle başlar. Bilet alır, kupon kullanır, iptal eder, siparişlerini görür, katıldığı etkinliği değerlendirir, sanatçı ve kategori takip eder, bildirim alır. |
+| Müşteri | `MUSTERI` | Kayıt olan herkes bu rolle başlar. Bilet alır, iptal eder, sanatçı ve kategori takip eder, bildirim alır. |
 | Organizatör | `ORGANIZATOR` | Kendi etkinliklerini, sanatçıları ve mekanları yönetir, kendi satışlarını görür. |
-| Admin | `ADMIN` | Kullanıcıları, kategorileri, kuponları ve mesajları yönetir, tüm etkinlikleri, satışları ve işlem kaydını görür, uygunsuz yorumları siler. Bilet alamaz, etkinlik oluşturamaz. |
+| Admin | `ADMIN` | Kullanıcıları, kategorileri ve mesajları yönetir, tüm etkinlikleri ve satışları görür. Bilet alamaz, etkinlik oluşturamaz. |
 
 ## Gereksinimler
 
@@ -59,25 +59,17 @@ Bu belge uygulamanın fonksiyonel gereksinimlerini, rollerini ve adreslerinin be
 | F-19 | Favoriler | Müşteri etkinliği favoriye ekler, ikinci basışta çıkarır. Favoriler Favorilerim sayfasında listelenir. |
 | F-20 | Kişisel akış | Senin için sayfası takip edilen sanatçı ve kategorilerin yalnızca yaklaşan etkinliklerini gösterir. Ana sayfada ilk dördü görünür. |
 
-### Sipariş, kupon ve değerlendirme
-
-| Kod | Gereksinim | Kabul kriterleri |
-|---|---|---|
-| F-21 | Kupon yönetimi | Admin kupon oluşturur: kod 4-20 harf veya rakamdır ve büyük harfe çevrilerek saklanır, indirim %1-90, kullanım hakkı 1-1000 arasındadır, son geçerlilik tarihi bugünden önce olamaz. Aynı kod ikinci kez oluşturulamaz. Admin kuponu kapatıp yeniden açabilir. |
-| F-22 | Kuponla ödeme | Müşteri ödeme sayfasında kupon kodu yazabilir, kod büyük küçük harf ayırmaz. Kupon her bilet fiyatından yüzde indirim yapar, indirim her bilette tam liraya aşağı yuvarlanır. Olmayan, kapalı, süresi dolmuş, kullanım hakkı bitmiş kupon veya ücretsiz siparişte kupon reddedilir; ödeme yapılmaz, koltuklar ayrılmış kalır. Kupon son geçerlilik günü boyunca kullanılabilir. Başarılı ödemede kuponun kullanım sayısı 1 artar. |
-| F-23 | Sipariş ve ödeme kaydı | Her başarılı ödeme bir sipariş (biletler, ara toplam, indirim, ödenen tutar) ve tekil `PAY-` referanslı bir ödeme kaydı oluşturur. Ödenen tutar 0 ise ödeme yöntemi Ücretsiz, değilse Kart olur. Bilet iptal edilince o biletin indirimli tutarı iade edilir; siparişte iptal edilmemiş bilet kaldıysa ödeme Kısmi iade, hepsi iptal edildiyse İade edildi olur. Müşteri Siparişlerim sayfasında yalnızca kendi siparişlerini görür. |
-| F-24 | Etkinlik değerlendirme | Etkinlik başladıktan sonra o etkinliğe aktif (ödenmiş, iptal edilmemiş) bileti olan müşteri 1-5 puan ve isteğe bağlı en fazla 500 karakter yorum bırakır. Her müşteri bir etkinliği bir kez değerlendirir. Etkinlik sayfasında ortalama puan (bir ondalık) ve yorumlar en yeniden eskiye görünür, yorumcunun soyadı baş harfiyle kısaltılır. Müşteri kendi yorumunu, admin her yorumu silebilir. |
-| F-25 | İşlem kaydı | Admin işlemleri (rol değiştirme, hesap kilitleme ve açma, kategori ekleme ve silme, etkinlik silme, kupon oluşturma, kapatma ve açma, başkasının yorumunu silme) işlem kaydına yazılır: işlemi yapan admin, işlem türü, ayrıntı ve zaman. Admin İşlem kaydı sayfasında son 200 kaydı en yeniden eskiye görür ve işlem türüne göre süzer. Kayıtlar arayüzden silinemez. |
-
 ### Güvenlik
 
 | Kod | Gereksinim |
 |---|---|
 | G-01 | Şifreler BCrypt ile saklanır. |
 | G-02 | Rol yetkisi olmayan sayfa 403 döner, giriş yapmamış kişi giriş sayfasına yönlendirilir. |
-| G-03 | Bütün POST formları CSRF anahtarı ister, anahtarsız istek 403 döner. |
-| G-04 | Kullanıcı başkasına ait bilet, etkinlik, bildirim veya yorum üzerinde işlem yapamaz (403), başkasının siparişlerini göremez. |
-| G-05 | Takip ve favori işlemlerinden sonra yalnızca site içi adrese yönlendirilir, dış siteye giden dönüş adresi yok sayılır. |
+| G-03 | Bütün POST formları CSRF anahtarı ister, anahtarsız istek 403 döner ve giriş yapmamış kişiye de Türkçe "Erişim engellendi" sayfası gösterilir. |
+| G-04 | Kullanıcı başkasına ait bilet, etkinlik veya bildirim üzerinde işlem yapamaz (403). |
+| G-05 | Takip ve favori işlemlerinden sonra yalnızca site içi adrese yönlendirilir, dış siteye giden dönüş adresi yok sayılır. Ters eğik çizgi, boşluk ya da kontrol karakteri, kodlanmış eğik çizgi (`%2F`, `%5C`) içeren dönüş adresi de yok sayılır. |
+| G-06 | Aynı e-postayla üst üste 5 hatalı giriş yapılırsa o e-postayla 15 dakika giriş yapılamaz (`302 /login?blocked`), doğru şifre de kabul edilmez. Başarılı giriş hatalı deneme sayısını sıfırlar. |
+| G-07 | Admin bir kullanıcıyı kilitlediğinde ya da rolünü değiştirdiğinde o kullanıcının açık oturumları hemen kapanır; kullanıcı bir sonraki istekte `302 /login?expired` alır. |
 
 ## Adresler ve beklenen davranış
 
@@ -90,25 +82,23 @@ Genel kurallar:
 - Tablodaki "Diğer roller" giriş yapmış diğer rolleri anlatır, ziyaretçiyi kapsamaz.
 - Rolün yetkisi yoksa `403` döner.
 - Olmayan kayıt için `404` döner.
-- Geçersiz parametre değeri gönderilirse (örneğin tanımsız bir rol ya da sayı yerine yazı) `400` döner. Bu kural yalnızca sayı, tarih veya sabit listeden seçilen parametreler (rol, işlem türü, id gibi) içindir. Serbest metin alanlarında (ad, açıklama, yorum, kupon kodu gibi) her değer metin olarak kabul edilir, rakamlardan oluşsa da `400` dönmez.
+- Geçersiz parametre değeri gönderilirse (örneğin tanımsız bir rol ya da sayı yerine yazı) `400` döner. Bu kural yalnızca sayı, tarih veya sabit listeden seçilen parametreler (rol, id gibi) içindir. Serbest metin alanlarında (ad, açıklama, mesaj gibi) her değer metin olarak kabul edilir, rakamlardan oluşsa da `400` dönmez.
 
 | Metot ve adres | Kim | Beklenen |
 |---|---|---|
 | `GET /`, `/events`, `/events/{id}`, `/artists/{id}`, `/destek`, `/iletisim`, `/login`, `/register` | Herkes | `200` |
 | `GET /api/events`, `/api/events/{id}` | Herkes | `200` JSON, olmayan id için `404` |
+| `POST /login` (`email`, `password`) | Ziyaretçi | Başarılı: `302` önce gidilmek istenen sayfaya ya da `/`. Hatalı şifre veya kilitli hesap: `302 /login?error`. 5 hatalı denemeden sonra: `302 /login?blocked` |
 | `POST /register` (`fullName`, `email`, `password`, `confirmPassword`) | Ziyaretçi | Başarılı: `302 /login?registered`. Hatalı veya kullanılan e-posta: `200` |
 | `POST /iletisim` (`name`, `email`, `subject`, `message`) | Herkes | Başarılı: `302 /iletisim`. Hatalı: `200` |
 | `GET /me`, `/me/profile`, `/me/password` | Giriş yapmış herkes | `200` |
 | `POST /me/password` (`currentPassword`, `newPassword`, `confirmNewPassword`) | Giriş yapmış herkes | Başarılı: `302 /me/password`. Yanlış mevcut şifre: `200` |
 | `POST /events/{id}/hold` (`seats`, örneğin `A1`; birden fazla olabilir) | Müşteri | Başarılı: `302 /checkout/{id}`. Kural ihlali: `302 /events/{id}#koltuklar`. Diğer roller: `403` |
 | `GET /checkout/{id}` | Müşteri | Ayrılmış koltuk varsa `200`, yoksa `302 /events/{id}` |
-| `POST /checkout/{id}/pay` (isteğe bağlı `couponCode`) | Müşteri | Önce ayrılmış koltuk aranır. Ayırma yoksa: `302 /events/{id}`, kupon kodu ne olursa olsun. Ayırma varsa ve kupon geçersizse: `302 /checkout/{id}` ve hata mesajı, ödeme yapılmaz. Başarılı: `302 /tickets` |
+| `POST /checkout/{id}/pay` | Müşteri | Başarılı: `302 /tickets`. Ayırma yoksa: `302 /events/{id}` |
 | `POST /checkout/{id}/release` | Müşteri | `302 /events/{id}` |
 | `GET /tickets` | Müşteri | `200`. Diğer roller: `403` |
 | `POST /tickets/{ticketId}/cancel` | Müşteri | Kendi bileti: `302 /tickets`. Başkasının bileti: `403` |
-| `GET /orders` | Müşteri | `200`, yalnızca kendi siparişleri. Organizatör ve admin: `403` |
-| `POST /events/{id}/reviews` (`rating` 1-5, isteğe bağlı `comment`) | Müşteri | Her durumda `302 /events/{id}#yorumlar`. Başarılıysa yorum kaydedilir. Bilet yoksa, etkinlik başlamadıysa, ikinci yorumsa veya puan hatalıysa (1-5 dışı, boş ya da sayı olmayan; bu adres için 400 dönmez) yorum kaydedilmez ve hata mesajı gösterilir. Organizatör ve admin: `403` |
-| `POST /reviews/{id}/delete` | Müşteri, admin | Kendi yorumu veya admin: `302 /events/{etkinlik id}#yorumlar`. Başkasının yorumu (müşteri): `403`. Olmayan yorum: `404`. Organizatör: `403` |
 | `GET /following`, `/favorites`, `/notifications`, `/for-you` | Müşteri | `200`. Organizatör ve admin: `403` |
 | `GET /artists/{id}/follow` | Müşteri | `302 /artists/{id}`. Ziyaretçi: `302 /login` |
 | `POST /follow/artists/{id}`, `/follow/artists/{id}/remove` (isteğe bağlı `back`) | Müşteri | `302 /artists/{id}` veya site içi `back` adresi. Diğer roller: `403` |
@@ -122,12 +112,9 @@ Genel kurallar:
 | `POST /organizer/events/{id}/delete` | Organizatör | Kendi etkinliği: `302 /organizer/events`. Başkasının: `403` |
 | `POST /organizer/artists` (`name`, `bio`) | Organizatör | Başarılı: `302 /organizer/artists`. Aynı isim veya boş ad: `200` |
 | `POST /organizer/venues` (`name`, `city`, `rowCount`, `seatsPerRow`) | Organizatör | Başarılı: `302 /organizer/venues`. Sınır dışı değer: `200` |
-| `GET /admin`, `/admin/users`, `/admin/categories`, `/admin/events`, `/admin/messages`, `/admin/sales`, `/admin/coupons`, `/admin/logs` | Admin | `200`. Diğer roller: `403` |
+| `GET /admin`, `/admin/users`, `/admin/categories`, `/admin/events`, `/admin/messages`, `/admin/sales` | Admin | `200`. Diğer roller: `403` |
 | `POST /admin/users/{id}/role` (`role`: `ADMIN`, `ORGANIZER`, `USER`) | Admin | `302 /admin/users` |
 | `POST /admin/users/{id}/lock`, `/admin/users/{id}/unlock` | Admin | `302 /admin/users` |
 | `POST /admin/categories` (`name`, `imageName`) | Admin | Başarılı: `302 /admin/categories`. Aynı isim: `200` |
 | `POST /admin/categories/{id}/delete` | Admin | `302 /admin/categories` |
 | `POST /admin/events/{id}/delete` | Admin | `302 /admin/events` |
-| `POST /admin/coupons` (`code`, `discountPercent`, `maxUses`, `validUntil` `yyyy-MM-dd`) | Admin | Başarılı: `302 /admin/coupons`. Aynı kod, sınır dışı değer veya geçmiş tarih: `200` |
-| `POST /admin/coupons/{id}/deactivate`, `/admin/coupons/{id}/activate` | Admin | `302 /admin/coupons`. Olmayan kupon: `404` |
-| `GET /admin/logs?action=...` (`ROLE_CHANGED`, `USER_LOCKED`, `USER_UNLOCKED`, `CATEGORY_CREATED`, `CATEGORY_DELETED`, `EVENT_DELETED`, `COUPON_CREATED`, `COUPON_ACTIVATED`, `COUPON_DEACTIVATED`, `REVIEW_DELETED`) | Admin | `200`. Tanımsız işlem türü: `400` |

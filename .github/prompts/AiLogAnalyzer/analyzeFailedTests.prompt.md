@@ -14,7 +14,7 @@ Sen LLM tabanlı test ajanları geliştiren ve modelin kararlarını kanıtla do
 
 ## Bağlam
 
-- Geliştirme prompt'u: [docs/prompts/16-ai-test-agent.md](../../../docs/prompts/16-ai-test-agent.md)
+- Geliştirme prompt'u: [docs/prompts/12-ai-test-agent.md](../../../docs/prompts/12-ai-test-agent.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `com.eventify.ai.AiLogAnalyzer`
 - Test dosyası: `src/test/java/com/eventify/ai/AiLogAnalyzer.java`

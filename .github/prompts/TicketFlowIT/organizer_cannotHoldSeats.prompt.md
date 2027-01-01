@@ -15,9 +15,9 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 ## Bağlam
 
 - **F-11 · Koltuk seçimi:** Yalnızca müşteri bilet alır. Tek seferde en az 1, en fazla 4 koltuk seçilir. Dolu koltuk, salonda olmayan koltuk veya başlamış etkinlik için ayırma yapılamaz.
-- **G-02 · Rol yetkisi olmayan sayfa 403 döner, giriş yapmamış kişi giriş sayfasına yönlendirilir.:** Rol yetkisi olmayan sayfa 403 döner, giriş yapmamış kişi giriş sayfasına yönlendirilir.
+- **G-02 · Güvenlik:** Rol yetkisi olmayan sayfa 403 döner, giriş yapmamış kişi giriş sayfasına yönlendirilir.
 - Modül belgesi: [docs/modules/ticketing.md](../../../docs/modules/ticketing.md)
-- Geliştirme prompt'u: [docs/prompts/07-ticketing.md](../../../docs/prompts/07-ticketing.md)
+- Geliştirme prompt'u: [docs/prompts/06-ticketing.md](../../../docs/prompts/06-ticketing.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `/events/{id}/hold, /checkout, /tickets, /organizer/sales · TicketController + SalesController`
 - Test dosyası: `src/test/java/com/eventify/integration/TicketFlowIT.java`

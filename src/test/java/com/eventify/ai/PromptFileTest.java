@@ -22,7 +22,9 @@ class PromptFileTest {
             "scenario-generation   | senaryoSayisi,oncelikliGereksinimler,gereksinimBelgesi,testVerisi",
             "scenario-review       | senaryolar,adresler,testVerisi",
             "bug-recheck           | senaryolar,gereksinimBelgesi,testVerisi",
-            "failure-analysis      | basarisizTestler"
+            "failure-analysis      | basarisizTestler",
+            "unit-test-generation  | hedefSinif,hedefBasit,testSinifi,eksikMetotlar,gereksinimler,kaynakYolu,eksikKod,tipler",
+            "unit-test-fix         | hedefSinif,testSinifi,hatalar,kod,kaynakYolu,eksikKod,tipler"
     })
     void agentPrompt_fillsEveryPlaceholder(String name, String keys) {
         Map<String, String> values = new LinkedHashMap<>();
@@ -42,12 +44,4 @@ class PromptFileTest {
                 () -> PromptFile.fill("failure-analysis", Map.of("basarisizTestler", "rapor", "fazla", "değer")));
     }
 
-    @Test
-    @DisplayName("Sistem mesajı ön bilgi bölümü olmadan tek satır olarak okunur")
-    void systemMessage_isReadWithoutFrontMatter() {
-        String system = PromptFile.read("system-message");
-        assertTrue(system.startsWith("Sen deneyimli bir yazılım test mühendisisin."));
-        assertTrue(system.endsWith("JSON dışında hiçbir şey yazma."));
-        assertFalse(system.contains("\n"));
-    }
 }

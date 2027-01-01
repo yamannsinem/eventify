@@ -1,7 +1,5 @@
 package com.eventify.event;
 
-import com.eventify.audit.AuditAction;
-import com.eventify.audit.AuditService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -46,16 +44,13 @@ public class CatalogService {
     private final ArtistRepository artistRepository;
     private final VenueRepository venueRepository;
     private final EventRepository eventRepository;
-    private final AuditService auditService;
 
     public CatalogService(CategoryRepository categoryRepository, ArtistRepository artistRepository,
-                          VenueRepository venueRepository, EventRepository eventRepository,
-                          AuditService auditService) {
+                          VenueRepository venueRepository, EventRepository eventRepository) {
         this.categoryRepository = categoryRepository;
         this.artistRepository = artistRepository;
         this.venueRepository = venueRepository;
         this.eventRepository = eventRepository;
-        this.auditService = auditService;
     }
 
     @Transactional(readOnly = true)
@@ -64,26 +59,23 @@ public class CatalogService {
     }
 
     @Transactional
-    public Category createCategory(CategoryForm form, String adminEmail) {
+    public Category createCategory(CategoryForm form) {
         String name = form.getName().trim();
         if (categoryRepository.existsByNameIgnoreCase(name)) {
             throw new DuplicateNameException("Bu isimde bir kategori zaten var");
         }
         String image = form.getImageName() != null && IMAGES.contains(form.getImageName()) ? form.getImageName() : "panel-isiklar.jpg";
-        Category category = categoryRepository.save(new Category(name, image));
-        auditService.record(adminEmail, AuditAction.CATEGORY_CREATED, name);
-        return category;
+        return categoryRepository.save(new Category(name, image));
     }
 
     @Transactional
-    public void deleteCategory(Long id, String adminEmail) {
+    public void deleteCategory(Long id) {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Kategori bulunamadı"));
         if (eventRepository.existsByCategoryId(id)) {
             throw new CategoryInUseException(category.getName());
         }
         categoryRepository.delete(category);
-        auditService.record(adminEmail, AuditAction.CATEGORY_DELETED, category.getName());
     }
 
     @Transactional(readOnly = true)

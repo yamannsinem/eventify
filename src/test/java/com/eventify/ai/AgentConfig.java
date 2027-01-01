@@ -7,14 +7,15 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
-public record AgentConfig(String apiKey, String baseUrl, String model) {
+public record AgentConfig(String apiKey, String baseUrl, String model, int tokensPerMinute) {
 
     public static AgentConfig load() {
         Map<String, String> dotEnv = readDotEnv(Path.of(".env"));
         return new AgentConfig(
                 value("LLM_API_KEY", dotEnv, ""),
-                value("LLM_BASE_URL", dotEnv, "https://api.groq.com/openai/v1"),
-                value("LLM_MODEL", dotEnv, "openai/gpt-oss-120b"));
+                value("LLM_BASE_URL", dotEnv, "https://generativelanguage.googleapis.com/v1beta/openai"),
+                value("LLM_MODEL", dotEnv, "gemini-3.8-flash"),
+                number(value("LLM_TOKENS_PER_MINUTE", dotEnv, "250000")));
     }
 
     public boolean hasApiKey() {
@@ -27,6 +28,14 @@ public record AgentConfig(String apiKey, String baseUrl, String model) {
             value = dotEnv.get(name);
         }
         return value == null || value.isBlank() ? defaultValue : value.trim();
+    }
+
+    private static int number(String value) {
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            return 8000;
+        }
     }
 
     private static Map<String, String> readDotEnv(Path file) {

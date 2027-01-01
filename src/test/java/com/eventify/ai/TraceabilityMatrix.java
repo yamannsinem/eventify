@@ -33,7 +33,8 @@ public class TraceabilityMatrix {
         }
         try (Stream<Path> files = Files.walk(testRoot)) {
             for (Path file : files.filter(path -> path.toString().endsWith(".java"))
-                    .filter(path -> !path.toString().contains(Path.of("com", "eventify", "ai").toString()))
+                    .filter(path -> !path.toString().contains(Path.of("com", "eventify", "ai").toString())
+                            || path.toString().contains(Path.of("com", "eventify", "ai", "generated").toString()))
                     .sorted()
                     .toList()) {
                 matrix.readTestFile(file);

@@ -7,6 +7,8 @@
 - Şifreler BCrypt ile saklanır (`config/PasswordConfig`) — **G-01**.
 - Kilitli hesap doğru şifreyle de giriş yapamaz: `CustomUserDetailsService` hesabı kilitli olarak işaretler — **F-02**.
 - Çıkış `/logout` (POST), sonra `/login?logout`.
+- **Giriş deneme sınırı (G-06):** `LoginAttempts` hatalı giriş olaylarını (`AuthenticationFailureBadCredentialsEvent`) e-posta başına sayar. Üst üste 5 hatalı denemeden sonra `LoginAttemptFilter` o e-postayla gelen giriş isteklerini 15 dakika boyunca doğrulamaya sokmadan `/login?blocked` adresine yönlendirir. Başarılı giriş sayacı sıfırlar.
+- **Oturum kapatma (G-07):** Açık oturumlar `SessionRegistry` içinde tutulur. Admin bir kullanıcıyı kilitlediğinde ya da rolünü değiştirdiğinde `UserSessions.end(e-posta)` o kullanıcının bütün oturumlarını sonlandırır; kullanıcı sonraki istekte `/login?expired` adresine yönlenir ve yeni rolüyle yeniden giriş yapar.
 - E-postasını değiştiren kullanıcının oturumu kapanır, yeni e-postayla yeniden giriş yapar — **F-03**.
 
 ## Yetkilendirme
@@ -15,10 +17,9 @@ Rol kontrolü `config/SecurityConfig` içinde adres düzeyinde yapılır — **G
 
 | Adres | Yetki |
 |---|---|
-| `/`, `/login`, `/register`, `/error`, `/destek`, `/iletisim`, statik dosyalar, `/actuator/health` | herkes |
+| `/`, `/login`, `/register`, `/error`, `/403`, `/destek`, `/iletisim`, statik dosyalar, `/actuator/health` | herkes |
 | `GET /events`, `/events/*`, `/artists/*`, `/api/events`, `/api/events/*` | herkes |
-| `/events/*/hold`, `/checkout/**`, `/tickets/**`, `/orders`, `/events/*/reviews` | `USER` |
-| `/reviews/**` | `USER`, `ADMIN` |
+| `/events/*/hold`, `/events/*/buy`, `/checkout/**`, `/tickets/**` | `USER` |
 | `/artists/*/follow`, `/follow/**`, `/following`, `/favorites/**`, `/notifications/**`, `/for-you` | `USER` |
 | `/admin/**` | `ADMIN` |
 | `/organizer/**` | `ORGANIZER` |
@@ -37,17 +38,15 @@ Aynı roldeki iki kullanıcı birbirinin kaydına dokunamaz — **G-04**. Bu kon
 | Etkinlik | Organizatör yalnızca kendi etkinliğini düzenler ve siler; admin her etkinliği siler | `EventService` |
 | Bilet | Müşteri yalnızca kendi biletini iptal eder | `TicketService` |
 | Bildirim | Müşteri yalnızca kendi bildirimini açar | `NotificationService` |
-| Yorum | Müşteri yalnızca kendi yorumunu siler; admin hepsini siler | `ReviewService` |
-| Sipariş | Siparişlerim sayfası yalnızca oturumdaki müşterinin siparişlerini listeler | `OrderService` |
 | Admin hesabı | Admin kendi rolünü değiştiremez ve kendini kilitleyemez | `AdminUserService` |
 
 ## CSRF
 
-Bütün POST formları CSRF anahtarı taşır; Thymeleaf `th:action` ile anahtarı kendiliğinden ekler. Anahtarsız POST isteği `403` döner — **G-03**.
+Bütün POST formları CSRF anahtarı taşır; Thymeleaf `th:action` ile anahtarı kendiliğinden ekler. Anahtarsız POST isteği `403` döner — **G-03**. `/403` sayfası herkese açıktır; böylece giriş yapmamış kişi de giriş sayfasına değil Türkçe "Erişim engellendi" sayfasına düşer. `SecurityAccessIT.postWithoutCsrf_isForbidden` bunu giriş yapmamış ve giriş yapmış kullanıcı için doğrular.
 
 ## Güvenli yönlendirme
 
-Takip ve favori işlemlerinden sonra `back` parametresi yalnızca `/` ile başlayıp `//` ile başlamıyorsa kullanılır; dış siteye giden adres yok sayılır ve varsayılan sayfaya dönülür — **G-05**.
+Takip ve favori işlemlerinden sonra `back` parametresi yalnızca `/` ile başlıyor, `//` ile başlamıyor ve içinde ters eğik çizgi, boşluk, kontrol karakteri ya da kodlanmış eğik çizgi (`%2F`, `%5C`) yoksa kullanılır; aksi halde yok sayılır ve varsayılan sayfaya dönülür — **G-05**.
 
 ## Gizli bilgiler
 

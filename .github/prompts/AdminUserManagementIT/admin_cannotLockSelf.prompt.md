@@ -1,5 +1,5 @@
 ---
-description: "F-05 · BR-11: Admin kendi hesabını kilitleyemez"
+description: "F-05 · Admin kendi hesabını kilitleyemez"
 ---
 
 # AdminUserManagementIT · admin_cannotLockSelf
@@ -10,13 +10,13 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 
 ## Görev
 
-`AdminUserManagementIT` sınıfına `admin_cannotLockSelf` adlı test metodunu yaz. Test şunu doğrular: **BR-11: Admin kendi hesabını kilitleyemez**
+`AdminUserManagementIT` sınıfına `admin_cannotLockSelf` adlı test metodunu yaz. Test şunu doğrular: **Admin kendi hesabını kilitleyemez**
 
 ## Bağlam
 
 - **F-05 · Kullanıcı yönetimi:** Admin kullanıcıların rolünü değiştirir, hesaplarını kilitler veya açar. Admin kendi hesabının rolünü değiştiremez ve kendini kilitleyemez.
-- Modül belgesi: [docs/modules/role-management.md](../../../docs/modules/role-management.md)
-- Geliştirme prompt'u: [docs/prompts/05-role-management.md](../../../docs/prompts/05-role-management.md)
+- Modül belgesi: [docs/modules/user-management.md](../../../docs/modules/user-management.md)
+- Geliştirme prompt'u: [docs/prompts/04-user-management.md](../../../docs/prompts/04-user-management.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `/admin/users · AdminUserController + AdminUserService`
 - Test dosyası: `src/test/java/com/eventify/integration/AdminUserManagementIT.java`
@@ -36,7 +36,7 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 - Kullanıcıyı `with(user(e-posta).roles(ROL))` ile, POST isteklerinde CSRF anahtarını `with(csrf())` ile ver.
 - HTTP cevabını (durum, `redirectedUrl`, `flash()`, `model()`, içerik) doğrula; istek veri değiştiriyorsa sonucu repository ile veritabanından da doğrula.
 - Test, sınıfın `@BeforeEach` ile kurduğu veriyi kullanır; veritabanı testler arasında temizlenir.
-- Metoda `@DisplayName("BR-11: Admin kendi hesabını kilitleyemez")` ve `@Tag("F-05")` ekle.
+- Metoda `@DisplayName("Admin kendi hesabını kilitleyemez")` ve `@Tag("F-05")` ekle.
 
 ## Kaçınılacaklar
 

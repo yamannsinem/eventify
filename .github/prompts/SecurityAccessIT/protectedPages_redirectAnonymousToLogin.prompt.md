@@ -14,11 +14,11 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 
 ## Bağlam
 
-- **G-02 · Rol yetkisi olmayan sayfa 403 döner, giriş yapmamış kişi giriş sayfasına yönlendirilir.:** Rol yetkisi olmayan sayfa 403 döner, giriş yapmamış kişi giriş sayfasına yönlendirilir.
-- Modül belgesi: [docs/modules/role-management.md](../../../docs/modules/role-management.md)
+- **G-02 · Güvenlik:** Rol yetkisi olmayan sayfa 403 döner, giriş yapmamış kişi giriş sayfasına yönlendirilir.
+- Modül belgesi: [docs/modules/user-management.md](../../../docs/modules/user-management.md)
 - Geliştirme prompt'u: [docs/prompts/03-authentication.md](../../../docs/prompts/03-authentication.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
-- Test edilen: `SecurityConfig · adres yetkileri`
+- Test edilen: `SecurityConfig · adres yetkileri ve CSRF koruması`
 - Test dosyası: `src/test/java/com/eventify/integration/SecurityAccessIT.java`
 - Sınıftaki hazırlık: Veri kurulmaz; kullanıcılar `with(user(...).roles(...))` ile taklit edilir.
 
@@ -33,7 +33,7 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 ## Test verisi
 
 ```java
-@ValueSource(strings = {"/admin", "/organizer", "/me", "/me/profile", "/tickets", "/orders"})
+@ValueSource(strings = {"/admin", "/organizer", "/me", "/me/profile", "/tickets"})
 ```
 
 ## Kurallar

@@ -28,6 +28,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -37,7 +38,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -187,4 +187,25 @@ class TicketFlowIT {
                 .andExpect(model().attribute("totalSold", 2))
                 .andExpect(model().attribute("totalRevenue", 600));
     }
+
+    @Test
+    @DisplayName("Müşteri kendi biletini iptal eder, başka müşteri aynı bileti iptal edemez")
+    @Tag("F-14")
+    @Tag("G-04")
+    void cancel_ownTicketOnly() throws Exception {
+        LocalDateTime now = LocalDateTime.now();
+        Ticket ticket = new Ticket(event, customer, "C3", now, now.plusMinutes(10));
+        ticket.markPaid("EVT-IPTAL-C3", now);
+        Long id = ticketRepository.save(ticket).getId();
+
+        mockMvc.perform(post("/tickets/" + id + "/cancel").with(csrf()).with(user(SECOND_CUSTOMER).roles("USER")))
+                .andExpect(status().isForbidden());
+        assertEquals(TicketStatus.PAID, ticketRepository.findById(id).orElseThrow().getStatus());
+
+        mockMvc.perform(post("/tickets/" + id + "/cancel").with(csrf()).with(user(CUSTOMER).roles("USER")))
+                .andExpect(redirectedUrl("/tickets"))
+                .andExpect(flash().attribute("success", containsString("EVT-IPTAL-C3")));
+        assertEquals(TicketStatus.CANCELLED, ticketRepository.findById(id).orElseThrow().getStatus());
+    }
+
 }

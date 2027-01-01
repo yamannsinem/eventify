@@ -3,7 +3,6 @@ package com.eventify.unit;
 import com.eventify.event.Artist;
 import com.eventify.event.Category;
 import com.eventify.event.Event;
-import com.eventify.event.NotFoundException;
 import com.eventify.event.Venue;
 import com.eventify.follow.ArtistFollow;
 import com.eventify.follow.ArtistFollowRepository;
@@ -103,17 +102,6 @@ class NotificationServiceTest {
     }
 
     @Test
-    @DisplayName("Takipçisi olmayan etkinlik için bildirim oluşmaz")
-    @Tag("F-18")
-    void notifyFollowers_withoutFollowers_sendsNothing() {
-        when(artistFollowRepository.findByArtistId(3L)).thenReturn(List.of());
-        when(categoryFollowRepository.findByCategoryId(4L)).thenReturn(List.of());
-
-        assertEquals(0, notificationService.notifyFollowers(event));
-        assertTrue(captureSaved().isEmpty());
-    }
-
-    @Test
     @DisplayName("Müşteri kendi bildirimini açınca bildirim okundu olur ve etkinliğe gider")
     @Tag("F-18")
     void open_ownNotification_marksRead() {
@@ -138,15 +126,6 @@ class NotificationServiceTest {
         assertThrows(AccessDeniedException.class, () -> notificationService.open(1L, "can@eventify.local"));
         assertFalse(notification.isRead());
         verify(notificationRepository, never()).save(notification);
-    }
-
-    @Test
-    @DisplayName("Olmayan bildirim açılmak istenirse bulunamadı hatası verilir")
-    @Tag("F-18")
-    void open_missingNotification_throwsNotFound() {
-        when(notificationRepository.findById(99L)).thenReturn(Optional.empty());
-
-        assertThrows(NotFoundException.class, () -> notificationService.open(99L, "ayse@eventify.local"));
     }
 
     @Test

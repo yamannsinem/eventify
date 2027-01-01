@@ -4,7 +4,6 @@ import com.eventify.event.ArtistRepository;
 import com.eventify.event.CategoryRepository;
 import com.eventify.event.EventRepository;
 import com.eventify.event.VenueRepository;
-import com.eventify.order.CouponRepository;
 import com.eventify.ticket.TicketRepository;
 import com.eventify.user.Role;
 import com.eventify.user.User;
@@ -54,9 +53,6 @@ abstract class E2ETestBase {
     protected VenueRepository venueRepository;
 
     @Autowired
-    protected CouponRepository couponRepository;
-
-    @Autowired
     private PasswordEncoder passwordEncoder;
 
     protected WebDriver driver;
@@ -70,7 +66,6 @@ abstract class E2ETestBase {
         artistRepository.deleteAll();
         categoryRepository.deleteAll();
         userRepository.deleteAll();
-        couponRepository.deleteAll();
 
         ChromeOptions options = new ChromeOptions();
         options.addArguments("--headless=new", "--window-size=1280,900", "--no-sandbox", "--force-prefers-reduced-motion");

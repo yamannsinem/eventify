@@ -14,8 +14,8 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 
 ## Bağlam
 
-- Modül belgesi: [docs/modules/dashboard.md](../../../docs/modules/dashboard.md)
-- Geliştirme prompt'u: [docs/prompts/13-ui-pages.md](../../../docs/prompts/13-ui-pages.md)
+- Modül belgesi: [docs/modules/user-management.md](../../../docs/modules/user-management.md)
+- Geliştirme prompt'u: [docs/prompts/09-ui-pages.md](../../../docs/prompts/09-ui-pages.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `fragments/layout.html · NavigationAdvice`
 - Test dosyası: `src/test/java/com/eventify/integration/NavigationMenuIT.java`
