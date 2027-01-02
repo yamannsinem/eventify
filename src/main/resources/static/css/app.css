@@ -3093,3 +3093,16 @@ button.setting-row:hover {
         margin-top: 0;
     }
 }
+
+.pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 32px;
+}
+
+.pager-info {
+    font-variant-numeric: tabular-nums;
+    opacity: .8;
+}

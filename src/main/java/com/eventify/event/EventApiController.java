@@ -24,7 +24,7 @@ public class EventApiController {
                                     @RequestParam(required = false) String category,
                                     @RequestParam(required = false) String when,
                                     @RequestParam(defaultValue = "false") boolean free) {
-        return eventService.search(new EventSearch(q, city, category, when, free)).stream()
+        return eventService.searchAll(new EventSearch(q, city, category, when, free)).stream()
                 .map(EventResponse::from)
                 .toList();
     }

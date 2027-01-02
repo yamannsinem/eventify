@@ -63,7 +63,7 @@ Roller birbirinden ayrıdır: organizatör paneline yalnızca organizatör, admi
 | 🔔 **Takip ve bildirim** | F-16 – F-20, F-23 | Sanatçı takibi, kategori takibi, yeni etkinlik bildirimi, favoriler, Senin için akışı, tükenen etkinlik için bekleme listesi |
 | 💬 **İletişim ve destek** | D-01 – D-02 | İletişim formu ve onay paneli, admin mesajları, SSS, KVKK aydınlatma metni, Türkçe hata sayfaları |
 
-Toplam 23 fonksiyonel gereksinim, 7 güvenlik gereksinimi (G-01 – G-07) ve 2 destek gereksinimi vardır: [`docs/02-functional-requirements.md`](docs/02-functional-requirements.md)
+Toplam 23 fonksiyonel gereksinim, 8 güvenlik gereksinimi (G-01 – G-08) ve 2 destek gereksinimi vardır: [`docs/02-functional-requirements.md`](docs/02-functional-requirements.md)
 
 ## 🗄️ Veritabanı
 
@@ -171,7 +171,7 @@ flowchart LR
 | **E2E** | Selenium (görünmez Chrome) | Her rol için baştan sona kullanıcı senaryoları, her sayfa en az bir testte açılır | `*E2E.java` |
 | **AI** | LLM API (Gemini) | Kırmızı satırlar için yeni birim testleri, gereksinim kapsamı, LLM'in ürettiği senaryolar | `ai/AiCoverageAgent.java`, `ai/AiTestAgent.java` |
 
-Test sayıları: **80 birim**, **47 entegrasyon**, **23 E2E** test metodu. Parametreli testlerin her satırı ayrı çalıştığı için Maven 172 birim, 186 entegrasyon ve 23 E2E çalıştırma gösterir (toplam 381). Her gereksinimin en az bir testi vardır, uygulamadaki 37 sayfanın hepsi en az bir E2E testinde açılır.
+Test sayıları: **80 birim**, **55 entegrasyon**, **23 E2E** test metodu ve AI kapsam ajanının yazıp projeye eklediği birim testleri (`ai/generated`). Parametreli testlerin her satırı ayrı çalıştığı için Maven yaklaşık 200 birim, 215 entegrasyon ve 23 E2E çalıştırma gösterir. Her gereksinimin en az bir testi vardır, uygulamadaki 37 sayfanın hepsi en az bir E2E testinde açılır.
 
 ### E2E sayfa kapsamı
 

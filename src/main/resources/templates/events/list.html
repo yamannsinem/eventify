@@ -9,7 +9,7 @@
     <section class="panel-hero photo">
         <div class="container">
             <h1 id="panel-title" th:text="${#strings.isEmpty(search.category()) ? 'Etkinlikler' : search.category()}">Etkinlikler</h1>
-            <p><strong th:text="${#lists.size(events)}" id="result-count">0</strong> yaklaşan etkinlik bulundu</p>
+            <p><strong th:text="${page.totalElements}" id="result-count">0</strong> yaklaşan etkinlik bulundu</p>
             <div class="follow-row" th:if="${category != null}" sec:authorize="hasRole('USER')">
                 <form th:unless="${followsCategory}" th:action="@{/follow/categories/{id}(id=${category.id})}" method="post">
                     <input type="hidden" name="back" th:value="@{/events(category=${category.name})}">
@@ -95,6 +95,12 @@
                     <article th:replace="~{fragments/event :: card(${e})}"></article>
                 </th:block>
             </div>
+
+            <nav class="pager" th:if="${page.totalPages > 1}" id="pager" aria-label="Sayfalar">
+                <a th:if="${page.hasPrevious()}" th:href="@{${prevUrl}}" class="btn btn-outline btn-sm" id="page-prev">← Önceki</a>
+                <span class="pager-info" id="page-info" th:text="|${page.number + 1} / ${page.totalPages}|">1 / 2</span>
+                <a th:if="${page.hasNext()}" th:href="@{${nextUrl}}" class="btn btn-outline btn-sm" id="page-next">Sonraki →</a>
+            </nav>
         </div>
     </section>
 </main>

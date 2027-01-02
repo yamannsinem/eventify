@@ -78,7 +78,7 @@ Her test adı, o testin prompt dosyasına gider.
 - [`TicketServiceTest.holdSeats_sameSeatSavedAtSameMoment_asksToRetry`](../../.github/prompts/TicketServiceTest/holdSeats_sameSeatSavedAtSameMoment_asksToRetry.prompt.md) · F-12 · Aynı koltuk aynı anda başkasına kaydedilirse müşteriden tekrar denemesi istenir
 - [`TicketServiceTest.releaseHolds_deletesOnlyOwnHeldSeats`](../../.github/prompts/TicketServiceTest/releaseHolds_deletesOnlyOwnHeldSeats.prompt.md) · F-12 · Koltuk seçimi iptal edilince yalnızca müşterinin o etkinlikteki ayırmaları silinir
 
-**Entegrasyon** (10)
+**Entegrasyon** (11)
 
 - [`FollowFlowIT.soldOutEvent_waitlistGetsNotifiedWhenTicketIsCancelled`](../../.github/prompts/FollowFlowIT/soldOutEvent_waitlistGetsNotifiedWhenTicketIsCancelled.prompt.md) · F-23, F-14 · Tükenen etkinlikte müşteri bekleme listesine girer, bilet iptal edilince bildirim alır ve listeden düşer
 - [`TicketFlowIT.customer_holdsAndPaysSeats`](../../.github/prompts/TicketFlowIT/customer_holdsAndPaysSeats.prompt.md) · F-11, F-13 · Müşteri iki koltuk ayırır, öder ve biletleri Biletlerim sayfasında görür
@@ -90,6 +90,7 @@ Her test adı, o testin prompt dosyasına gider.
 - [`TicketFlowIT.cancel_ownTicketOnly`](../../.github/prompts/TicketFlowIT/cancel_ownTicketOnly.prompt.md) · F-14, G-04 · Müşteri kendi biletini iptal eder, başka müşteri aynı bileti iptal edemez
 - [`TicketFlowIT.checkoutWithoutHold_returnsToEvent_andReleaseDropsHold`](../../.github/prompts/TicketFlowIT/checkoutWithoutHold_returnsToEvent_andReleaseDropsHold.prompt.md) · F-12, F-13 · Ayrılmış koltuk yokken ödeme sayfası ve ödeme etkinliğe geri döner, koltuk seçimi iptal edilince ayırma kalkar
 - [`TicketFlowIT.seatOutsideVenue_isRejected`](../../.github/prompts/TicketFlowIT/seatOutsideVenue_isRejected.prompt.md) · F-11 · Salonda olmayan koltuk seçilemez, müşteri etkinlik sayfasına hata mesajıyla döner
+- [`TicketFlowIT.sameSeat_tenCustomersAtOnce_onlyOneGetsIt`](../../.github/prompts/TicketFlowIT/sameSeat_tenCustomersAtOnce_onlyOneGetsIt.prompt.md) · F-12 · Aynı koltuğa aynı anda basan 10 müşteriden yalnızca biri koltuğu alır, diğerleri hata mesajı görür
 
 **Uçtan uca** (4)
 

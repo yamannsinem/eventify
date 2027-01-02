@@ -3,6 +3,8 @@ package com.eventify.event;
 import com.eventify.follow.FollowService;
 import com.eventify.follow.WaitlistService;
 import com.eventify.ticket.TicketService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.data.domain.Page;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -10,6 +12,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.LocalDate;
 import java.util.Set;
@@ -40,7 +43,9 @@ public class EventController {
                        @RequestParam(defaultValue = "false") boolean free,
                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+                       @RequestParam(defaultValue = "0") int page,
                        Authentication authentication,
+                       HttpServletRequest request,
                        Model model) {
         EventSearch search = new EventSearch(q, city, category, when, free, from, to);
         catalogService.findCategoryByName(category).ifPresent(found -> {
@@ -49,7 +54,11 @@ public class EventController {
                     isCustomer(authentication) && followService.followsCategory(authentication.getName(), found.getId()));
         });
         model.addAttribute("search", search);
-        model.addAttribute("events", eventService.search(search));
+        Page<Event> results = eventService.search(search, page);
+        model.addAttribute("events", results.getContent());
+        model.addAttribute("page", results);
+        model.addAttribute("prevUrl", pageUrl(request, results.getNumber() - 1));
+        model.addAttribute("nextUrl", pageUrl(request, results.getNumber() + 1));
         model.addAttribute("categories", catalogService.findCategories());
         model.addAttribute("cityOptions", eventService.cityCounts());
         return "events/list";
@@ -81,6 +90,16 @@ public class EventController {
         model.addAttribute("followsArtist", isCustomer(authentication) && followService.followsArtist(authentication.getName(), id));
         model.addAttribute("events", eventService.upcomingByArtist(id));
         return "events/artist";
+    }
+
+    private static String pageUrl(HttpServletRequest request, int page) {
+        UriComponentsBuilder url = UriComponentsBuilder.fromPath("/events");
+        request.getParameterMap().forEach((name, values) -> {
+            if (!name.equals("page")) {
+                url.queryParam(name, (Object[]) values);
+            }
+        });
+        return url.queryParam("page", page).encode().build().toUriString();
     }
 
     private static boolean isCustomer(Authentication authentication) {

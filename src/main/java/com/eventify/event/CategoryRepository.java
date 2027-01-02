@@ -9,7 +9,6 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 
     List<Category> findAllByOrderByNameAsc();
 
-    boolean existsByNameIgnoreCase(String name);
 
     Optional<Category> findFirstByNameIgnoreCase(String name);
 }

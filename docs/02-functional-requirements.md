@@ -29,10 +29,10 @@ Bu belge uygulamanın fonksiyonel gereksinimlerini, rollerini ve adreslerinin be
 
 | Kod | Gereksinim | Kabul kriterleri |
 |---|---|---|
-| F-06 | Etkinlik arama | Yalnızca yaklaşan etkinlikler listelenir. Metin araması etkinlik adı, sanatçı, mekan, şehir ve kategoride büyük küçük harf ve Türkçe karakter fark etmeden yapılır (ör. "tolga cevik" yazınca Tolga Çevik bulunur). Şehir listesi yalnızca yaklaşan etkinliği olan şehirleri etkinlik sayısıyla, en kalabalıktan başlayarak gösterir. Tarih filtresinde bugün, yarın, bu hafta sonu, bu hafta (pazara kadar), bu ay, gelecek ay ve tarih aralığı seçenekleri vardır; tarih aralığının iki ucu da dahildir, başlangıç ile bitiş ters girilirse yer değiştirilir. Kategori ve ücretsiz filtreleri de vardır. |
+| F-06 | Etkinlik arama | Yalnızca yaklaşan etkinlikler listelenir. Metin araması etkinlik adı, sanatçı, mekan, şehir ve kategoride büyük küçük harf ve Türkçe karakter fark etmeden yapılır (ör. "tolga cevik" yazınca Tolga Çevik bulunur). Şehir listesi yalnızca yaklaşan etkinliği olan şehirleri etkinlik sayısıyla, en kalabalıktan başlayarak gösterir. Tarih filtresinde bugün, yarın, bu hafta sonu, bu hafta (pazara kadar), bu ay, gelecek ay ve tarih aralığı seçenekleri vardır; tarih aralığının iki ucu da dahildir, başlangıç ile bitiş ters girilirse yer değiştirilir. Kategori ve ücretsiz filtreleri de vardır. Sonuçlar tarihe göre sıralı ve sayfa başına 12 etkinlik olarak gelir; sayfa linkleri seçili filtreleri korur. |
 | F-07 | Etkinlik ve sanatçı sayfası | Etkinlik sayfasında tarih, mekan, fiyat ve salon planı görünür; fiyat kategorisi olan etkinlikte koltuklar kategorisine göre renklenir ve kategorilerin sıraları ile fiyatları gösterilir. Olmayan etkinlik için 404 döner. Sanatçı sayfasında sanatçının yaklaşan etkinlikleri listelenir. |
 | F-08 | Etkinlik yönetimi | Organizatör etkinlik oluşturur, düzenler ve siler. Yalnızca kendi etkinliğini yönetebilir. Tarih ileri bir tarih olmalı, fiyat 0-100000 TL arasında olmalıdır. İsteğe bağlı olarak ön sıralar (1. kategori) ve orta sıralar (2. kategori) için ayrı fiyat girilebilir. Bileti satılmış etkinlik silinemez. |
-| F-09 | Katalog yönetimi | Organizatör sanatçı ve mekan ekler; aynı isimde iki sanatçı olamaz, mekanın şehri 81 il listesinden seçilir, mekanda 1-26 sıra ve sırada 1-40 koltuk olur. Admin kategori ekler ve siler; içinde etkinlik olan kategori silinemez. |
+| F-09 | Katalog yönetimi | Organizatör sanatçı ve mekan ekler; aynı isimde iki sanatçı ya da kategori olamaz (büyük küçük harf ve Türkçe İ/I farkı aynı isim sayılır), mekanın şehri 81 il listesinden seçilir, mekanda 1-26 sıra ve sırada 1-40 koltuk olur. Admin kategori ekler ve siler; içinde etkinlik olan kategori silinemez. |
 | F-10 | REST API | `GET /api/events` yaklaşan etkinlikleri JSON döner ve arama filtrelerini kabul eder. `GET /api/events/{id}` tek etkinliği döner, yoksa 404 verir. Giriş gerektirmez. |
 
 ### Bilet ve rezervasyon
@@ -74,6 +74,7 @@ Bu belge uygulamanın fonksiyonel gereksinimlerini, rollerini ve adreslerinin be
 | G-05 | Takip ve favori işlemlerinden sonra yalnızca site içi adrese yönlendirilir, dış siteye giden dönüş adresi yok sayılır. Ters eğik çizgi, boşluk ya da kontrol karakteri, kodlanmış eğik çizgi (`%2F`, `%5C`) içeren dönüş adresi de yok sayılır. |
 | G-06 | Aynı e-postayla üst üste 5 hatalı giriş yapılırsa o e-postayla 15 dakika giriş yapılamaz (`302 /login?blocked`), doğru şifre de kabul edilmez. Başarılı giriş hatalı deneme sayısını sıfırlar. |
 | G-07 | Admin bir kullanıcıyı kilitlediğinde ya da rolünü değiştirdiğinde o kullanıcının açık oturumları hemen kapanır; kullanıcı bir sonraki istekte `302 /login?expired` alır. |
+| G-08 | Her cevap içerik güvenlik politikası (CSP) başlığı taşır: betik yalnızca sitenin kendi dosyalarından yüklenir, satır içi betik yoktur, formlar yalnızca siteye gönderilir, site başka bir sitede çerçeve içinde açılamaz. |
 
 ## Adresler ve beklenen davranış
 
@@ -91,7 +92,7 @@ Genel kurallar:
 | Metot ve adres | Kim | Beklenen |
 |---|---|---|
 | `GET /`, `/events`, `/events/{id}`, `/artists/{id}`, `/destek`, `/iletisim`, `/kvkk`, `/login`, `/register` | Herkes | `200` |
-| `GET /events` (`q`, `city`, `category`, `when`: `today`, `tomorrow`, `weekend`, `week`, `month`, `nextmonth`, `range`; `from`, `to` `yyyy-MM-dd`; `free`) | Herkes | `200`. Geçersiz tarih: `400` |
+| `GET /events` (`q`, `city`, `category`, `when`: `today`, `tomorrow`, `weekend`, `week`, `month`, `nextmonth`, `range`; `from`, `to` `yyyy-MM-dd`; `free`; `page`, 0'dan başlar, sayfa başına 12) | Herkes | `200`. Geçersiz tarih: `400` |
 | `GET /api/events`, `/api/events/{id}` | Herkes | `200` JSON, olmayan id için `404` |
 | `POST /login` (`email`, `password`) | Ziyaretçi | Başarılı: `302` önce gidilmek istenen sayfaya ya da `/`. Hatalı şifre veya kilitli hesap: `302 /login?error`. 5 hatalı denemeden sonra: `302 /login?blocked` |
 | `POST /register` (`fullName`, `email`, `password`, `confirmPassword`, `kvkkAccepted=true`) | Ziyaretçi | Başarılı: `302 /login?registered`. Hatalı, kullanılan e-posta veya KVKK onayı yok: `200` |

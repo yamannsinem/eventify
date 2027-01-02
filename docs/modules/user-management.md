@@ -20,6 +20,7 @@ Ziyaretçinin hesap açması, giriş ve çıkış yapması, giriş yapmış her 
 | G-03 | Güvenlik | Bütün POST formları CSRF anahtarı ister, anahtarsız istek 403 döner ve giriş yapmamış kişiye de Türkçe "Erişim engellendi" sayfası gösterilir. |
 | G-06 | Güvenlik | Aynı e-postayla üst üste 5 hatalı giriş yapılırsa o e-postayla 15 dakika giriş yapılamaz (`302 /login?blocked`), doğru şifre de kabul edilmez. Başarılı giriş hatalı deneme sayısını sıfırlar. |
 | G-07 | Güvenlik | Admin bir kullanıcıyı kilitlediğinde ya da rolünü değiştirdiğinde o kullanıcının açık oturumları hemen kapanır; kullanıcı bir sonraki istekte `302 /login?expired` alır. |
+| G-08 | Güvenlik | Her cevap içerik güvenlik politikası (CSP) başlığı taşır: betik yalnızca sitenin kendi dosyalarından yüklenir, satır içi betik yoktur, formlar yalnızca siteye gönderilir, site başka bir sitede çerçeve içinde açılamaz. |
 
 Kaynak: [02-functional-requirements.md](../02-functional-requirements.md)
 
@@ -40,6 +41,7 @@ Kaynak: [02-functional-requirements.md](../02-functional-requirements.md)
 - Roller `USER`, `ORGANIZER`, `ADMIN` değerleridir; Spring Security yetkisi `ROLE_` önekiyle oluşur.
 - Admin başka bir kullanıcının rolünü değiştirir, hesabını kilitler ve kilidini açar; kendi rolünü değiştiremez ve kendini kilitleyemez. Tanımsız rol değeri `400` döner.
 - Rolü yetmeyen kullanıcı `403`, giriş yapmamış kişi `302 /login` alır. Tam matris `src/test/resources/yetki-matrisi.csv` dosyasındadır.
+- Her cevap `Content-Security-Policy` başlığı taşır: betik yalnızca sitenin kendi dosyalarından yüklenir, satır içi betik yok, form yalnızca siteye gider, çerçeveleme yasak (`SecurityConfig`).
 - Bütün POST formları CSRF anahtarı taşır; anahtarsız istek `403` döner, giriş yapmamış kişi de Türkçe 403 sayfasını görür.
 - Aynı e-postayla üst üste 5 hatalı girişten sonra o e-posta 15 dakika giriş yapamaz (`/login?blocked`); başarılı giriş sayacı sıfırlar.
 - Admin kullanıcıyı kilitlediğinde ya da rolünü değiştirdiğinde kullanıcının açık oturumları kapanır, sonraki istekte `/login?expired` adresine yönlenir.
@@ -119,7 +121,7 @@ Her test adı, o testin prompt dosyasına gider.
 - [`UserServiceTest.register_passwordMismatch_throws`](../../.github/prompts/UserServiceTest/register_passwordMismatch_throws.prompt.md) · F-01 · Şifre ve tekrarı eşleşmezse kayıt yapılmaz
 - [`UserSessionsTest.end_expiresOnlyThatUsersSessions`](../../.github/prompts/UserSessionsTest/end_expiresOnlyThatUsersSessions.prompt.md) · G-07 · Yalnızca seçilen kullanıcının bütün açık oturumları sonlandırılır
 
-**Entegrasyon** (22)
+**Entegrasyon** (23)
 
 - [`AccountFlowIT.updateProfile_changesName`](../../.github/prompts/AccountFlowIT/updateProfile_changesName.prompt.md) · F-03 · F-03: Ad soyad güncellenir ve veritabanına yazılır
 - [`AccountFlowIT.changePassword_success`](../../.github/prompts/AccountFlowIT/changePassword_success.prompt.md) · F-04 · F-04: Mevcut şifre doğruysa şifre değişir
@@ -142,6 +144,7 @@ Her test adı, o testin prompt dosyasına gider.
 - [`SecurityAccessIT.protectedPages_redirectAnonymousToLogin`](../../.github/prompts/SecurityAccessIT/protectedPages_redirectAnonymousToLogin.prompt.md) · G-02 · Giriş yapmayan kullanıcı login sayfasına yönlendirilir
 - [`SecurityAccessIT.roleMatrix`](../../.github/prompts/SecurityAccessIT/roleMatrix.prompt.md) · G-02 · Rol bazlı yetki matrisi: her sayfa giriş yapmamış kişi, müşteri, organizatör ve admin için (src/test/resources/yetki-matrisi.csv)
 - [`SecurityAccessIT.postWithoutCsrf_isForbidden`](../../.github/prompts/SecurityAccessIT/postWithoutCsrf_isForbidden.prompt.md) · G-03 · CSRF anahtarı olmadan gönderilen form 403 ile reddedilir, giriş yapmamış kişi de Türkçe 403 sayfasını görür, anahtarla gönderilen kabul edilir
+- [`SecurityAccessIT.pages_carryContentSecurityPolicy`](../../.github/prompts/SecurityAccessIT/pages_carryContentSecurityPolicy.prompt.md) · G-08 · Her sayfa içerik güvenlik politikası (CSP) ile gelir: yalnızca kendi sitesinden betik, dış siteye form ve çerçeveleme yok
 - [`TicketFlowIT.organizer_cannotHoldSeats`](../../.github/prompts/TicketFlowIT/organizer_cannotHoldSeats.prompt.md) · F-11, G-02 · Organizatör bilet alamaz (403)
 
 **Uçtan uca** (9)

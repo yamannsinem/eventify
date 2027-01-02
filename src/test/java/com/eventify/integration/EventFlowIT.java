@@ -267,7 +267,7 @@ class EventFlowIT {
                 .andExpect(content().string(containsString("Sanatçı adı boş bırakılamaz")));
 
         mockMvc.perform(post("/organizer/artists").with(csrf()).with(user("ayse@eventify.local").roles("ORGANIZER"))
-                        .param("name", " kent tiyatrosu "))
+                        .param("name", "KENT TİYATROSU"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Bu isimde bir sanatçı zaten var")));
         assertEquals(1, artistRepository.count());
@@ -287,5 +287,29 @@ class EventFlowIT {
                 .andExpect(jsonPath("$.frontPrice").value(750))
                 .andExpect(jsonPath("$.middlePrice").value(500))
                 .andExpect(jsonPath("$.price").value(320));
+    }
+
+    @Test
+    @DisplayName("12'den fazla sonuçta liste sayfalara bölünür, sonraki sayfa linki filtreleri korur")
+    @Tag("F-06")
+    void visitor_pagesThroughResults_keepingFilters() throws Exception {
+        User organizer = userRepository.findByEmailIgnoreCase("ayse@eventify.local").orElseThrow();
+        for (int i = 1; i <= 12; i++) {
+            eventRepository.save(new Event("Ankara Gecesi " + i, null, tiyatro, kent, gar, organizer,
+                    LocalDateTime.now().plusDays(10 + i), 200));
+        }
+
+        mockMvc.perform(get("/events").param("city", "Ankara"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("id=\"page-info\">1 / 2<")))
+                .andExpect(content().string(containsString("/events?city=Ankara&amp;page=1")))
+                .andExpect(content().string(not(containsString("id=\"page-prev\""))));
+
+        mockMvc.perform(get("/events").param("city", "Ankara").param("page", "1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(">13<")))
+                .andExpect(content().string(containsString("Ankara Gecesi 12")))
+                .andExpect(content().string(not(containsString("Ankara Gecesi 11"))))
+                .andExpect(content().string(containsString("id=\"page-prev\"")));
     }
 }

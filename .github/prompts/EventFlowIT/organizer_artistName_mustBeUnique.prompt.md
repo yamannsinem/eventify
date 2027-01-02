@@ -14,7 +14,7 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 
 ## Bağlam
 
-- **F-09 · Katalog yönetimi:** Organizatör sanatçı ve mekan ekler; aynı isimde iki sanatçı olamaz, mekanın şehri 81 il listesinden seçilir, mekanda 1-26 sıra ve sırada 1-40 koltuk olur. Admin kategori ekler ve siler; içinde etkinlik olan kategori silinemez.
+- **F-09 · Katalog yönetimi:** Organizatör sanatçı ve mekan ekler; aynı isimde iki sanatçı ya da kategori olamaz (büyük küçük harf ve Türkçe İ/I farkı aynı isim sayılır), mekanın şehri 81 il listesinden seçilir, mekanda 1-26 sıra ve sırada 1-40 koltuk olur. Admin kategori ekler ve siler; içinde etkinlik olan kategori silinemez.
 - Modül belgesi: [docs/modules/event-catalog.md](../../../docs/modules/event-catalog.md)
 - Geliştirme prompt'u: [docs/prompts/05-event-catalog.md](../../../docs/prompts/05-event-catalog.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
@@ -25,7 +25,7 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 ## Senaryo
 
 - **Given** Ayşe giriş yapmış, "Kent Tiyatrosu" sanatçısı var
-- **When** `POST /organizer/artists` önce boş adla, sonra " kent tiyatrosu " adıyla gönderilir
+- **When** `POST /organizer/artists` önce boş adla, sonra "KENT TİYATROSU" adıyla gönderilir
 - **Then**
   - ikisinde de `200` döner
   - mesajlar "Sanatçı adı boş bırakılamaz" ve "Bu isimde bir sanatçı zaten var" olur

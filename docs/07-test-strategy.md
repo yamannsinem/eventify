@@ -14,8 +14,8 @@
 
 | Seviye | Test metodu | Sınıf |
 |---|---|---|
-| Birim | 80 metot, 172 çalıştırma | 18 (`*ServiceTest`, `FormValidationTest`, `LoginAttemptsTest`, `UserSessionsTest`, `PromptFileTest`, `CoverageAgentRulesTest`) |
-| Entegrasyon | 47 metot, 186 çalıştırma | 10 (`*IT`) |
+| Birim | 80 metot, 181 çalıştırma | 19 (`*ServiceTest`, `FormValidationTest`, `TurkishTextTest`, `LoginAttemptsTest`, `UserSessionsTest`, `PromptFileTest`, `CoverageAgentRulesTest`) |
+| Entegrasyon | 55 metot, 214 çalıştırma | 11 (`*IT`; `EventSearchIT` aramayı gerçek sorguyla, `TicketFlowIT` aynı koltuğa aynı anda basan 10 müşteriyi dener) |
 | Uçtan uca (Selenium) | 23 | 11 (`*E2E`), 37 sayfanın hepsi açılır |
 | AI ajanları | 3 | `AiCoverageAgent`, `AiTestAgent`, `AiLogAnalyzer` |
 | AI'ın eklediği birim testleri | pipeline'a göre artar | `ai/generated/*AiTest` |

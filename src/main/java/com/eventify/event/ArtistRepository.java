@@ -9,7 +9,6 @@ public interface ArtistRepository extends JpaRepository<Artist, Long> {
 
     List<Artist> findAllByOrderByNameAsc();
 
-    boolean existsByNameIgnoreCase(String name);
 
     Optional<Artist> findFirstByNameIgnoreCase(String name);
 }

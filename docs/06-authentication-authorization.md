@@ -30,6 +30,10 @@ Rol kontrolü `config/SecurityConfig` içinde adres düzeyinde yapılır — **G
 - Rolü yetmeyen kullanıcı Türkçe `403` sayfası (`error/403`) görür.
 - Tam matris `src/test/resources/yetki-matrisi.csv` dosyasındadır: 30 sayfanın her biri giriş yapmamış kişi (`ANONIM`), müşteri, organizatör ve admin için ayrı satırdır (120 satır). `SecurityAccessIT` satır satır doğrular.
 
+## Güvenlik başlıkları (G-08)
+
+`SecurityConfig` her cevaba `Content-Security-Policy` ekler: `script-src 'self'` (satır içi betik yok, ilk betik `js/erken.js` dosyasında), `form-action 'self'`, `frame-ancestors 'none'`, `object-src 'none'`. Sayfa görsellerinin `style` özniteliği kullandığı için `style-src` satır içi stile izin verir. `Referrer-Policy: strict-origin-when-cross-origin` de eklenir.
+
 ## Sahiplik kontrolü
 
 Aynı roldeki iki kullanıcı birbirinin kaydına dokunamaz — **G-04**. Bu kontrol serviste yapılır, çünkü adres düzeyinde iki müşteri ayırt edilemez:

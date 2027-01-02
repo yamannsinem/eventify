@@ -14,10 +14,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -57,13 +60,14 @@ class CatalogServiceTest {
         verify(categoryRepository, never()).delete(any());
     }
 
-    @Test
-    @DisplayName("Aynı isimde ikinci sanatçı eklenemez")
+    @ParameterizedTest(name = "\"{0}\" adı mevcut \"Deniz Aksoy\" ile aynı sayılır")
+    @ValueSource(strings = {"Deniz Aksoy", " deniz aksoy ", "DENİZ AKSOY", "DENIZ AKSOY"})
+    @DisplayName("Aynı isimde ikinci sanatçı eklenemez; büyük küçük harf ve Türkçe İ/I farkı aynı isim sayılır")
     @Tag("F-09")
-    void createArtist_withExistingName_isRejected() {
+    void createArtist_withExistingName_isRejected(String name) {
         ArtistForm form = new ArtistForm();
-        form.setName(" Deniz Aksoy ");
-        when(artistRepository.existsByNameIgnoreCase("Deniz Aksoy")).thenReturn(true);
+        form.setName(name);
+        when(artistRepository.findAll()).thenReturn(List.of(new Artist("Deniz Aksoy", null)));
 
         assertThrows(DuplicateNameException.class, () -> catalogService.createArtist(form));
         verify(artistRepository, never()).save(any());
@@ -74,7 +78,7 @@ class CatalogServiceTest {
     @Tag("F-09")
     void createCategory_uniqueName_andUnknownImageFallsBack() {
         CategoryForm duplicate = categoryForm(" konser ", "kategori-konser.jpg");
-        when(categoryRepository.existsByNameIgnoreCase("konser")).thenReturn(true);
+        when(categoryRepository.findAll()).thenReturn(List.of(new Category("Konser", "kategori-konser.jpg")));
         assertThrows(DuplicateNameException.class, () -> catalogService.createCategory(duplicate));
 
         when(categoryRepository.save(any(Category.class))).thenAnswer(invocation -> invocation.getArgument(0));

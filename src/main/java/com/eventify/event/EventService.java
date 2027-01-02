@@ -3,15 +3,16 @@ package com.eventify.event;
 import com.eventify.ticket.TicketRepository;
 import com.eventify.user.User;
 import com.eventify.user.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.text.Collator;
-import java.time.temporal.TemporalAdjusters;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -21,6 +22,7 @@ import java.util.stream.Collectors;
 @Service
 public class EventService {
 
+    public static final int PAGE_SIZE = 12;
     private static final Locale TURKISH = Locale.forLanguageTag("tr");
 
     private final EventRepository eventRepository;
@@ -44,21 +46,20 @@ public class EventService {
     }
 
     @Transactional(readOnly = true)
-    public List<Event> search(EventSearch search) {
-        LocalDateTime now = LocalDateTime.now(clock);
-        return eventRepository.findByStartsAtAfterOrderByStartsAtAsc(now).stream()
-                .filter(event -> matchesText(event, search.q()))
-                .filter(event -> isBlank(search.city()) || event.getVenue().getCity().equalsIgnoreCase(search.city()))
-                .filter(event -> isBlank(search.category()) || event.getCategory().getName().equalsIgnoreCase(search.category()))
-                .filter(event -> !search.free() || event.isFree())
-                .filter(event -> matchesDate(event, search.when(), now.toLocalDate()))
-                .filter(event -> inRange(event, search.from(), search.to()))
-                .toList();
+    public Page<Event> search(EventSearch search, int page) {
+        PageRequest request = PageRequest.of(Math.max(page, 0), PAGE_SIZE, Sort.by("startsAt").ascending());
+        return eventRepository.findAll(EventSpecifications.matching(search, LocalDateTime.now(clock)), request);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Event> searchAll(EventSearch search) {
+        return eventRepository.findAll(EventSpecifications.matching(search, LocalDateTime.now(clock)),
+                Sort.by("startsAt").ascending());
     }
 
     @Transactional(readOnly = true)
     public List<CityCount> cityCounts() {
-        Map<String, Long> counts = search(EventSearch.all()).stream()
+        Map<String, Long> counts = eventRepository.findByStartsAtAfterOrderByStartsAtAsc(LocalDateTime.now(clock)).stream()
                 .collect(Collectors.groupingBy(event -> event.getVenue().getCity(), Collectors.counting()));
         Collator collator = Collator.getInstance(TURKISH);
         return counts.entrySet().stream()
@@ -70,7 +71,8 @@ public class EventService {
 
     @Transactional(readOnly = true)
     public List<Event> upcoming(int limit) {
-        return search(EventSearch.all()).stream().limit(limit).toList();
+        return eventRepository.findAll(EventSpecifications.matching(EventSearch.all(), LocalDateTime.now(clock)),
+                PageRequest.of(0, limit, Sort.by("startsAt").ascending())).getContent();
     }
 
     @Transactional(readOnly = true)
@@ -143,72 +145,9 @@ public class EventService {
         eventRepository.delete(event);
     }
 
-    private boolean matchesText(Event event, String q) {
-        if (isBlank(q)) {
-            return true;
-        }
-        String text = searchable(q.trim());
-        return searchable(event.getTitle()).contains(text)
-                || searchable(event.getArtist().getName()).contains(text)
-                || searchable(event.getVenue().getName()).contains(text)
-                || searchable(event.getVenue().getCity()).contains(text)
-                || searchable(event.getCategory().getName()).contains(text);
-    }
 
-    private static String searchable(String value) {
-        StringBuilder result = new StringBuilder();
-        for (char c : value.toLowerCase(TURKISH).toCharArray()) {
-            result.append(switch (c) {
-                case 'ç' -> 'c';
-                case 'ğ' -> 'g';
-                case 'ı', 'î' -> 'i';
-                case 'ö' -> 'o';
-                case 'ş' -> 's';
-                case 'ü', 'û' -> 'u';
-                case 'â' -> 'a';
-                default -> c;
-            });
-        }
-        return result.toString();
-    }
 
-    private boolean matchesDate(Event event, String when, LocalDate today) {
-        LocalDate day = event.getStartsAt().toLocalDate();
-        if ("today".equals(when)) {
-            return day.equals(today);
-        }
-        if ("tomorrow".equals(when)) {
-            return day.equals(today.plusDays(1));
-        }
-        if ("weekend".equals(when)) {
-            LocalDate saturday = today.getDayOfWeek() == DayOfWeek.SUNDAY
-                    ? today.minusDays(1)
-                    : today.with(TemporalAdjusters.nextOrSame(DayOfWeek.SATURDAY));
-            return day.equals(saturday) || day.equals(saturday.plusDays(1));
-        }
-        if ("week".equals(when)) {
-            return !day.isAfter(today.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY)));
-        }
-        if ("month".equals(when)) {
-            return day.getMonth() == today.getMonth() && day.getYear() == today.getYear();
-        }
-        if ("nextmonth".equals(when)) {
-            LocalDate next = today.plusMonths(1);
-            return day.getMonth() == next.getMonth() && day.getYear() == next.getYear();
-        }
-        return true;
-    }
 
-    private boolean inRange(Event event, LocalDate from, LocalDate to) {
-        LocalDate start = from;
-        LocalDate end = to;
-        if (start != null && end != null && start.isAfter(end)) {
-            start = to;
-            end = from;
-        }
-        LocalDate day = event.getStartsAt().toLocalDate();
-        return (start == null || !day.isBefore(start)) && (end == null || !day.isAfter(end));
-    }
 
     private Category findCategory(Long id) {
         return categoryRepository.findById(id)
@@ -231,9 +170,5 @@ public class EventService {
 
     private static String cleanDescription(String description) {
         return description == null || description.isBlank() ? null : description.trim();
-    }
-
-    private static boolean isBlank(String value) {
-        return value == null || value.isBlank();
     }
 }

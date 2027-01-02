@@ -61,7 +61,7 @@ public class CatalogService {
     @Transactional
     public Category createCategory(CategoryForm form) {
         String name = form.getName().trim();
-        if (categoryRepository.existsByNameIgnoreCase(name)) {
+        if (categoryRepository.findAll().stream().anyMatch(category -> TurkishText.sameName(category.getName(), name))) {
             throw new DuplicateNameException("Bu isimde bir kategori zaten var");
         }
         String image = form.getImageName() != null && IMAGES.contains(form.getImageName()) ? form.getImageName() : "panel-isiklar.jpg";
@@ -97,7 +97,7 @@ public class CatalogService {
     @Transactional
     public Artist createArtist(ArtistForm form) {
         String name = form.getName().trim();
-        if (artistRepository.existsByNameIgnoreCase(name)) {
+        if (artistRepository.findAll().stream().anyMatch(artist -> TurkishText.sameName(artist.getName(), name))) {
             throw new DuplicateNameException("Bu isimde bir sanatçı zaten var");
         }
         String bio = form.getBio() == null || form.getBio().isBlank() ? null : form.getBio().trim();

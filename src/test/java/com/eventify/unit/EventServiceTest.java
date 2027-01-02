@@ -10,7 +10,7 @@ import com.eventify.event.EventAccessDeniedException;
 import com.eventify.event.EventForm;
 import com.eventify.event.EventHasTicketsException;
 import com.eventify.event.EventRepository;
-import com.eventify.event.EventSearch;
+import com.eventify.event.EventSpecifications;
 import com.eventify.event.EventService;
 import com.eventify.event.PriceZone;
 import com.eventify.event.Venue;
@@ -81,59 +81,8 @@ class EventServiceTest {
                 venueRepository, userRepository, ticketRepository, clock);
     }
 
-    @Test
-    @DisplayName("Arama metni etkinlik adı, sanatçı, mekan, şehir veya kategoride büyük küçük harf ve Türkçe karakter fark etmeden aranır")
-    @Tag("F-06")
-    void search_matchesTitleArtistOrVenue_ignoringCase() {
-        when(eventRepository.findByStartsAtAfterOrderByStartsAtAsc(NOW)).thenReturn(List.of(
-                event("Gece Yarısı Caz", "Caz Orkestrası", "Liman Sahnesi", NOW.plusDays(2), 450),
-                event("Hamlet", "Kent Tiyatrosu", "Gar Sahnesi", NOW.plusDays(4), 320)));
 
-        assertEquals("Hamlet", eventService.search(new EventSearch("KENT", null, null, null, false)).get(0).getTitle());
-        assertEquals("Hamlet", eventService.search(new EventSearch("gar", null, null, null, false)).get(0).getTitle());
-        assertEquals(1, eventService.search(new EventSearch("yarısı", null, null, null, false)).size());
-        assertEquals(1, eventService.search(new EventSearch("gece yarisi", null, null, null, false)).size());
-        assertEquals(1, eventService.search(new EventSearch("CAZ ORKESTRASI", null, null, null, false)).size());
-        assertEquals(2, eventService.search(new EventSearch("İSTANBUL", null, null, null, false)).size());
-        assertEquals(2, eventService.search(new EventSearch("konser", null, null, null, false)).size());
-    }
 
-    @ParameterizedTest(name = "{0} filtresi {1} etkinlik döndürür")
-    @CsvSource({
-            "today, 1",
-            "tomorrow, 1",
-            "weekend, 2",
-            "week, 4",
-            "month, 5",
-            "nextmonth, 1",
-            "'', 6"
-    })
-    @DisplayName("Tarih filtresi: bugün, yarın, hafta sonu, bu hafta, bu ay, gelecek ay (bugün 22 Aralık 2026 Salı)")
-    @Tag("F-06")
-    void search_filtersByDate(String when, int expectedCount) {
-        when(eventRepository.findByStartsAtAfterOrderByStartsAtAsc(NOW)).thenReturn(datedEvents());
-
-        List<Event> result = eventService.search(new EventSearch(null, null, null, when, false));
-
-        assertEquals(expectedCount, result.size());
-    }
-
-    @Test
-    @DisplayName("Tarih aralığı filtresi iki ucu da dahil eder, başlangıç ile bitiş ters girilse de çalışır")
-    @Tag("F-06")
-    void search_filtersByDateRange_evenWhenDatesAreSwapped() {
-        when(eventRepository.findByStartsAtAfterOrderByStartsAtAsc(NOW)).thenReturn(datedEvents());
-        LocalDate saturday = LocalDate.of(2026, 12, 26);
-        LocalDate wednesday = LocalDate.of(2026, 12, 30);
-
-        List<Event> ordered = eventService.search(new EventSearch(null, null, null, "range", false, saturday, wednesday));
-        List<Event> swapped = eventService.search(new EventSearch(null, null, null, "range", false, wednesday, saturday));
-        List<Event> fromOnly = eventService.search(new EventSearch(null, null, null, "range", false, wednesday, null));
-
-        assertEquals(List.of("Cumartesi", "Pazar", "Gelecek Hafta"), ordered.stream().map(Event::getTitle).toList());
-        assertEquals(ordered, swapped);
-        assertEquals(List.of("Gelecek Hafta", "Ocak"), fromOnly.stream().map(Event::getTitle).toList());
-    }
 
     @Test
     @DisplayName("Şehir listesi yalnızca yaklaşan etkinliği olan şehirleri etkinlik sayısıyla, en kalabalıktan başlayarak verir")
@@ -173,15 +122,6 @@ class EventServiceTest {
         assertEquals(450, event.priceForSeat("E1"));
     }
 
-    private List<Event> datedEvents() {
-        return List.of(
-                event("Bu Akşam", "Sanatçı", "Mekan", LocalDateTime.of(2026, 12, 22, 21, 0), 100),
-                event("Yarın", "Sanatçı", "Mekan", LocalDateTime.of(2026, 12, 23, 21, 0), 100),
-                event("Cumartesi", "Sanatçı", "Mekan", LocalDateTime.of(2026, 12, 26, 21, 0), 100),
-                event("Pazar", "Sanatçı", "Mekan", LocalDateTime.of(2026, 12, 27, 21, 0), 100),
-                event("Gelecek Hafta", "Sanatçı", "Mekan", LocalDateTime.of(2026, 12, 30, 21, 0), 100),
-                event("Ocak", "Sanatçı", "Mekan", LocalDateTime.of(2027, 1, 5, 21, 0), 100));
-    }
 
     private Event eventIn(String city) {
         return new Event("Etkinlik", null, new Category("Konser", "kategori-konser.jpg"), new Artist("Sanatçı", null),
@@ -210,7 +150,7 @@ class EventServiceTest {
         when(ticketRepository.existsByEventId(5L)).thenReturn(true);
 
         assertThrows(EventHasTicketsException.class, () -> eventService.delete(5L, "admin@eventify.local", true));
-        verify(eventRepository, never()).delete(any());
+        verify(eventRepository, never()).delete(any(Event.class));
     }
 
     private Event event(String title, String artistName, String venueName, LocalDateTime startsAt, int price) {
@@ -218,77 +158,36 @@ class EventServiceTest {
                 new Venue(venueName, "İstanbul", 5, 10), organizer, startsAt, price);
     }
 
-    @ParameterizedTest(name = "metin={0}, şehir={1}, kategori={2}, ücretsiz={3} -> {4} etkinlik")
+    @ParameterizedTest(name = "{0} filtresi [{1}, {2}) aralığını verir")
     @CsvSource({
-            "'', '', '', false, 5",
-            "'', İstanbul, '', false, 3",
-            "'', izmir, '', false, 1",
-            "'', '', Tiyatro, false, 2",
-            "'', İstanbul, Konser, false, 2",
-            "'', '', '', true, 2",
-            "'', Ankara, '', true, 1",
-            "rock, İstanbul, Konser, false, 1",
-            "rock, Ankara, '', false, 0",
-            "'', Bursa, '', false, 0"
+            "today, 2026-12-22, 2026-12-23",
+            "tomorrow, 2026-12-23, 2026-12-24",
+            "weekend, 2026-12-26, 2026-12-28",
+            "week, , 2026-12-28",
+            "month, 2026-12-01, 2027-01-01",
+            "nextmonth, 2027-01-01, 2027-02-01",
+            "'', , "
     })
-    @DisplayName("Arama filtreleri birlikte kullanılır: metin, şehir, kategori ve yalnızca ücretsiz")
+    @DisplayName("Tarih filtresi gün aralığına çevrilir: bugün, yarın, hafta sonu, bu hafta, bu ay, gelecek ay (bugün 22 Aralık 2026 Salı)")
     @Tag("F-06")
-    void search_combinesTextCityCategoryAndFreeFilters(String q, String city, String category, boolean free, int expected) {
-        when(eventRepository.findByStartsAtAfterOrderByStartsAtAsc(NOW)).thenReturn(List.of(
-                eventAt("Rock Gecesi", "İstanbul", "Konser", 450),
-                eventAt("Akustik Akşam", "İstanbul", "Konser", 0),
-                eventAt("Hamlet", "İstanbul", "Tiyatro", 320),
-                eventAt("Cimri", "Ankara", "Tiyatro", 0),
-                eventAt("Caz Gecesi", "İzmir", "Konser", 250)));
+    void dateWindow_coversEachDateFilter(String when, LocalDate start, LocalDate endExclusive) {
+        EventSpecifications.DateWindow window = EventSpecifications.window(when, NOW.toLocalDate());
 
-        List<Event> result = eventService.search(new EventSearch(q, city, category, null, free));
-
-        assertEquals(expected, result.size());
-    }
-
-    @ParameterizedTest(name = "\"{0}\" araması \"{1}\" etkinliğini bulur")
-    @CsvSource({
-            "kagit, Kâğıt Ev",
-            "hikaye, Hikâye Gecesi",
-            "milli, Millî Parklar Sergisi",
-            "mahkum, Mahkûm",
-            "cocuk, Çocuk Tiyatrosu",
-            "ozel, Özel Gösterim",
-            "sarki, Şarkılar",
-            "gunes, Güneş Festivali",
-            "ISIK, Işık Gösterisi"
-    })
-    @DisplayName("Arama Türkçe harfleri ve şapkalı harfleri (â, î, û) düz harf gibi eşleştirir")
-    @Tag("F-06")
-    void search_matchesTurkishAndCircumflexLetters(String query, String title) {
-        when(eventRepository.findByStartsAtAfterOrderByStartsAtAsc(NOW)).thenReturn(List.of(
-                event(title, "Sanatçı", "Mekan", NOW.plusDays(2), 100),
-                event("Başka Etkinlik", "Sanatçı", "Mekan", NOW.plusDays(3), 100)));
-
-        List<Event> result = eventService.search(new EventSearch(query, null, null, null, false));
-
-        assertEquals(List.of(title), result.stream().map(Event::getTitle).toList());
+        assertEquals(start, window.start());
+        assertEquals(endExclusive, window.endExclusive());
     }
 
     @Test
-    @DisplayName("Pazar günü hafta sonu filtresi yalnızca o günün etkinliklerini gösterir, gelecek hafta sonunu göstermez")
+    @DisplayName("Pazar günü hafta sonu o günün hafta sonudur; tarih aralığı iki ucu da kapsar, ters girilse de çalışır")
     @Tag("F-06")
-    void weekendFilter_onSunday_showsOnlyThatSunday() {
-        LocalDateTime sundayNoon = LocalDateTime.of(2026, 12, 27, 12, 0);
-        EventService onSunday = new EventService(eventRepository, categoryRepository, artistRepository,
-                venueRepository, userRepository, ticketRepository,
-                Clock.fixed(sundayNoon.atZone(ISTANBUL).toInstant(), ISTANBUL));
-        when(eventRepository.findByStartsAtAfterOrderByStartsAtAsc(sundayNoon)).thenReturn(List.of(
-                event("Bu Akşam", "Sanatçı", "Mekan", LocalDateTime.of(2026, 12, 27, 21, 0), 100),
-                event("Gelecek Cumartesi", "Sanatçı", "Mekan", LocalDateTime.of(2027, 1, 2, 21, 0), 100)));
+    void weekendOnSunday_andDateRangeBothEnds() {
+        LocalDate sunday = LocalDate.of(2026, 12, 27);
+        LocalDate saturday = LocalDate.of(2026, 12, 26);
+        LocalDate wednesday = LocalDate.of(2026, 12, 30);
 
-        List<Event> result = onSunday.search(new EventSearch(null, null, null, "weekend", false));
-
-        assertEquals(List.of("Bu Akşam"), result.stream().map(Event::getTitle).toList());
-    }
-
-    private Event eventAt(String title, String city, String category, int price) {
-        return new Event(title, null, new Category(category, "kategori-konser.jpg"), new Artist("Sanatçı", null),
-                new Venue("Mekan", city, 5, 10), organizer, NOW.plusDays(2), price);
+        assertEquals(new EventSpecifications.DateWindow(saturday, sunday.plusDays(1)), EventSpecifications.window("weekend", sunday));
+        assertEquals(new EventSpecifications.DateWindow(saturday, wednesday.plusDays(1)), EventSpecifications.range(saturday, wednesday));
+        assertEquals(EventSpecifications.range(saturday, wednesday), EventSpecifications.range(wednesday, saturday));
+        assertEquals(new EventSpecifications.DateWindow(wednesday, null), EventSpecifications.range(wednesday, null));
     }
 }

@@ -9,7 +9,9 @@ import com.eventify.event.EventRepository;
 import com.eventify.event.Venue;
 import com.eventify.event.VenueRepository;
 import com.eventify.ticket.Ticket;
+import com.eventify.ticket.TicketException;
 import com.eventify.ticket.TicketRepository;
+import com.eventify.ticket.TicketService;
 import com.eventify.ticket.TicketStatus;
 import com.eventify.user.Role;
 import com.eventify.user.User;
@@ -28,7 +30,13 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -72,6 +80,9 @@ class TicketFlowIT {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private TicketService ticketService;
 
     private User customer;
     private Event event;
@@ -273,5 +284,41 @@ class TicketFlowIT {
                 .andExpect(redirectedUrl("/events/" + event.getId() + "#koltuklar"))
                 .andExpect(flash().attribute("error", message));
         assertEquals(0, ticketRepository.count());
+    }
+
+    @Test
+    @DisplayName("Aynı koltuğa aynı anda basan 10 müşteriden yalnızca biri koltuğu alır, diğerleri hata mesajı görür")
+    @Tag("F-12")
+    void sameSeat_tenCustomersAtOnce_onlyOneGetsIt() throws Exception {
+        int customers = 10;
+        for (int i = 0; i < customers; i++) {
+            userRepository.save(new User("Yarışan Müşteri " + i, "yarisan" + i + "@eventify.local", "hash", Role.USER));
+        }
+        ExecutorService pool = Executors.newFixedThreadPool(customers);
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<Boolean>> results = new ArrayList<>();
+        for (int i = 0; i < customers; i++) {
+            String email = "yarisan" + i + "@eventify.local";
+            results.add(pool.submit(() -> {
+                start.await();
+                try {
+                    ticketService.holdSeats(event.getId(), List.of("C5"), email);
+                    return true;
+                } catch (TicketException e) {
+                    return false;
+                }
+            }));
+        }
+        start.countDown();
+        int winners = 0;
+        for (Future<Boolean> result : results) {
+            if (result.get(30, TimeUnit.SECONDS)) {
+                winners++;
+            }
+        }
+        pool.shutdown();
+
+        assertEquals(1, winners);
+        assertEquals(1, ticketRepository.findByEventIdAndStatus(event.getId(), TicketStatus.HELD).size());
     }
 }
