@@ -14,7 +14,7 @@ Sen JUnit 5 ve Mockito ile iş kurallarını yalıtılmış olarak doğrulayan b
 
 ## Bağlam
 
-- **F-01 · Kayıt olma:** Ad soyad, e-posta, 8-64 karakter şifre ve şifre tekrarı istenir. Aynı e-posta ikinci kez kullanılamaz. Yeni hesap müşteri rolüyle açılır.
+- **F-01 · Kayıt olma:** Ad soyad, e-posta, 8-64 karakter şifre ve şifre tekrarı istenir. Aynı e-posta ikinci kez kullanılamaz. KVKK aydınlatma metninin okunduğu onaylanmadan kayıt yapılmaz. Yeni hesap müşteri rolüyle açılır.
 - Modül belgesi: [docs/modules/user-management.md](../../../docs/modules/user-management.md)
 - Geliştirme prompt'u: [docs/prompts/04-user-management.md](../../../docs/prompts/04-user-management.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)

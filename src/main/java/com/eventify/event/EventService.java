@@ -10,9 +10,13 @@ import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.text.Collator;
 import java.time.temporal.TemporalAdjusters;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class EventService {
@@ -48,6 +52,19 @@ public class EventService {
                 .filter(event -> isBlank(search.category()) || event.getCategory().getName().equalsIgnoreCase(search.category()))
                 .filter(event -> !search.free() || event.isFree())
                 .filter(event -> matchesDate(event, search.when(), now.toLocalDate()))
+                .filter(event -> inRange(event, search.from(), search.to()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<CityCount> cityCounts() {
+        Map<String, Long> counts = search(EventSearch.all()).stream()
+                .collect(Collectors.groupingBy(event -> event.getVenue().getCity(), Collectors.counting()));
+        Collator collator = Collator.getInstance(TURKISH);
+        return counts.entrySet().stream()
+                .map(entry -> new CityCount(entry.getKey(), entry.getValue()))
+                .sorted(Comparator.comparingLong(CityCount::count).reversed()
+                        .thenComparing(CityCount::name, collator))
                 .toList();
     }
 
@@ -97,6 +114,7 @@ public class EventService {
                 organizer,
                 form.getStartsAt(),
                 form.getPrice());
+        event.setZonePrices(form.getFrontPrice(), form.getMiddlePrice());
         event.setImageName(validImage(form.getImageName()));
         return eventRepository.save(event);
     }
@@ -111,6 +129,7 @@ public class EventService {
         event.setVenue(findVenue(form.getVenueId()));
         event.setStartsAt(form.getStartsAt());
         event.setPrice(form.getPrice());
+        event.setZonePrices(form.getFrontPrice(), form.getMiddlePrice());
         event.setImageName(validImage(form.getImageName()));
         return eventRepository.save(event);
     }
@@ -128,12 +147,29 @@ public class EventService {
         if (isBlank(q)) {
             return true;
         }
-        String text = q.trim().toLowerCase(TURKISH);
-        return event.getTitle().toLowerCase(TURKISH).contains(text)
-                || event.getArtist().getName().toLowerCase(TURKISH).contains(text)
-                || event.getVenue().getName().toLowerCase(TURKISH).contains(text)
-                || event.getVenue().getCity().toLowerCase(TURKISH).contains(text)
-                || event.getCategory().getName().toLowerCase(TURKISH).contains(text);
+        String text = searchable(q.trim());
+        return searchable(event.getTitle()).contains(text)
+                || searchable(event.getArtist().getName()).contains(text)
+                || searchable(event.getVenue().getName()).contains(text)
+                || searchable(event.getVenue().getCity()).contains(text)
+                || searchable(event.getCategory().getName()).contains(text);
+    }
+
+    private static String searchable(String value) {
+        StringBuilder result = new StringBuilder();
+        for (char c : value.toLowerCase(TURKISH).toCharArray()) {
+            result.append(switch (c) {
+                case 'ç' -> 'c';
+                case 'ğ' -> 'g';
+                case 'ı', 'î' -> 'i';
+                case 'ö' -> 'o';
+                case 'ş' -> 's';
+                case 'ü', 'û' -> 'u';
+                case 'â' -> 'a';
+                default -> c;
+            });
+        }
+        return result.toString();
     }
 
     private boolean matchesDate(Event event, String when, LocalDate today) {
@@ -150,7 +186,28 @@ public class EventService {
                     : today.with(TemporalAdjusters.nextOrSame(DayOfWeek.SATURDAY));
             return day.equals(saturday) || day.equals(saturday.plusDays(1));
         }
+        if ("week".equals(when)) {
+            return !day.isAfter(today.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY)));
+        }
+        if ("month".equals(when)) {
+            return day.getMonth() == today.getMonth() && day.getYear() == today.getYear();
+        }
+        if ("nextmonth".equals(when)) {
+            LocalDate next = today.plusMonths(1);
+            return day.getMonth() == next.getMonth() && day.getYear() == next.getYear();
+        }
         return true;
+    }
+
+    private boolean inRange(Event event, LocalDate from, LocalDate to) {
+        LocalDate start = from;
+        LocalDate end = to;
+        if (start != null && end != null && start.isAfter(end)) {
+            start = to;
+            end = from;
+        }
+        LocalDate day = event.getStartsAt().toLocalDate();
+        return (start == null || !day.isBefore(start)) && (end == null || !day.isAfter(end));
     }
 
     private Category findCategory(Long id) {

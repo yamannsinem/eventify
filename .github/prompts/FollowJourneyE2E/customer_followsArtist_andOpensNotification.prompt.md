@@ -19,7 +19,7 @@ Sen Selenium WebDriver ile gerçek tarayıcıda kullanıcının baştan sona ak�
 - Modül belgesi: [docs/modules/notification.md](../../../docs/modules/notification.md)
 - Geliştirme prompt'u: [docs/prompts/07-notification.md](../../../docs/prompts/07-notification.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
-- Test edilen: `Sanatçı sayfası, zil, Favorilerim, kategori takibi ve Senin için`
+- Test edilen: `Sanatçı sayfası, zil, Favorilerim, kategori takibi, Senin için ve tükenen etkinlikte bekleme listesi`
 - Test dosyası: `src/test/java/com/eventify/e2e/FollowJourneyE2E.java`
 - Sınıftaki hazırlık: `E2ETestBase`: uygulama rastgele portta H2 ile açılır, headless Chrome `--force-prefers-reduced-motion` ile çalışır, `WebDriverWait` 10 saniyedir. `createUser`, `login`, `logout`, `open`, `click`, `type`, `textOf`, `waitFor`, `menuName` yardımcıları vardır.
 

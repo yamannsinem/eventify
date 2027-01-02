@@ -56,6 +56,25 @@
                         </div>
                     </div>
                 </section>
+
+                <section class="settings-group">
+                    <h2 th:text="${'Bekleme listesi (' + #lists.size(waitlist) + ')'}">Bekleme listesi</h2>
+                    <div class="settings-list" id="waitlist">
+                        <div class="setting-row" th:each="w : ${waitlist}" th:id="'waitlist-row-' + ${w.event.id}">
+                            <span class="setting-text">
+                                <b><a th:href="@{/events/{id}(id=${w.event.id})}" class="table-link" th:text="${w.event.title}">Etkinlik</a></b>
+                                <small th:text="${#temporals.format(w.event.startsAt, 'd MMMM yyyy HH:mm') + ', ' + w.event.venue.name}">Tarih, mekan</small>
+                            </span>
+                            <form th:action="@{/follow/waitlist/{id}/remove(id=${w.event.id})}" method="post">
+                                <input type="hidden" name="back" value="/following">
+                                <button type="submit" class="btn btn-outline btn-xs" th:id="'leave-waitlist-' + ${w.event.id}">Listeden çık</button>
+                            </form>
+                        </div>
+                        <div class="setting-row" th:if="${waitlist.isEmpty()}" id="no-waitlist">
+                            <span class="setting-text"><b>Bekleme listen boş</b><small>Tükenen bir etkinlikte "Koltuk açılınca haber ver" butonuna basabilirsin.</small></span>
+                        </div>
+                    </div>
+                </section>
             </div>
         </div>
     </section>

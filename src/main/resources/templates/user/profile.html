@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<html lang="tr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Profilim')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: navbar}"></header>
@@ -19,12 +20,30 @@
                 <a th:href="@{/me}">Hesabım</a>
                 <a th:href="@{/me/profile}" class="active" id="nav-profile">Profil bilgileri</a>
                 <a th:href="@{/me/password}" id="nav-password">Şifre değiştir</a>
+                <a sec:authorize="hasRole('USER')" th:href="@{/me/organizer-application}" id="nav-organizer-application">Organizatör ol</a>
             </nav>
 
             <div class="form-card c-pink">
                 <h2>Profil bilgileri</h2>
 
                 <div th:if="${success}" class="alert alert-success" id="profile-success" th:text="${success}"></div>
+                <div th:if="${avatarError}" class="alert alert-error" id="avatar-error" th:text="${avatarError}"></div>
+
+                <div class="avatar-edit" id="avatar-section">
+                    <img th:if="${navAvatar != null}" class="avatar-large" th:src="@{/me/avatar(v=${navAvatar})}" alt="Profil fotoğrafın" id="avatar-preview">
+                    <span th:unless="${navAvatar != null}" class="avatar-large avatar-initial"
+                          th:text="${#strings.substring(currentUser.fullName, 0, 1)}" id="avatar-initial">A</span>
+                    <div class="avatar-actions">
+                        <form th:action="@{/me/avatar}" method="post" enctype="multipart/form-data" class="avatar-form">
+                            <input type="file" name="photo" id="photo" accept="image/jpeg,image/png,image/webp">
+                            <button type="submit" class="btn btn-outline btn-sm" id="avatar-upload">Fotoğrafı yükle</button>
+                        </form>
+                        <form th:if="${navAvatar != null}" th:action="@{/me/avatar/remove}" method="post">
+                            <button type="submit" class="btn btn-ink btn-sm" id="avatar-remove">Fotoğrafı kaldır</button>
+                        </form>
+                        <p class="hint">JPG, PNG ya da WebP, en fazla 2 MB.</p>
+                    </div>
+                </div>
 
                 <form th:action="@{/me/profile}" th:object="${form}" method="post" class="form" novalidate>
                     <label for="fullName">Ad soyad</label>
@@ -34,6 +53,10 @@
                     <label for="email">E-posta</label>
                     <input type="email" id="email" th:field="*{email}">
                     <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}" id="email-error"></small>
+
+                    <label for="phone">Telefon (isteğe bağlı)</label>
+                    <input type="tel" id="phone" th:field="*{phone}" placeholder="05xx xxx xx xx" autocomplete="tel">
+                    <small class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}" id="phone-error"></small>
 
                     <p class="hint">E-posta adresini değiştirirsen yeni adresinle tekrar giriş yapman gerekir.</p>
 

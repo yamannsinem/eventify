@@ -1,6 +1,7 @@
 package com.eventify.common.web;
 
 import com.eventify.follow.NotificationService;
+import com.eventify.user.AvatarService;
 import com.eventify.user.User;
 import com.eventify.user.UserRepository;
 import org.springframework.security.core.Authentication;
@@ -12,10 +13,18 @@ public class NavigationAdvice {
 
     private final UserRepository userRepository;
     private final NotificationService notificationService;
+    private final AvatarService avatarService;
 
-    public NavigationAdvice(UserRepository userRepository, NotificationService notificationService) {
+    public NavigationAdvice(UserRepository userRepository, NotificationService notificationService,
+                            AvatarService avatarService) {
         this.userRepository = userRepository;
         this.notificationService = notificationService;
+        this.avatarService = avatarService;
+    }
+
+    @ModelAttribute("navAvatar")
+    public Long navAvatar(Authentication authentication) {
+        return authentication == null ? null : avatarService.version(authentication.getName());
     }
 
     @ModelAttribute("navUser")

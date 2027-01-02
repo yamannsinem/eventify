@@ -13,6 +13,9 @@ import com.eventify.follow.CategoryFollowRepository;
 import com.eventify.follow.FavoriteRepository;
 import com.eventify.follow.Notification;
 import com.eventify.follow.NotificationRepository;
+import com.eventify.follow.WaitlistRepository;
+import com.eventify.ticket.Ticket;
+import com.eventify.ticket.TicketRepository;
 import com.eventify.user.Role;
 import com.eventify.user.User;
 import com.eventify.user.UserRepository;
@@ -34,9 +37,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-import static org.hamcrest.Matchers.hasSize;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -46,6 +48,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -65,6 +68,12 @@ class FollowFlowIT {
 
     @Autowired
     private NotificationRepository notificationRepository;
+
+    @Autowired
+    private WaitlistRepository waitlistRepository;
+
+    @Autowired
+    private TicketRepository ticketRepository;
 
     @Autowired
     private FavoriteRepository favoriteRepository;
@@ -112,6 +121,8 @@ class FollowFlowIT {
 
     @AfterEach
     void cleanUp() {
+        waitlistRepository.deleteAll();
+        ticketRepository.deleteAll();
         notificationRepository.deleteAll();
         favoriteRepository.deleteAll();
         artistFollowRepository.deleteAll();
@@ -121,6 +132,58 @@ class FollowFlowIT {
         artistRepository.deleteAll();
         categoryRepository.deleteAll();
         userRepository.deleteAll();
+    }
+
+    @Test
+    @DisplayName("Tükenen etkinlikte müşteri bekleme listesine girer, bilet iptal edilince bildirim alır ve listeden düşer")
+    @Tag("F-23")
+    @Tag("F-14")
+    void soldOutEvent_waitlistGetsNotifiedWhenTicketIsCancelled() throws Exception {
+        Venue kulis = venueRepository.save(new Venue("Kulis Sahne", "İstanbul", 1, 2));
+        Event event = eventRepository.save(new Event("Kulis Gecesi", null, konser, griKuslar, kulis, organizer,
+                LocalDateTime.now().plusDays(5), 500));
+        User other = userRepository.findByEmailIgnoreCase(OTHER_CUSTOMER).orElseThrow();
+        Ticket first = new Ticket(event, other, "A1", LocalDateTime.now(), LocalDateTime.now());
+        Ticket second = new Ticket(event, other, "A2", LocalDateTime.now(), LocalDateTime.now());
+        first.markPaid("EVT-BEKLEA01", LocalDateTime.now());
+        second.markPaid("EVT-BEKLEA02", LocalDateTime.now());
+        ticketRepository.saveAll(List.of(first, second));
+
+        mockMvc.perform(get("/events/" + event.getId()).with(user(CUSTOMER).roles("USER")))
+                .andExpect(content().string(containsString("id=\"waitlist-join\"")));
+        mockMvc.perform(post("/follow/waitlist/" + event.getId()).with(csrf()).with(user(CUSTOMER).roles("USER")))
+                .andExpect(redirectedUrl("/events/" + event.getId()))
+                .andExpect(flash().attribute("info", containsString("Bekleme listesine eklendin")));
+        mockMvc.perform(get("/following").with(user(CUSTOMER).roles("USER")))
+                .andExpect(content().string(containsString("waitlist-row-" + event.getId())));
+
+        mockMvc.perform(post("/tickets/" + first.getId() + "/cancel").with(csrf()).with(user(OTHER_CUSTOMER).roles("USER")))
+                .andExpect(redirectedUrl("/tickets"));
+
+        List<Notification> notifications = notificationRepository.findByRecipientEmailIgnoreCaseOrderByCreatedAtDesc(CUSTOMER);
+        assertEquals(1, notifications.size());
+        assertTrue(notifications.get(0).getMessage().contains("Kulis Gecesi etkinliğinde koltuk açıldı"));
+        assertEquals(0, waitlistRepository.count());
+    }
+
+    @Test
+    @DisplayName("Bekleme listesi yalnızca müşteriye ve yalnızca tükenen etkinlikte açıktır, listeden çıkış site içine döner")
+    @Tag("F-23")
+    @Tag("G-02")
+    void waitlist_onlyForCustomers_andOnlyWhenSoldOut() throws Exception {
+        Event event = eventRepository.save(new Event("Arena Konseri", null, konser, griKuslar, arena, organizer,
+                LocalDateTime.now().plusDays(5), 500));
+
+        mockMvc.perform(post("/follow/waitlist/" + event.getId()).with(csrf()).with(user(ORGANIZER).roles("ORGANIZER")))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/follow/waitlist/" + event.getId()).with(csrf()).with(user(CUSTOMER).roles("USER")))
+                .andExpect(redirectedUrl("/events/" + event.getId()))
+                .andExpect(flash().attribute("error", "Bu etkinlikte boş koltuk var, bekleme listesine gerek yok."));
+        assertEquals(0, waitlistRepository.count());
+
+        mockMvc.perform(post("/follow/waitlist/" + event.getId() + "/remove").with(csrf()).with(user(CUSTOMER).roles("USER"))
+                        .param("back", "/following"))
+                .andExpect(redirectedUrl("/following"));
     }
 
     @Test
@@ -156,6 +219,29 @@ class FollowFlowIT {
                 .andExpect(content().string(not(containsString("id=\"bell-count\""))));
     }
 
+
+    @Test
+    @DisplayName("Müşteri bütün bildirimlerini tek seferde okundu yapar, sanatçı takibini bırakınca site içi sayfaya döner")
+    @Tag("F-16")
+    @Tag("F-18")
+    void readAllNotifications_andUnfollowArtist() throws Exception {
+        mockMvc.perform(post("/follow/artists/" + griKuslar.getId()).with(csrf()).with(user(CUSTOMER).roles("USER")));
+        mockMvc.perform(post("/follow/categories/" + tiyatro.getId()).with(csrf()).with(user(CUSTOMER).roles("USER")));
+        createEvent("Trabzon Rock Gecesi", konser, griKuslar);
+        createEvent("Cimri", tiyatro, kentTiyatrosu);
+        assertEquals(2, notificationRepository.countByRecipientEmailIgnoreCaseAndReadFalse(CUSTOMER));
+
+        mockMvc.perform(post("/notifications/read-all").with(csrf()).with(user(CUSTOMER).roles("USER")))
+                .andExpect(redirectedUrl("/notifications"))
+                .andExpect(flash().attribute("info", "2 bildirim okundu olarak işaretlendi."));
+        assertEquals(0, notificationRepository.countByRecipientEmailIgnoreCaseAndReadFalse(CUSTOMER));
+
+        mockMvc.perform(post("/follow/artists/" + griKuslar.getId() + "/remove").with(csrf())
+                        .with(user(CUSTOMER).roles("USER")).param("back", "/following"))
+                .andExpect(redirectedUrl("/following"))
+                .andExpect(flash().attribute("info", "Sanatçıyı takip etmeyi bıraktın."));
+        assertEquals(0, artistFollowRepository.count());
+    }
     @Test
     @DisplayName("Kategori takibi bildirim getirir, takip bırakılınca yeni bildirim gelmez")
     @Tag("F-17")

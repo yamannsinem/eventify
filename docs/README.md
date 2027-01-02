@@ -9,7 +9,7 @@ docs/
 ├── 01-project-overview.md ............ Katman 1 · Proje: amaç, roller, modüller
 ├── 02-functional-requirements.md ..... Katman 1 · Gereksinimler (F-01…F-20, G-01…G-07, D-01) ve adres tablosu
 ├── 03-technical-architecture.md ...... Katman 1 · Paketler, Spring katmanları, teknolojiler
-├── 04-database-design.md ............. Katman 1 · 11 tablo ve ilişkiler
+├── 04-database-design.md ............. Katman 1 · 14 tablo ve ilişkiler
 ├── 05-ui-ux-guidelines.md ............ Katman 1 · Sayfalar, menüler, renkler, Selenium id kuralı
 ├── 06-authentication-authorization.md  Katman 1 · Giriş, roller, CSRF, sahiplik kontrolü
 ├── 07-test-strategy.md ............... Katman 1 · Test seviyeleri, kapsam, izlenebilirlik

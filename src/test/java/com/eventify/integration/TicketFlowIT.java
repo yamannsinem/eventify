@@ -19,6 +19,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -28,7 +30,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -38,6 +39,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -121,6 +123,29 @@ class TicketFlowIT {
 
         mockMvc.perform(get("/tickets").with(user(CUSTOMER).roles("USER")))
                 .andExpect(content().string(containsString(tickets.get(0).getCode())));
+    }
+
+    @Test
+    @DisplayName("Fiyat kategorili etkinlikte ödeme tutarı koltukların sıra fiyatlarının toplamıdır")
+    @Tag("F-11")
+    @Tag("F-13")
+    void zonePrices_areChargedPerSeat() throws Exception {
+        event.setZonePrices(900, 600);
+        eventRepository.save(event);
+
+        mockMvc.perform(get("/events/" + event.getId()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("1. kategori")))
+                .andExpect(content().string(containsString("₺900")));
+
+        mockMvc.perform(post("/events/" + event.getId() + "/hold").with(csrf())
+                        .with(user(CUSTOMER).roles("USER"))
+                        .param("seats", "A1", "E10"))
+                .andExpect(redirectedUrl("/checkout/" + event.getId()));
+
+        mockMvc.perform(get("/checkout/" + event.getId()).with(user(CUSTOMER).roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("₺1200")));
     }
 
     @Test
@@ -208,4 +233,45 @@ class TicketFlowIT {
         assertEquals(TicketStatus.CANCELLED, ticketRepository.findById(id).orElseThrow().getStatus());
     }
 
+    @Test
+    @DisplayName("Ayrılmış koltuk yokken ödeme sayfası ve ödeme etkinliğe geri döner, koltuk seçimi iptal edilince ayırma kalkar")
+    @Tag("F-12")
+    @Tag("F-13")
+    void checkoutWithoutHold_returnsToEvent_andReleaseDropsHold() throws Exception {
+        mockMvc.perform(get("/checkout/" + event.getId()).with(user(CUSTOMER).roles("USER")))
+                .andExpect(redirectedUrl("/events/" + event.getId()))
+                .andExpect(flash().attribute("error", "Koltuk ayırma süren doldu, koltukları yeniden seçmelisin."));
+        mockMvc.perform(post("/checkout/" + event.getId() + "/pay").with(csrf()).with(user(CUSTOMER).roles("USER")))
+                .andExpect(redirectedUrl("/events/" + event.getId()))
+                .andExpect(flash().attributeExists("error"));
+
+        mockMvc.perform(post("/events/" + event.getId() + "/hold").with(csrf())
+                        .with(user(CUSTOMER).roles("USER"))
+                        .param("seats", "C3"))
+                .andExpect(redirectedUrl("/checkout/" + event.getId()));
+        assertEquals(1, ticketRepository.findByEventIdAndStatus(event.getId(), TicketStatus.HELD).size());
+
+        mockMvc.perform(post("/checkout/" + event.getId() + "/release").with(csrf()).with(user(CUSTOMER).roles("USER")))
+                .andExpect(redirectedUrl("/events/" + event.getId()))
+                .andExpect(flash().attribute("info", "Koltuk seçimin iptal edildi."));
+        assertEquals(0, ticketRepository.findByEventIdAndStatus(event.getId(), TicketStatus.HELD).size());
+    }
+
+    @ParameterizedTest(name = "{0} koltuğu seçilince hata: {1}")
+    @CsvSource({
+            "F1, F1 numaralı koltuk bu salonda yok.",
+            "A11, A11 numaralı koltuk bu salonda yok.",
+            "A0, A0 numaralı koltuk bu salonda yok.",
+            "Z, Z numaralı koltuk bu salonda yok."
+    })
+    @DisplayName("Salonda olmayan koltuk seçilemez, müşteri etkinlik sayfasına hata mesajıyla döner")
+    @Tag("F-11")
+    void seatOutsideVenue_isRejected(String seat, String message) throws Exception {
+        mockMvc.perform(post("/events/" + event.getId() + "/hold").with(csrf())
+                        .with(user(CUSTOMER).roles("USER"))
+                        .param("seats", seat))
+                .andExpect(redirectedUrl("/events/" + event.getId() + "#koltuklar"))
+                .andExpect(flash().attribute("error", message));
+        assertEquals(0, ticketRepository.count());
+    }
 }

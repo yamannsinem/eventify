@@ -1,7 +1,5 @@
 package com.eventify.integration;
 
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.mock.web.MockHttpSession;
 import com.eventify.user.Role;
 import com.eventify.user.User;
 import com.eventify.user.UserRepository;
@@ -12,19 +10,23 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
+import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -91,5 +93,27 @@ class AdminUserManagementIT {
         return (MockHttpSession) mockMvc.perform(formLogin("/login").userParameter("email").user(email).password(PASSWORD))
                 .andExpect(authenticated().withUsername(email))
                 .andReturn().getRequest().getSession(false);
+    }
+
+    @Test
+    @DisplayName("Admin kendi rolünü ve olmayan kullanıcıyı değiştiremez, kilitli hesabın kilidini açabilir")
+    @Tag("F-05")
+    void roleChangeErrors_andUnlock() throws Exception {
+        mockMvc.perform(post("/admin/users/" + admin.getId() + "/role").param("role", "USER")
+                        .with(user(ADMIN_EMAIL).roles("ADMIN")).with(csrf()))
+                .andExpect(redirectedUrl("/admin/users"))
+                .andExpect(flash().attributeExists("error"));
+        assertEquals(Role.ADMIN, userRepository.findById(admin.getId()).orElseThrow().getRole());
+
+        mockMvc.perform(post("/admin/users/999999/role").param("role", "ORGANIZER")
+                        .with(user(ADMIN_EMAIL).roles("ADMIN")).with(csrf()))
+                .andExpect(flash().attribute("error", containsString("999999")));
+
+        ali.setLocked(true);
+        userRepository.save(ali);
+        mockMvc.perform(post("/admin/users/" + ali.getId() + "/unlock")
+                        .with(user(ADMIN_EMAIL).roles("ADMIN")).with(csrf()))
+                .andExpect(flash().attribute("success", "ali@mail.com hesabının kilidi açıldı."));
+        assertFalse(userRepository.findById(ali.getId()).orElseThrow().isLocked());
     }
 }

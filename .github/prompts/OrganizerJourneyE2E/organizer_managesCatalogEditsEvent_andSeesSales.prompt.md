@@ -14,8 +14,8 @@ Sen Selenium WebDriver ile gerçek tarayıcıda kullanıcının baştan sona ak�
 
 ## Bağlam
 
-- **F-09 · Katalog yönetimi:** Organizatör sanatçı ve mekan ekler; aynı isimde iki sanatçı olamaz, mekanda 1-26 sıra ve sırada 1-40 koltuk olur. Admin kategori ekler ve siler; içinde etkinlik olan kategori silinemez.
-- **F-08 · Etkinlik yönetimi:** Organizatör etkinlik oluşturur, düzenler ve siler. Yalnızca kendi etkinliğini yönetebilir. Tarih ileri bir tarih olmalı, fiyat 0-100000 TL arasında olmalıdır. Bileti satılmış etkinlik silinemez.
+- **F-09 · Katalog yönetimi:** Organizatör sanatçı ve mekan ekler; aynı isimde iki sanatçı olamaz, mekanın şehri 81 il listesinden seçilir, mekanda 1-26 sıra ve sırada 1-40 koltuk olur. Admin kategori ekler ve siler; içinde etkinlik olan kategori silinemez.
+- **F-08 · Etkinlik yönetimi:** Organizatör etkinlik oluşturur, düzenler ve siler. Yalnızca kendi etkinliğini yönetebilir. Tarih ileri bir tarih olmalı, fiyat 0-100000 TL arasında olmalıdır. İsteğe bağlı olarak ön sıralar (1. kategori) ve orta sıralar (2. kategori) için ayrı fiyat girilebilir. Bileti satılmış etkinlik silinemez.
 - **F-15 · Satış raporu:** Organizatör kendi etkinliklerinin satılan bilet, doluluk ve gelirini görür. Admin tüm etkinliklerinkini görür.
 - Modül belgesi: [docs/modules/event-catalog.md](../../../docs/modules/event-catalog.md)
 - Geliştirme prompt'u: [docs/prompts/05-event-catalog.md](../../../docs/prompts/05-event-catalog.md)
@@ -27,10 +27,10 @@ Sen Selenium WebDriver ile gerçek tarayıcıda kullanıcının baştan sona ak�
 ## Senaryo
 
 - **Given** organizatör Ayşe'nin A1 koltuğu satılmış 300 TL'lik "Hamlet" etkinliği var
-- **When** Ayşe "Deniz Aksoy" sanatçısını ve İstanbul'da 6 x 12 "Moda Sahnesi" mekanını ekler, Hamlet'in fiyatını 350 yapar, Satışlarım'ı açar
+- **When** Ayşe "Deniz Aksoy" sanatçısını ve il listesinden İstanbul seçerek 6 x 12 "Moda Sahnesi" mekanını ekler, Hamlet'in fiyatını 350, 1. kategori fiyatını 900 yapar, Satışlarım'ı açar
 - **Then**
   - sanatçı ve mekan tablolarında yeni kayıtlar görünür
-  - Hamlet satırında "₺350" görünür
+  - Hamlet satırında "₺350 - ₺900" görünür
   - satış "1 / 50", toplam satılan 1 olur
 
 ## Kurallar

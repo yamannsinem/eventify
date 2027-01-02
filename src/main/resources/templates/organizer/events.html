@@ -47,7 +47,7 @@
                             <span class="muted" th:text="${e.category.name + ' · ' + e.artist.name}">Konser · Sanatçı</span>
                         </td>
                         <td th:text="${e.venue.name + ', ' + e.venue.city}">Mekan, Şehir</td>
-                        <td th:text="${e.free ? 'Ücretsiz' : '₺' + e.price}">₺450</td>
+                        <td th:text="${e.free ? 'Ücretsiz' : (e.hasPriceZones() ? '₺' + e.minPrice + ' - ₺' + e.maxPrice : '₺' + e.price)}">₺450</td>
                         <td class="row-actions">
                             <a th:href="@{/organizer/events/{id}/edit(id=${e.id})}" class="btn btn-outline btn-xs"
                                th:id="'edit-' + ${e.id}">Düzenle</a>

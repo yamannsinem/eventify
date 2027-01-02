@@ -7,7 +7,7 @@
 
 <main>
     <section class="event-hero photo"
-             th:style="'background-image:linear-gradient(90deg, rgba(13,13,16,0.95) 0%, rgba(13,13,16,0.45) 100%), linear-gradient(0deg, #0d0d10 0%, transparent 55%), url(' + @{/images/{img}(img=${event.image})} + ')'">
+             th:style="'--hero-img:url(' + @{/images/{img}(img=${event.image})} + ')'">
         <div class="container">
             <a th:href="@{/events(category=${event.category.name})}" class="role-tag c-gold" id="event-category"
                th:text="${event.category.name}">Konser</a>
@@ -45,24 +45,35 @@
                 <div th:if="${error}" class="alert alert-error" id="flash-error" th:text="${error}"></div>
                 <div th:if="${info}" class="alert alert-success" id="flash-info" th:text="${info}"></div>
 
-                <form th:action="@{/events/{id}/hold(id=${event.id})}" method="post" id="seat-form"
-                      th:attr="data-price=${event.price}">
-                    <div class="seat-map" id="seat-map">
+                <form th:action="@{/events/{id}/hold(id=${event.id})}" method="post" id="seat-form">
+                    <div class="seat-map" id="seat-map" th:classappend="${event.hasPriceZones()} ? 'priced'">
                         <div class="stage">Sahne</div>
-                        <div class="seat-row" th:each="row : ${event.venue.rowLabels}">
+                        <div class="seat-row" th:each="row : ${event.venue.rowLabels}"
+                             th:classappend="${'zone-' + (event.zoneOf(row) + 1)}">
                             <span class="row-label" th:text="${row}">A</span>
                             <th:block th:each="n : ${#numbers.sequence(1, event.venue.seatsPerRow)}" th:with="seat=${row + n}">
                                 <span th:if="${takenSeats.contains(seat)}" class="seat taken" th:id="'seat-' + ${seat}"
                                       th:title="${seat + ' dolu'}"></span>
                                 <th:block th:unless="${takenSeats.contains(seat)}">
                                     <th:block th:if="${canBuy}">
-                                        <input type="checkbox" class="seat-input" name="seats" th:value="${seat}" th:id="'s-' + ${seat}">
-                                        <label class="seat free" th:for="'s-' + ${seat}" th:id="'seat-' + ${seat}" th:title="${seat}"></label>
+                                        <input type="checkbox" class="seat-input" name="seats" th:value="${seat}" th:id="'s-' + ${seat}"
+                                               th:attr="data-price=${event.priceForSeat(seat)}">
+                                        <label class="seat free" th:for="'s-' + ${seat}" th:id="'seat-' + ${seat}"
+                                               th:title="${seat + ' · ₺' + event.priceForSeat(seat)}"></label>
                                     </th:block>
                                     <span th:unless="${canBuy}" class="seat" th:id="'seat-' + ${seat}" th:title="${seat}"></span>
                                 </th:block>
                             </th:block>
                             <span class="row-label" th:text="${row}">A</span>
+                        </div>
+                        <div class="zone-legend" th:if="${event.hasPriceZones()}" id="zone-legend">
+                            <span th:each="z : ${event.priceZones}" th:class="${'zone-' + z.number()}"
+                                  th:id="${'zone-' + z.number()}">
+                                <i></i>
+                                <b th:text="${z.number() + '. kategori'}">1. kategori</b>
+                                <small th:text="${z.rows() + ' sıraları'}">A-G sıraları</small>
+                                <strong th:text="${'₺' + z.price()}">₺900</strong>
+                            </span>
                         </div>
                         <div class="seat-legend">
                             <span><i class="seat"></i> Boş</span>
@@ -77,7 +88,10 @@
                 <span class="eyebrow">Bilet</span>
                 <div class="ticket-price" id="event-price">
                     <span th:if="${event.free}">Ücretsiz</span>
-                    <span th:unless="${event.free}" th:text="${'₺' + event.price}">₺450</span>
+                    <span th:if="${!event.free and !event.hasPriceZones()}" th:text="${'₺' + event.price}">₺450</span>
+                    <th:block th:if="${event.hasPriceZones()}">
+                        <span th:text="${'₺' + event.minPrice}">₺450</span><small class="price-from">'den başlayan</small>
+                    </th:block>
                 </div>
                 <dl class="meta">
                     <dt>Tarih</dt>
@@ -95,6 +109,16 @@
                 </th:block>
                 <th:block th:if="${salesOpen and remaining == 0}">
                     <button type="button" class="btn btn-ink btn-block" disabled id="sold-out">Tükendi</button>
+                    <th:block sec:authorize="hasRole('USER')">
+                        <form th:unless="${onWaitlist}" th:action="@{/follow/waitlist/{id}(id=${event.id})}" method="post" class="waitlist-form">
+                            <button type="submit" class="btn btn-accent btn-block" id="waitlist-join">Koltuk açılınca haber ver</button>
+                        </form>
+                        <form th:if="${onWaitlist}" th:action="@{/follow/waitlist/{id}/remove(id=${event.id})}" method="post" class="waitlist-form">
+                            <p class="hint" id="waitlist-status">Bekleme listesindesin. Bir koltuk açılınca bildirim alacaksın.</p>
+                            <button type="submit" class="btn btn-outline btn-block" id="waitlist-leave">Listeden çık</button>
+                        </form>
+                    </th:block>
+                    <p class="hint" sec:authorize="isAnonymous()">Koltuk açılınca haber almak için müşteri hesabınla giriş yap.</p>
                 </th:block>
                 <th:block th:if="${salesOpen and remaining > 0}">
                     <th:block th:if="${canBuy}">

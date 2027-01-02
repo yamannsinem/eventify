@@ -14,18 +14,18 @@
 
 | Seviye | Test metodu | Sınıf |
 |---|---|---|
-| Birim | 43 | 14 (`*ServiceTest`, `LoginAttemptsTest`, `UserSessionsTest`, `PromptFileTest`, `CoverageAgentRulesTest`) |
-| Entegrasyon | 25 | 9 (`*IT`) |
-| Uçtan uca (Selenium) | 20 | 10 (`*E2E`), 34 sayfanın hepsi açılır |
+| Birim | 80 metot, 172 çalıştırma | 18 (`*ServiceTest`, `FormValidationTest`, `LoginAttemptsTest`, `UserSessionsTest`, `PromptFileTest`, `CoverageAgentRulesTest`) |
+| Entegrasyon | 47 metot, 186 çalıştırma | 10 (`*IT`) |
+| Uçtan uca (Selenium) | 23 | 11 (`*E2E`), 37 sayfanın hepsi açılır |
 | AI ajanları | 3 | `AiCoverageAgent`, `AiTestAgent`, `AiLogAnalyzer` |
 | AI'ın eklediği birim testleri | pipeline'a göre artar | `ai/generated/*AiTest` |
 
-Parametreli testler birden fazla kez çalıştığı için Maven'ın gösterdiği çalışma sayısı metot sayısından büyüktür (örneğin yetki matrisi tek metottur ama her satırı ayrı çalışır).
+Parametreli testler birden fazla kez çalıştığı için Maven'ın gösterdiği çalışma sayısı metot sayısından büyüktür (örneğin yetki matrisi tek metottur ama 30 sayfa x 4 rolden oluşan 120 satırının her biri ayrı çalışır).
 
 ## Kurallar
 
 - Her test metodu bir `@DisplayName` cümlesi ve doğruladığı gereksinimin kodunu `@Tag("F-xx")` ile taşır. Bir test birden fazla gereksinimi doğrulayabilir.
-- Sınır değerler parametreli testlerle denenir: koltuk sayısı 0, 1, 4, 5; iptal için 23, 24, 25 saat.
+- Sınır değerler parametreli testlerle denenir: koltuk sayısı 0, 1, 4, 5; iptal için 23, 24, 25 saat; form alanlarında sınırın bir altı, sınır ve bir üstü (`FormValidationTest`: şifre 7/8/64/65, fiyat -1/0/100000/100001, sıra 0/1/26/27, mesaj 9/10/2000/2001 gibi).
 - Birim testlerinde saat `Clock.fixed(...)` ile sabitlenir; testler çalıştırıldığı güne bağlı değildir.
 - Entegrasyon testleri `@ActiveProfiles("test")` ile H2 kullanır; her test kendi verisini kurar ve sonra temizler.
 - Selenium testleri `E2ETestBase`'den türer: rastgele port, headless Chrome, 10 saniyelik `WebDriverWait`, `Thread.sleep` yok.
@@ -43,7 +43,7 @@ Parametreli testler birden fazla kez çalıştığı için Maven'ın gösterdiğ
 ## Kod kapsamı
 
 - JaCoCo birim, entegrasyon ve E2E testlerinin hepsini aynı `target/jacoco.exec` dosyasına yazar; rapor üç seviyeyi birlikte gösterir.
-- Kalite kapısı: satır kapsamı en az **%80**, dal kapsamı en az **%70**. Altına düşerse Coverage aşaması başarısız olur, deploy yapılmaz.
+- Kalite kapısı: satır kapsamı en az **%85**, dal kapsamı en az **%75**. Altına düşerse Coverage aşaması başarısız olur, deploy yapılmaz.
 - Demo veri yükleyicileri (`DataInitializer`, `Demo*Initializer`) ve `main` sınıfı ölçüme katılmaz.
 - Rapor: `target/site/jacoco/index.html`.
 

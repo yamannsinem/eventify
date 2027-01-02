@@ -1,5 +1,5 @@
 ---
-description: Adım 7 · Sanatçı ve kategori takibi, favoriler, bildirimler ve kişisel akış (F-16 – F-20, G-05)
+description: Adım 7 · Sanatçı ve kategori takibi, favoriler, bildirimler, bekleme listesi ve kişisel akış (F-16 – F-20, F-23, G-05)
 ---
 
 # 07 · Takip ve bildirim
@@ -10,7 +10,7 @@ Sen kullanıcıya özel akış ve bildirim sistemi geliştiren bir backend geli�
 
 ## Görev
 
-Müşterinin sanatçı ve kategori takip etmesini, favori eklemesini, takip ettiği sanatçı ya da kategoride yeni etkinlik açılınca bildirim almasını ve "Senin için" akışını sağlayan `FollowService`, `NotificationService`, controller'lar ve sayfaları yaz.
+Müşterinin sanatçı ve kategori takip etmesini, favori eklemesini, takip ettiği sanatçı ya da kategoride yeni etkinlik açılınca bildirim almasını, tükenen etkinlikte bekleme listesine girip koltuk açılınca haber almasını ve "Senin için" akışını sağlayan `FollowService`, `NotificationService`, `WaitlistService`, controller'lar ve sayfaları yaz.
 
 ## Bağlam
 
@@ -27,6 +27,9 @@ Müşterinin sanatçı ve kategori takip etmesini, favori eklemesini, takip etti
 - `feed(email)` hiçbir takip yoksa depoya gitmeden boş liste döner; yalnızca yaklaşan etkinlikleri içerir.
 - Controller'lar işlemden sonra `back` parametresine yalnızca `/` ile başlayıp `//` ile başlamıyorsa döner; değilse varsayılan sayfaya.
 - Ziyaretçi `GET /artists/{id}/follow` adresinden giriş sayfasına, girişten sonra sanatçı sayfasına gider.
+- `WaitlistService.join(eventId, email)` etkinlik başlamışsa ya da boş koltuk varsa `WaitlistException` fırlatır, müşteri zaten listedeyse mevcut kaydı döner (`waitlist_entries` tablosunda müşteri + etkinlik tekildir).
+- `TicketService.cancel` bileti iptal edince `SeatReleasedEvent(eventId)` yayınlar. `WaitlistService` bu olayı `@EventListener` ile dinler, listedeki her müşteriye "{ad} etkinliğinde koltuk açıldı, hemen göz at." bildirimi yazar ve listeyi siler. Bilet modülü bekleme listesini doğrudan çağırmaz.
+- Etkinlik sayfasında tükenen etkinlikte müşteriye `waitlist-join` ya da `waitlist-status` ve `waitlist-leave` gösterilir; Takip ettiklerim sayfasında "Bekleme listesi" bölümü `waitlist-row-{eventId}` satırlarıyla listelenir.
 
 ## Kaçınılacaklar
 
@@ -35,10 +38,11 @@ Müşterinin sanatçı ve kategori takip etmesini, favori eklemesini, takip etti
 
 ## Çıktı
 
-`FollowService`, `NotificationService`, `FollowController`, `NotificationController`, `follow/*.html`, sanatçı sayfasındaki takipçi sayısı ve butonlar, ana sayfadaki "Senin için" şeridi.
+`FollowService`, `NotificationService`, `WaitlistService`, `WaitlistEntry` varlığı ve deposu, `FollowController`, `NotificationController`, `follow/*.html`, etkinlik sayfasındaki bekleme listesi formu, sanatçı sayfasındaki takipçi sayısı ve butonlar, ana sayfadaki "Senin için" şeridi.
 
 ## Kabul kriterleri
 
 - [ ] Modül belgesindeki testlerin hepsi geçer.
 - [ ] Sanatçıyı ve kategoriyi birlikte takip eden müşteri tek bildirim alır.
 - [ ] `back=https://ornek.com` ile gelen istek site içi varsayılan sayfaya döner.
+- [ ] Tükenen etkinlikte bekleyen müşteri, başka müşteri biletini iptal edince zilde bildirim görür (E2E).

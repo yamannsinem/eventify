@@ -19,14 +19,15 @@ Kod özelliğe göre paketlenir. Her paket kendi varlığını, deposunu, servis
 
 ```text
 src/main/java/com/eventify/
-├── user/      User, Role, UserRepository, UserService, AccountService, AdminUserService,
-│              CustomUserDetailsService, AuthController, AccountController, AdminUserController
+├── user/      User, Role, UserAvatar, OrganizerApplication, UserService, AccountService, AvatarService,
+│              AdminUserService, OrganizerApplicationService, CustomUserDetailsService, *Controller
 ├── event/     Event, Category, Artist, Venue, EventService, CatalogService, EventController,
 │              EventApiController, OrganizerEventController, OrganizerCatalogController, Admin*Controller
-├── ticket/    Ticket, TicketStatus, TicketService, TicketController, SalesController, SalesRow
-├── follow/    ArtistFollow, CategoryFollow, Favorite, Notification, FollowService, NotificationService, *Controller
+├── ticket/    Ticket, TicketStatus, SeatReleasedEvent, TicketService, TicketController, SalesController, SalesRow
+├── follow/    ArtistFollow, CategoryFollow, Favorite, Notification, WaitlistEntry, FollowService,
+│              NotificationService, WaitlistService, *Controller
 ├── contact/   ContactMessage, ContactService, ContactController, AdminMessageController
-├── common/web NavigationAdvice (menü, zil, rol bilgisi), PageController (destek sayfası)
+├── common/web NavigationAdvice (menü, zil, fotoğraf, rol bilgisi), UploadLimitAdvice, PageController
 └── config/    SecurityConfig, PasswordConfig, TimeConfig, LocaleConfig, DataInitializer, Demo*Initializer
 ```
 
@@ -54,7 +55,8 @@ flowchart TB
 
 - **Zaman:** Bütün servisler zamanı `Clock` bean'inden alır (`config/TimeConfig`). Birim testleri sabit bir saat verir, 10 dakikalık ayırma ve 24 saatlik iptal sınırı bu sayede sınır değerleriyle test edilir.
 - **Açık oturumda tembel yükleme yok:** `spring.jpa.open-in-view: false`. Sayfalar veriyi servisteki işlem içinde hazırlanmış olarak alır.
-- **Zincirleme silme:** Kullanıcıya ve etkinliğe bağlı takip, favori ve bildirim satırları `@OnDelete(action = CASCADE)` ile veritabanında silinir.
+- **Modüller arası olay:** Bilet iptal edilince `TicketService` `SeatReleasedEvent` yayınlar, `WaitlistService` dinleyip bekleyenlere bildirim yazar; bilet modülü takip modülünü doğrudan çağırmaz.
+- **Zincirleme silme:** Kullanıcıya ve etkinliğe bağlı takip, favori, bildirim, bekleme listesi ve profil fotoğrafı satırları `@OnDelete(action = CASCADE)` ile veritabanında silinir.
 - **Koltuk kilidi:** `tickets.seat_lock` sütunu (`etkinlikId-koltuk`) tekildir; aynı koltuğa iki aktif bilet veritabanı düzeyinde de engellenir.
 - **Modül istisnaları:** Her modül Türkçe mesaj taşıyan kendi istisnalarını fırlatır (`TicketException`, `CategoryInUseException`, `EmailAlreadyUsedException` …), controller bunları flash mesajına çevirir.
 - **Demo veri:** `DataInitializer` ve `Demo*Initializer` sınıfları demo kullanıcıları ve örnek verileri yalnızca eksikse ekler; şifreler `.env` dosyasından okunur.

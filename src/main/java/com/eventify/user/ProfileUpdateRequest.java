@@ -2,6 +2,7 @@ package com.eventify.user;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class ProfileUpdateRequest {
@@ -15,6 +16,10 @@ public class ProfileUpdateRequest {
     @Size(max = 150, message = "E-posta en fazla 150 karakter olabilir")
     private String email;
 
+    @Pattern(regexp = "^$|^(\\+90|0)?\\s?5\\d{2}\\s?\\d{3}\\s?\\d{2}\\s?\\d{2}$",
+            message = "Telefonu 05xx xxx xx xx biçiminde yaz")
+    private String phone;
+
     public ProfileUpdateRequest() {
     }
 
@@ -24,7 +29,17 @@ public class ProfileUpdateRequest {
     }
 
     public static ProfileUpdateRequest from(User user) {
-        return new ProfileUpdateRequest(user.getFullName(), user.getEmail());
+        ProfileUpdateRequest request = new ProfileUpdateRequest(user.getFullName(), user.getEmail());
+        request.setPhone(user.getPhone());
+        return request;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 
     public String getFullName() {

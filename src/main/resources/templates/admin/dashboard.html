@@ -46,6 +46,12 @@
                     <p>Tüm etkinliklerin bilet satışlarını ve gelirini izle.</p>
                     <span class="go">Aç →</span>
                 </a>
+                <a th:href="@{/admin/applications}" class="tile tile-link c-gold reveal" id="tile-applications">
+                    <span class="tile-no">06</span>
+                    <h3>Organizatör başvuruları</h3>
+                    <p>Organizatör olmak isteyen müşterilerin başvurularını onayla ya da reddet.</p>
+                    <span class="go">Aç → <span th:if="${pendingApplications > 0}" class="count-badge" th:text="${pendingApplications} + ' bekliyor'" id="applications-badge">1 bekliyor</span></span>
+                </a>
             </div>
         </div>
     </section>

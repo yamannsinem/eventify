@@ -27,7 +27,10 @@
                         <small class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}" id="name-error"></small>
 
                         <label for="city">Şehir</label>
-                        <input type="text" id="city" th:field="*{city}">
+                        <select id="city" th:field="*{city}">
+                            <option value="">İl seç</option>
+                            <option th:each="p : ${provinces}" th:value="${p}" th:text="${p}">İstanbul</option>
+                        </select>
                         <small class="field-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}" id="city-error"></small>
 
                         <div class="form-row">

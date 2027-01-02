@@ -50,7 +50,7 @@ class OrganizerJourneyE2E extends E2ETestBase {
         click("menu-organizer");
         click("tile-venues");
         type("name", "Moda Sahnesi");
-        type("city", "İstanbul");
+        choose("city", "İstanbul");
         type("rowCount", "6");
         type("seatsPerRow", "12");
         click("save-venue-button");
@@ -61,9 +61,10 @@ class OrganizerJourneyE2E extends E2ETestBase {
         click("menu-my-events");
         click("edit-" + event.getId());
         type("price", "350");
+        type("frontPrice", "900");
         click("save-event-button");
         waitFor("flash-success");
-        assertTrue(textOf("event-row-" + event.getId()).contains("₺350"));
+        assertTrue(textOf("event-row-" + event.getId()).contains("₺350 - ₺900"));
 
         click("user-menu-toggle");
         click("menu-sales");

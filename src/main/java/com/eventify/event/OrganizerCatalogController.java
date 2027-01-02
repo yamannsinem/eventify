@@ -55,6 +55,9 @@ public class OrganizerCatalogController {
                               BindingResult result,
                               Model model,
                               RedirectAttributes redirectAttributes) {
+        if (!result.hasFieldErrors("city") && !Provinces.contains(form.getCity())) {
+            result.rejectValue("city", "province", "Listeden bir il seçin");
+        }
         if (result.hasErrors()) {
             return venuesPage(model);
         }
@@ -70,6 +73,7 @@ public class OrganizerCatalogController {
 
     private String venuesPage(Model model) {
         model.addAttribute("venues", catalogService.findVenues());
+        model.addAttribute("provinces", Provinces.ALL);
         return "organizer/venues";
     }
 }

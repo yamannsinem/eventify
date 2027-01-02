@@ -3,7 +3,8 @@ package com.eventify.event;
 import java.time.LocalDateTime;
 
 public record EventResponse(Long id, String title, String category, String artist, String venue,
-                            String city, LocalDateTime startsAt, int price, int capacity) {
+                            String city, LocalDateTime startsAt, int price, Integer frontPrice,
+                            Integer middlePrice, int capacity) {
 
     public static EventResponse from(Event event) {
         return new EventResponse(
@@ -15,6 +16,8 @@ public record EventResponse(Long id, String title, String category, String artis
                 event.getVenue().getCity(),
                 event.getStartsAt(),
                 event.getPrice(),
+                event.getFrontPrice(),
+                event.getMiddlePrice(),
                 event.getVenue().getCapacity());
     }
 }

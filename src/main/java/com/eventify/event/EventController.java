@@ -1,7 +1,9 @@
 package com.eventify.event;
 
 import com.eventify.follow.FollowService;
+import com.eventify.follow.WaitlistService;
 import com.eventify.ticket.TicketService;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -9,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.time.LocalDate;
 import java.util.Set;
 
 @Controller
@@ -18,13 +21,15 @@ public class EventController {
     private final CatalogService catalogService;
     private final TicketService ticketService;
     private final FollowService followService;
+    private final WaitlistService waitlistService;
 
     public EventController(EventService eventService, CatalogService catalogService, TicketService ticketService,
-                           FollowService followService) {
+                           FollowService followService, WaitlistService waitlistService) {
         this.eventService = eventService;
         this.catalogService = catalogService;
         this.ticketService = ticketService;
         this.followService = followService;
+        this.waitlistService = waitlistService;
     }
 
     @GetMapping("/events")
@@ -33,9 +38,11 @@ public class EventController {
                        @RequestParam(required = false) String category,
                        @RequestParam(required = false) String when,
                        @RequestParam(defaultValue = "false") boolean free,
+                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
                        Authentication authentication,
                        Model model) {
-        EventSearch search = new EventSearch(q, city, category, when, free);
+        EventSearch search = new EventSearch(q, city, category, when, free, from, to);
         catalogService.findCategoryByName(category).ifPresent(found -> {
             model.addAttribute("category", found);
             model.addAttribute("followsCategory",
@@ -44,7 +51,7 @@ public class EventController {
         model.addAttribute("search", search);
         model.addAttribute("events", eventService.search(search));
         model.addAttribute("categories", catalogService.findCategories());
-        model.addAttribute("cities", catalogService.findCities());
+        model.addAttribute("cityOptions", eventService.cityCounts());
         return "events/list";
     }
 
@@ -62,6 +69,7 @@ public class EventController {
         model.addAttribute("isOwner", authentication != null
                 && event.getOrganizer().getEmail().equalsIgnoreCase(authentication.getName()));
         model.addAttribute("favorite", customer && followService.isFavorite(authentication.getName(), id));
+        model.addAttribute("onWaitlist", customer && waitlistService.isWaiting(id, authentication.getName()));
         model.addAttribute("followsArtist", customer && followService.followsArtist(authentication.getName(), event.getArtist().getId()));
         return "events/detail";
     }

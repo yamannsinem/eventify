@@ -18,7 +18,7 @@ Sen Selenium WebDriver ile gerçek tarayıcıda kullanıcının baştan sona ak�
 - Modül belgesi: [docs/modules/user-management.md](../../../docs/modules/user-management.md)
 - Geliştirme prompt'u: [docs/prompts/04-user-management.md](../../../docs/prompts/04-user-management.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
-- Test edilen: `Hesabım → Şifre sayfası`
+- Test edilen: `Hesabım → Profilim (fotoğraf ve telefon) ve Şifre sayfaları`
 - Test dosyası: `src/test/java/com/eventify/e2e/AccountJourneyE2E.java`
 - Sınıftaki hazırlık: `E2ETestBase`: uygulama rastgele portta H2 ile açılır, headless Chrome `--force-prefers-reduced-motion` ile çalışır, `WebDriverWait` 10 saniyedir. `createUser`, `login`, `logout`, `open`, `click`, `type`, `textOf`, `waitFor`, `menuName` yardımcıları vardır.
 

@@ -14,13 +14,13 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 
 ## Bağlam
 
-- **D-01 · İletişim formu:** Herkes mesaj gönderebilir, mesaj en az 10 karakterdir. Admin mesajları okur ve okundu olarak işaretler.
+- **D-01 · İletişim formu:** Herkes mesaj gönderebilir, mesaj en az 10 karakterdir. Gönderilince form yerine "Mesajın iletildi" onay paneli çıkar. Admin mesajları okur ve okundu olarak işaretler.
 - Modül belgesi: [docs/modules/contact-support.md](../../../docs/modules/contact-support.md)
 - Geliştirme prompt'u: [docs/prompts/08-contact-support.md](../../../docs/prompts/08-contact-support.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `/iletisim, /admin/messages · ContactController + AdminMessageController`
 - Test dosyası: `src/test/java/com/eventify/integration/ContactFlowIT.java`
-- Sınıftaki hazırlık: Her test boş bir mesaj tablosuyla başlar.
+- Sınıftaki hazırlık: Her test boş bir mesaj tablosuyla başlar; üye kullanıcı gereken testte `ayse@mail.com` adresli "Ayşe Yılmaz" test içinde kaydedilir.
 
 ## Senaryo
 

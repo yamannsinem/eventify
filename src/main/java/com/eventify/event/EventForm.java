@@ -38,6 +38,14 @@ public class EventForm {
     @Max(value = 100000, message = "Fiyat en fazla 100000 TL olabilir")
     private Integer price;
 
+    @Min(value = 0, message = "Fiyat negatif olamaz")
+    @Max(value = 100000, message = "Fiyat en fazla 100000 TL olabilir")
+    private Integer frontPrice;
+
+    @Min(value = 0, message = "Fiyat negatif olamaz")
+    @Max(value = 100000, message = "Fiyat en fazla 100000 TL olabilir")
+    private Integer middlePrice;
+
     private String imageName;
 
     public EventForm() {
@@ -52,6 +60,8 @@ public class EventForm {
         form.setVenueId(event.getVenue().getId());
         form.setStartsAt(event.getStartsAt());
         form.setPrice(event.getPrice());
+        form.setFrontPrice(event.getFrontPrice());
+        form.setMiddlePrice(event.getMiddlePrice());
         form.setImageName(event.getImageName());
         return form;
     }
@@ -106,6 +116,22 @@ public class EventForm {
 
     public Integer getPrice() {
         return price;
+    }
+
+    public Integer getFrontPrice() {
+        return frontPrice;
+    }
+
+    public void setFrontPrice(Integer frontPrice) {
+        this.frontPrice = frontPrice;
+    }
+
+    public Integer getMiddlePrice() {
+        return middlePrice;
+    }
+
+    public void setMiddlePrice(Integer middlePrice) {
+        this.middlePrice = middlePrice;
     }
 
     public void setPrice(Integer price) {

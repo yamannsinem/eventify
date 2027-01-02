@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('KVKK Aydınlatma Metni')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <h1 id="panel-title">KVKK aydınlatma metni</h1>
+            <p>6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında kişisel verilerini nasıl işlediğimizi anlatıyoruz.</p>
+        </div>
+    </section>
+
+    <section class="panel-body">
+        <div class="container legal-layout">
+            <nav class="legal-nav" aria-label="Metin bölümleri">
+                <a href="#sorumlu">Veri sorumlusu</a>
+                <a href="#veriler">İşlenen veriler</a>
+                <a href="#amaclar">İşleme amaçları</a>
+                <a href="#hukuki">Hukuki sebepler</a>
+                <a href="#yontem">Toplama yöntemi</a>
+                <a href="#aktarim">Aktarım</a>
+                <a href="#saklama">Saklama ve imha</a>
+                <a href="#guvenlik">Güvenlik önlemleri</a>
+                <a href="#haklar">Hakların</a>
+                <a href="#basvuru">Başvuru yolu</a>
+                <a href="#cerezler">Çerezler</a>
+            </nav>
+
+            <article class="legal-text" id="kvkk-text">
+                <p class="legal-note">Bu metin, Yazılım Doğrulama ve Geçerleme dersi için geliştirilen eventify projesinin bir parçasıdır. eventify gerçek bir şirket değildir; metin, gerçek bir bilet platformunda bulunması gereken aydınlatmanın örneği olarak hazırlanmıştır. Son güncelleme: 2 Ocak 2027.</p>
+
+                <section id="sorumlu">
+                    <h2>1. Veri sorumlusu</h2>
+                    <p>Kişisel verilerin, 6698 sayılı Kişisel Verilerin Korunması Kanunu'nun ("Kanun") 10. maddesi uyarınca veri sorumlusu sıfatıyla eventify tarafından işlenir. Bu metin; siteyi ziyaret eden, hesap açan, bilet alan, organizatör olarak başvuran veya iletişim formunu kullanan herkes için geçerlidir.</p>
+                    <p>Kişisel verilerinle ilgili her soru ve talebin için aşağıdaki "Başvuru yolu" bölümünde anlatılan kanalları kullanabilirsin.</p>
+                </section>
+
+                <section id="veriler">
+                    <h2>2. İşlenen kişisel veriler</h2>
+                    <p>Yalnızca hizmeti sunmak için gerekli olan verileri topluyoruz. Kullandığın özelliğe göre işlenen veriler şunlardır:</p>
+                    <ul>
+                        <li><b>Kimlik bilgisi:</b> ad ve soyad; yüklemeyi seçersen profil fotoğrafın.</li>
+                        <li><b>İletişim bilgisi:</b> e-posta adresi; profiline eklemeyi seçersen telefon numaran; organizatör başvurusunda ayrıca telefon numarası, şehir ve varsa web sitesi ya da sosyal medya adresi.</li>
+                        <li><b>Müşteri işlem bilgisi:</b> ayırdığın koltuklar, satın aldığın ve iptal ettiğin biletler, bilet kodları, ödenen tutarlar ve işlem tarihleri.</li>
+                        <li><b>Tercih bilgisi:</b> takip ettiğin sanatçılar ve kategoriler, favorilere eklediğin etkinlikler, bekleme listesine girdiğin tükenmiş etkinlikler ve sana gönderilen site içi bildirimler.</li>
+                        <li><b>İşlem güvenliği bilgisi:</b> şifrenin geri döndürülemez şekilde özetlenmiş hâli, oturum bilgisi, hatalı giriş denemelerinin sayısı, hesabın kilit durumu ve hesap rolün.</li>
+                        <li><b>Talep ve şikâyet bilgisi:</b> iletişim formundan gönderdiğin konu ve mesaj içeriği.</li>
+                    </ul>
+                    <p>Ödeme adımı bu projede demo olarak çalışır; kart numarası, son kullanma tarihi veya güvenlik kodu gibi ödeme aracı bilgileri hiçbir aşamada istenmez ve saklanmaz. Kimlik numarası, sağlık verisi gibi özel nitelikli kişisel veriler de toplanmaz.</p>
+                </section>
+
+                <section id="amaclar">
+                    <h2>3. İşleme amaçları</h2>
+                    <p>Kişisel verilerini aşağıdaki amaçlarla ve bu amaçlarla sınırlı olarak işleriz:</p>
+                    <ul>
+                        <li>Üyelik hesabının açılması, giriş yapman ve hesabının yönetilmesi,</li>
+                        <li>Koltuk ayırma, bilet satışı, bilet iptali ve iade süreçlerinin yürütülmesi,</li>
+                        <li>Biletlerim sayfasında biletlerinin ve bilet kodlarının gösterilmesi,</li>
+                        <li>Takip ettiğin sanatçı veya kategoride yeni etkinlik açıldığında ya da bekleme listesinde olduğun etkinlikte koltuk boşaldığında sana site içi bildirim gönderilmesi ve Senin için sayfasının hazırlanması,</li>
+                        <li>Profil fotoğrafının yalnızca senin oturumunda, menüde adının yanında gösterilmesi ve telefonunun organizatör başvurusunda hazır getirilmesi,</li>
+                        <li>Organizatör başvurularının değerlendirilmesi ve onaylanan hesaplara organizatör yetkisi verilmesi,</li>
+                        <li>İletişim formundan gelen soru, talep ve şikâyetlerin yanıtlanması,</li>
+                        <li>Hesap güvenliğinin sağlanması, art arda hatalı giriş denemelerinin engellenmesi ve yetkisiz erişimin önlenmesi,</li>
+                        <li>Mevzuattan doğan saklama ve bilgi verme yükümlülüklerinin yerine getirilmesi.</li>
+                    </ul>
+                </section>
+
+                <section id="hukuki">
+                    <h2>4. Hukuki sebepler</h2>
+                    <p>Verilerin, Kanun'un 5. maddesinin 2. fıkrasında sayılan şu hukuki sebeplere dayanılarak işlenir:</p>
+                    <ul>
+                        <li><b>Sözleşmenin kurulması veya ifası (m. 5/2-c):</b> hesap açılması, bilet satışı ve iptali, bildirim ve favori gibi üyelik özelliklerinin sunulması.</li>
+                        <li><b>Hukuki yükümlülüğün yerine getirilmesi (m. 5/2-ç):</b> satış kayıtlarının ilgili mevzuatta öngörülen süre boyunca saklanması ve yetkili kurumların talepleri.</li>
+                        <li><b>Bir hakkın tesisi, kullanılması veya korunması (m. 5/2-e):</b> olası uyuşmazlıklarda bilet ve işlem kayıtlarının delil olarak kullanılabilmesi.</li>
+                        <li><b>Meşru menfaat (m. 5/2-f):</b> hesap güvenliğinin sağlanması, hatalı giriş denemelerinin sınırlandırılması ve iletişim formundan gelen mesajların yanıtlanması; bu işlemler temel hak ve özgürlüklerine zarar vermeyecek şekilde yapılır.</li>
+                    </ul>
+                    <p>Pazarlama amaçlı e-posta veya SMS gönderilmediği için açık rızana dayanan bir işleme faaliyeti yoktur. İleride böyle bir faaliyet başlarsa ayrıca ve açıkça onayın istenir.</p>
+                </section>
+
+                <section id="yontem">
+                    <h2>5. Toplama yöntemi</h2>
+                    <p>Verilerin, kayıt, giriş, profil, koltuk seçimi, organizatör başvurusu ve iletişim formları aracılığıyla doğrudan senden; oturum ve güvenlik bilgileri ise siteyi kullanırken otomatik yollarla elektronik ortamda toplanır.</p>
+                </section>
+
+                <section id="aktarim">
+                    <h2>6. Kişisel verilerin aktarılması</h2>
+                    <p>Verilerin satılmaz, kiralanmaz ve reklam amacıyla kimseyle paylaşılmaz. Organizatörler kendi etkinliklerine ait satış adedi, doluluk ve gelir gibi toplu bilgileri görür; adın, e-posta adresin veya hangi koltuğu aldığın organizatöre gösterilmez.</p>
+                    <p>Verilerin yalnızca hukuki bir yükümlülük bulunması hâlinde, talep edilen kapsamla sınırlı olarak yetkili kamu kurum ve kuruluşlarına, yargı mercilerine aktarılabilir. Verilerin yurt dışına aktarılmaz.</p>
+                </section>
+
+                <section id="saklama">
+                    <h2>7. Saklama ve imha</h2>
+                    <p>Verilerin, işlendikleri amaç için gerekli olan süre boyunca saklanır:</p>
+                    <ul>
+                        <li>Hesap bilgilerin, hesabın açık kaldığı sürece; profil fotoğrafın ve telefonun ise sen kaldırana ya da silene kadar,</li>
+                        <li>Bekleme listesi kaydı, koltuk açıldığında bildirim gönderilene ya da listeden çıkana kadar,</li>
+                        <li>Bilet ve satış kayıtları, ilgili mevzuatta ticari defter ve belgeler için öngörülen süre (10 yıl) boyunca,</li>
+                        <li>İletişim formu mesajları, yanıtlandıktan sonra 2 yıl boyunca,</li>
+                        <li>Hatalı giriş denemesi sayacı, en fazla 15 dakika boyunca ve yalnızca sunucu belleğinde,</li>
+                        <li>Oturum bilgisi, oturumu kapatana ya da oturum süresi dolana kadar.</li>
+                    </ul>
+                    <p>Süresi dolan veriler silinir, yok edilir veya anonim hâle getirilir. Organizatör başvurusu reddedilen kişilerin başvuru bilgileri de hesapla birlikte aynı kurala tabidir.</p>
+                </section>
+
+                <section id="guvenlik">
+                    <h2>8. Güvenlik önlemleri</h2>
+                    <p>Şifreler BCrypt ile geri döndürülemez şekilde özetlenerek saklanır, düz metin olarak hiçbir yerde tutulmaz. Bütün formlar CSRF anahtarıyla korunur, her rol yalnızca kendi yetkisindeki sayfalara erişebilir. Aynı e-postayla üst üste 5 hatalı giriş yapıldığında o e-postayla giriş 15 dakika boyunca engellenir. Hesabı kilitlenen ya da rolü değişen kullanıcının açık oturumları hemen kapatılır.</p>
+                </section>
+
+                <section id="haklar">
+                    <h2>9. Kanun'un 11. maddesi kapsamındaki hakların</h2>
+                    <p>Veri sorumlusuna başvurarak:</p>
+                    <ol>
+                        <li>Kişisel verilerinin işlenip işlenmediğini öğrenme,</li>
+                        <li>İşlenmişse buna ilişkin bilgi talep etme,</li>
+                        <li>İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme,</li>
+                        <li>Yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme,</li>
+                        <li>Eksik veya yanlış işlenmişse düzeltilmesini isteme,</li>
+                        <li>Kanun'un 7. maddesindeki şartlar çerçevesinde silinmesini veya yok edilmesini isteme,</li>
+                        <li>Düzeltme, silme veya yok etme işlemlerinin, verilerin aktarıldığı üçüncü kişilere bildirilmesini isteme,</li>
+                        <li>İşlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi suretiyle aleyhine bir sonucun ortaya çıkmasına itiraz etme,</li>
+                        <li>Kanuna aykırı işleme nedeniyle zarara uğraman hâlinde zararın giderilmesini talep etme</li>
+                    </ol>
+                    <p>haklarına sahipsin. Ad, soyad ve e-posta bilgilerini Profilim sayfasından kendin de güncelleyebilirsin.</p>
+                </section>
+
+                <section id="basvuru">
+                    <h2>10. Başvuru yolu</h2>
+                    <p>Haklarınla ilgili taleplerini, kimliğini doğrulayabilmemiz için hesabına kayıtlı e-posta adresini belirterek <a th:href="@{/iletisim}">iletişim formu</a> üzerinden "KVKK başvurusu" konusuyla iletebilirsin. Başvurun, niteliğine göre en geç 30 gün içinde ücretsiz olarak sonuçlandırılır; işlemin ayrıca bir maliyet gerektirmesi hâlinde Kişisel Verileri Koruma Kurulu'nun belirlediği tarife uygulanabilir.</p>
+                    <p>Başvurunun reddedilmesi, verilen cevabı yetersiz bulman veya süresi içinde cevap verilmemesi hâlinde Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsin.</p>
+                </section>
+
+                <section id="cerezler">
+                    <h2>11. Çerezler</h2>
+                    <p>Sitede yalnızca çalışması için zorunlu olan çerezler kullanılır: giriş yaptığında oturumunu tanıyan oturum çerezi ve formları sahte isteklere karşı koruyan güvenlik anahtarı. Reklam, takip veya analiz amaçlı üçüncü taraf çerezi kullanılmaz. Zorunlu çerezleri tarayıcından silebilirsin; bu durumda yeniden giriş yapman gerekir.</p>
+                </section>
+            </article>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

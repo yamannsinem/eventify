@@ -8,8 +8,7 @@
 <main th:fragment="homeContent">
     <section class="hero-search photo">
         <div class="container">
-            <p class="eyebrow">Konser · Tiyatro · Stand-up · Festival</p>
-            <h1>Bu akşam <span class="hl-gold">nereye?</span></h1>
+            <h1>Bu akşam nereye?</h1>
             <p class="hero-text">Etkinlikleri keşfet, koltuğunu seç, biletini al. Takip ettiğin sanatçı yeni bir etkinlik açtığında ilk sen haberdar ol.</p>
 
             <form class="searchbar" th:action="@{/events}" method="get" role="search">
@@ -21,32 +20,41 @@
                     <small>Şehir</small>
                     <select name="city" id="hero-city">
                         <option value="">Tüm şehirler</option>
-                        <option>İstanbul</option>
-                        <option>Ankara</option>
-                        <option>İzmir</option>
-                        <option>Bursa</option>
-                        <option>Antalya</option>
-                        <option>Eskişehir</option>
-                        <option>Trabzon</option>
-                        <option>Gaziantep</option>
+                        <option th:each="c : ${cityOptions}" th:value="${c.name()}"
+                                th:text="|${c.name()} (${c.count()})|">İstanbul (18)</option>
                     </select>
                 </label>
                 <label class="sb-field">
                     <small>Tarih</small>
                     <select name="when" id="hero-when">
                         <option value="">Tüm tarihler</option>
-                        <option value="today">Bu akşam</option>
+                        <option value="today">Bugün</option>
                         <option value="tomorrow">Yarın</option>
-                        <option value="weekend">Hafta sonu</option>
+                        <option value="weekend">Bu hafta sonu</option>
+                        <option value="week">Bu hafta</option>
+                        <option value="month">Bu ay</option>
+                        <option value="nextmonth">Gelecek ay</option>
+                        <option value="range">Tarih aralığı seç</option>
                     </select>
                 </label>
                 <button type="submit" class="sb-btn" id="hero-search-button">Ara</button>
+                <div class="date-range" data-range-for="hero-when" hidden>
+                    <label class="sb-field">
+                        <small>Başlangıç</small>
+                        <input type="date" name="from" id="hero-from">
+                    </label>
+                    <label class="sb-field">
+                        <small>Bitiş</small>
+                        <input type="date" name="to" id="hero-to">
+                    </label>
+                </div>
             </form>
 
             <div class="chips">
-                <a th:href="@{/events(when='today')}" id="chip-today">Bu akşam</a>
+                <a th:href="@{/events(when='today')}" id="chip-today">Bugün</a>
                 <a th:href="@{/events(when='tomorrow')}" id="chip-tomorrow">Yarın</a>
-                <a th:href="@{/events(when='weekend')}" id="chip-weekend">Hafta sonu</a>
+                <a th:href="@{/events(when='weekend')}" id="chip-weekend">Bu hafta sonu</a>
+                <a th:href="@{/events(when='month')}" id="chip-month">Bu ay</a>
                 <a th:href="@{/events(free=true)}" id="chip-free">Ücretsiz</a>
             </div>
         </div>
@@ -59,10 +67,10 @@
                 <span class="muted">Bu akşam ne izlemek istersin?</span>
             </div>
             <div class="category-grid">
-                <a th:href="@{/events(category='Konser')}" class="category-tile photo tile-konser c-pink reveal"><span class="tile-no">01</span><span class="tile-name">Konser</span></a>
-                <a th:href="@{/events(category='Tiyatro')}" class="category-tile photo tile-tiyatro c-coral reveal"><span class="tile-no">02</span><span class="tile-name">Tiyatro</span></a>
-                <a th:href="@{/events(category='Stand-up')}" class="category-tile photo tile-standup c-gold reveal"><span class="tile-no">03</span><span class="tile-name">Stand-up</span></a>
-                <a th:href="@{/events(category='Festival')}" class="category-tile photo tile-festival c-pink reveal"><span class="tile-no">04</span><span class="tile-name">Festival</span></a>
+                <a th:href="@{/events(category='Konser')}" class="category-tile photo tile-konser c-pink reveal"><span class="tile-name">Konser</span></a>
+                <a th:href="@{/events(category='Tiyatro')}" class="category-tile photo tile-tiyatro c-coral reveal"><span class="tile-name">Tiyatro</span></a>
+                <a th:href="@{/events(category='Stand-up')}" class="category-tile photo tile-standup c-gold reveal"><span class="tile-name">Stand-up</span></a>
+                <a th:href="@{/events(category='Festival')}" class="category-tile photo tile-festival c-pink reveal"><span class="tile-name">Festival</span></a>
             </div>
         </div>
     </section>
@@ -73,7 +81,7 @@
                 <h2>Senin için</h2>
                 <a th:href="@{/for-you}" id="for-you-link">Takip ettiklerinden tümü →</a>
             </div>
-            <div class="event-cards">
+            <div class="event-cards featured">
                 <th:block th:each="e : ${forYou}">
                     <article th:replace="~{fragments/event :: card(${e})}"></article>
                 </th:block>
@@ -87,7 +95,7 @@
                 <h2>Yaklaşan etkinlikler</h2>
                 <a th:href="@{/events}" id="all-events-link">Tümünü gör →</a>
             </div>
-            <div class="event-cards">
+            <div class="event-cards featured">
                 <th:block th:each="e : ${upcomingEvents}">
                     <article th:replace="~{fragments/event :: card(${e})}"></article>
                 </th:block>

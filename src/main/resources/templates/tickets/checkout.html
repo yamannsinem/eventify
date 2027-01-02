@@ -27,7 +27,10 @@
                         <span class="seat-chip" th:each="t : ${tickets}" th:text="${t.seatLabel}">A1</span>
                     </dd>
                     <dt>Bilet fiyatı</dt>
-                    <dd th:text="${event.free ? 'Ücretsiz' : '₺' + event.price}">₺450</dd>
+                    <dd th:if="${event.free}">Ücretsiz</dd>
+                    <dd th:unless="${event.free}" id="checkout-prices">
+                        <span class="seat-price" th:each="t : ${tickets}" th:text="${t.seatLabel + ' ₺' + t.price}">A1 ₺450</span>
+                    </dd>
                 </dl>
                 <div class="checkout-total">
                     <span>Toplam</span>

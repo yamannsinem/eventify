@@ -34,7 +34,7 @@ Uygulama dört modülden ve küçük bir destek bölümünden oluşur. Her modü
 
 G-04 (başkasının kaydına dokunamama) bütün modüllerde geçerlidir; her modül kendi kaydının sahipliğini serviste kontrol eder.
 
-Veritabanında 11 tablo vardır ([04-database-design.md](04-database-design.md)).
+Veritabanında 14 tablo vardır ([04-database-design.md](04-database-design.md)).
 
 ## Kapsam dışı
 
@@ -45,7 +45,7 @@ Veritabanında 11 tablo vardır ([04-database-design.md](04-database-design.md))
 ## Başarı ölçütleri
 
 - Her gereksinimin en az bir testi vardır ve AI ajanının izlenebilirlik matrisinde görünür.
-- Pipeline'ın bütün aşamaları yeşildir; satır kapsamı en az %80, dal kapsamı en az %70'tir.
+- Pipeline'ın bütün aşamaları yeşildir; satır kapsamı en az %85, dal kapsamı en az %75'tir.
 - Uygulamadaki her sayfa en az bir Selenium testinde açılır.
 - Hatalı bir commit pipeline'ı durdurur ve deploy yapılmaz.
 

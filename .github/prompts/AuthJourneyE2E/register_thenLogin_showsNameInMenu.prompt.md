@@ -14,7 +14,7 @@ Sen Selenium WebDriver ile gerçek tarayıcıda kullanıcının baştan sona ak�
 
 ## Bağlam
 
-- **F-01 · Kayıt olma:** Ad soyad, e-posta, 8-64 karakter şifre ve şifre tekrarı istenir. Aynı e-posta ikinci kez kullanılamaz. Yeni hesap müşteri rolüyle açılır.
+- **F-01 · Kayıt olma:** Ad soyad, e-posta, 8-64 karakter şifre ve şifre tekrarı istenir. Aynı e-posta ikinci kez kullanılamaz. KVKK aydınlatma metninin okunduğu onaylanmadan kayıt yapılmaz. Yeni hesap müşteri rolüyle açılır.
 - **F-02 · Giriş ve çıkış:** E-posta ve şifreyle giriş yapılır. Yanlış şifrede hata gösterilir. Kilitli hesap giriş yapamaz.
 - Modül belgesi: [docs/modules/user-management.md](../../../docs/modules/user-management.md)
 - Geliştirme prompt'u: [docs/prompts/04-user-management.md](../../../docs/prompts/04-user-management.md)
@@ -26,7 +26,7 @@ Sen Selenium WebDriver ile gerçek tarayıcıda kullanıcının baştan sona ak�
 ## Senaryo
 
 - **Given** kayıtlı kullanıcı yok
-- **When** ziyaretçi kayıt formunu doldurur, başarı mesajından sonra aynı bilgilerle giriş yapar
+- **When** ziyaretçi kayıt formunu doldurur, KVKK onay kutusunu işaretler, başarı mesajından sonra aynı bilgilerle giriş yapar
 - **Then**
   - `register-success` görünür
   - menüde "Ayşe Yılmaz" görünür

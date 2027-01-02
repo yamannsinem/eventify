@@ -68,7 +68,7 @@ public class Ticket {
         this.seatLabel = seatLabel;
         this.seatLock = event.getId() + "-" + seatLabel;
         this.status = TicketStatus.HELD;
-        this.price = event.getPrice();
+        this.price = event.priceForSeat(seatLabel);
         this.createdAt = now;
         this.heldUntil = heldUntil;
     }

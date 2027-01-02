@@ -8,10 +8,10 @@ Etkinliklerin aranması ve görüntülenmesi, organizatörün kendi etkinlikleri
 
 | Kod | Gereksinim | Kabul kriterleri |
 |---|---|---|
-| F-06 | Etkinlik arama | Yalnızca yaklaşan etkinlikler listelenir. Metin araması etkinlik adı, sanatçı, mekan, şehir ve kategoride yapılır. Şehir, kategori, tarih (bu akşam, yarın, hafta sonu) ve ücretsiz filtreleri vardır. |
-| F-07 | Etkinlik ve sanatçı sayfası | Etkinlik sayfasında tarih, mekan, fiyat ve salon planı görünür. Olmayan etkinlik için 404 döner. Sanatçı sayfasında sanatçının yaklaşan etkinlikleri listelenir. |
-| F-08 | Etkinlik yönetimi | Organizatör etkinlik oluşturur, düzenler ve siler. Yalnızca kendi etkinliğini yönetebilir. Tarih ileri bir tarih olmalı, fiyat 0-100000 TL arasında olmalıdır. Bileti satılmış etkinlik silinemez. |
-| F-09 | Katalog yönetimi | Organizatör sanatçı ve mekan ekler; aynı isimde iki sanatçı olamaz, mekanda 1-26 sıra ve sırada 1-40 koltuk olur. Admin kategori ekler ve siler; içinde etkinlik olan kategori silinemez. |
+| F-06 | Etkinlik arama | Yalnızca yaklaşan etkinlikler listelenir. Metin araması etkinlik adı, sanatçı, mekan, şehir ve kategoride büyük küçük harf ve Türkçe karakter fark etmeden yapılır (ör. "tolga cevik" yazınca Tolga Çevik bulunur). Şehir listesi yalnızca yaklaşan etkinliği olan şehirleri etkinlik sayısıyla, en kalabalıktan başlayarak gösterir. Tarih filtresinde bugün, yarın, bu hafta sonu, bu hafta (pazara kadar), bu ay, gelecek ay ve tarih aralığı seçenekleri vardır; tarih aralığının iki ucu da dahildir, başlangıç ile bitiş ters girilirse yer değiştirilir. Kategori ve ücretsiz filtreleri de vardır. |
+| F-07 | Etkinlik ve sanatçı sayfası | Etkinlik sayfasında tarih, mekan, fiyat ve salon planı görünür; fiyat kategorisi olan etkinlikte koltuklar kategorisine göre renklenir ve kategorilerin sıraları ile fiyatları gösterilir. Olmayan etkinlik için 404 döner. Sanatçı sayfasında sanatçının yaklaşan etkinlikleri listelenir. |
+| F-08 | Etkinlik yönetimi | Organizatör etkinlik oluşturur, düzenler ve siler. Yalnızca kendi etkinliğini yönetebilir. Tarih ileri bir tarih olmalı, fiyat 0-100000 TL arasında olmalıdır. İsteğe bağlı olarak ön sıralar (1. kategori) ve orta sıralar (2. kategori) için ayrı fiyat girilebilir. Bileti satılmış etkinlik silinemez. |
+| F-09 | Katalog yönetimi | Organizatör sanatçı ve mekan ekler; aynı isimde iki sanatçı olamaz, mekanın şehri 81 il listesinden seçilir, mekanda 1-26 sıra ve sırada 1-40 koltuk olur. Admin kategori ekler ve siler; içinde etkinlik olan kategori silinemez. |
 | F-10 | REST API | `GET /api/events` yaklaşan etkinlikleri JSON döner ve arama filtrelerini kabul eder. `GET /api/events/{id}` tek etkinliği döner, yoksa 404 verir. Giriş gerektirmez. |
 
 Kaynak: [02-functional-requirements.md](../02-functional-requirements.md)
@@ -19,10 +19,12 @@ Kaynak: [02-functional-requirements.md](../02-functional-requirements.md)
 ## İş kuralları
 
 - Listelerde yalnızca yaklaşan etkinlikler görünür.
-- Metin araması etkinlik adı, sanatçı, mekan, şehir ve kategoride büyük küçük harf ve Türkçe harf farkı gözetmeden yapılır; şehir, kategori, tarih (bu akşam, yarın, hafta sonu) ve ücretsiz filtreleri vardır.
+- Metin araması etkinlik adı, sanatçı, mekan, şehir ve kategoride büyük küçük harf ve Türkçe karakter farkı gözetmeden yapılır (ç, ğ, ı, ö, ş, ü yerine c, g, i, o, s, u yazılabilir); kategori ve ücretsiz filtreleri vardır.
+- Şehir seçeneklerinde yalnızca yaklaşan etkinliği olan şehirler etkinlik sayısıyla, en kalabalıktan başlayarak listelenir (`EventService.cityCounts`).
+- Tarih filtresi: bugün, yarın, bu hafta sonu, bu hafta (pazara kadar), bu ay, gelecek ay ve tarih aralığı. Aralığın iki ucu dahildir, ters girilen tarihler yer değiştirir; aralık alanları yalnızca "Tarih aralığı seç" seçilince görünür.
 - Organizatör yalnızca kendi etkinliğini düzenler ve siler; başkasınınkine `403`. Admin her etkinliği siler.
-- Etkinlik tarihi ileri bir tarih, fiyat 0-100000 TL arasında olur. Bileti satılmış etkinlik silinemez.
-- Aynı isimde iki sanatçı olamaz. Mekanda 1-26 sıra ve sırada 1-40 koltuk olur.
+- Etkinlik tarihi ileri bir tarih, fiyat 0-100000 TL arasında olur. Ön sıralar (1. kategori) ve orta sıralar (2. kategori) için isteğe bağlı ayrı fiyat girilir; boş kategori standart fiyatı kullanır. Kartlarda en düşük fiyat gösterilir. Bileti satılmış etkinlik silinemez.
+- Aynı isimde iki sanatçı olamaz. Mekanın şehri 81 il listesinden seçilir (`Provinces`). Mekanda 1-26 sıra ve sırada 1-40 koltuk olur.
 - İçinde etkinlik olan kategori silinemez.
 - Yeni etkinlik oluşturulunca sanatçının ve kategorinin takipçilerine bildirim gider (bkz. [notification](notification.md)).
 - `GET /api/events` arama filtrelerini kabul eder, `GET /api/events/{id}` olmayan etkinlikte `404` döner; giriş gerekmez.
@@ -31,15 +33,15 @@ Kaynak: [02-functional-requirements.md](../02-functional-requirements.md)
 
 | Metot ve adres | Kim | Beklenen |
 |---|---|---|
-| `GET /`, `/events`, `/events/{id}`, `/artists/{id}`, `/destek`, `/iletisim`, `/login`, `/register` | Herkes | `200` |
+| `GET /`, `/events`, `/events/{id}`, `/artists/{id}`, `/destek`, `/iletisim`, `/kvkk`, `/login`, `/register` | Herkes | `200` |
 | `GET /api/events`, `/api/events/{id}` | Herkes | `200` JSON, olmayan id için `404` |
 | `GET /organizer`, `/organizer/events`, `/organizer/events/new`, `/organizer/artists`, `/organizer/venues`, `/organizer/sales` | Organizatör | `200`. Admin ve müşteri: `403` |
 | `GET /organizer/events/{id}/edit` | Organizatör | Kendi etkinliği: `200`. Başkasının: `403` |
-| `POST /organizer/events` (`title`, `description`, `categoryId`, `artistId`, `venueId`, `startsAt` `yyyy-MM-ddTHH:mm`, `price`, `imageName`) | Organizatör | Başarılı: `302 /organizer/events`. Hatalı (geçmiş tarih, negatif fiyat, boş ad): `200` |
+| `POST /organizer/events` (`title`, `description`, `categoryId`, `artistId`, `venueId`, `startsAt` `yyyy-MM-ddTHH:mm`, `price`, isteğe bağlı `frontPrice` ve `middlePrice`, `imageName`) | Organizatör | Başarılı: `302 /organizer/events`. Hatalı (geçmiş tarih, negatif fiyat, boş ad): `200` |
 | `POST /organizer/events/{id}/delete` | Organizatör | Kendi etkinliği: `302 /organizer/events`. Başkasının: `403` |
 | `POST /organizer/artists` (`name`, `bio`) | Organizatör | Başarılı: `302 /organizer/artists`. Aynı isim veya boş ad: `200` |
-| `POST /organizer/venues` (`name`, `city`, `rowCount`, `seatsPerRow`) | Organizatör | Başarılı: `302 /organizer/venues`. Sınır dışı değer: `200` |
-| `GET /admin`, `/admin/users`, `/admin/categories`, `/admin/events`, `/admin/messages`, `/admin/sales` | Admin | `200`. Diğer roller: `403` |
+| `POST /organizer/venues` (`name`, `city`, `rowCount`, `seatsPerRow`) | Organizatör | Başarılı: `302 /organizer/venues`. Sınır dışı değer veya 81 ilden biri olmayan şehir: `200` |
+| `GET /admin`, `/admin/users`, `/admin/categories`, `/admin/events`, `/admin/messages`, `/admin/sales`, `/admin/applications` | Admin | `200`. Diğer roller: `403` |
 | `POST /admin/categories` (`name`, `imageName`) | Admin | Başarılı: `302 /admin/categories`. Aynı isim: `200` |
 | `POST /admin/categories/{id}/delete` | Admin | `302 /admin/categories` |
 | `POST /admin/events/{id}/delete` | Admin | `302 /admin/events` |
@@ -58,27 +60,44 @@ Paket: `com.eventify.event`
 | Repository | `ArtistRepository`, `CategoryRepository`, `EventRepository`, `VenueRepository` |
 | Servis | `CatalogService`, `EventService` |
 | Controller | `AdminCategoryController`, `AdminEventController`, `EventApiController`, `EventController`, `OrganizerCatalogController`, `OrganizerEventController` |
-| Form ve veri nesnesi | `ArtistForm`, `CategoryForm`, `EventForm`, `EventResponse`, `EventSearch`, `VenueForm` |
+| Form ve veri nesnesi | `ArtistForm`, `CategoryForm`, `CityCount`, `EventForm`, `EventResponse`, `EventSearch`, `PriceZone`, `Provinces`, `VenueForm` |
 | İstisna | `CategoryInUseException`, `DuplicateNameException`, `EventAccessDeniedException`, `EventHasTicketsException`, `NotFoundException` |
 
 ## Testler
 
 Her test adı, o testin prompt dosyasına gider.
 
-**Birim** (6)
+**Birim** (17)
 
 - [`CatalogServiceTest.deleteCategory_withEvents_isRejected`](../../.github/prompts/CatalogServiceTest/deleteCategory_withEvents_isRejected.prompt.md) · F-09 · İçinde etkinlik olan kategori silinemez
 - [`CatalogServiceTest.createArtist_withExistingName_isRejected`](../../.github/prompts/CatalogServiceTest/createArtist_withExistingName_isRejected.prompt.md) · F-09 · Aynı isimde ikinci sanatçı eklenemez
-- [`EventServiceTest.search_matchesTitleArtistOrVenue_ignoringCase`](../../.github/prompts/EventServiceTest/search_matchesTitleArtistOrVenue_ignoringCase.prompt.md) · F-06 · Arama metni etkinlik adı, sanatçı, mekan, şehir veya kategoride büyük-küçük harf fark etmeden aranır
-- [`EventServiceTest.search_filtersByDate`](../../.github/prompts/EventServiceTest/search_filtersByDate.prompt.md) · F-06 · Tarih filtresi: bu akşam, yarın, hafta sonu (bugün 22 Aralık 2026 Salı)
+- [`CatalogServiceTest.createCategory_uniqueName_andUnknownImageFallsBack`](../../.github/prompts/CatalogServiceTest/createCategory_uniqueName_andUnknownImageFallsBack.prompt.md) · F-09 · Aynı isimde ikinci kategori eklenemez, listede olmayan görsel yerine varsayılan görsel kullanılır
+- [`CatalogServiceTest.deleteCategory_withoutEvents_andBlankNameLookup`](../../.github/prompts/CatalogServiceTest/deleteCategory_withoutEvents_andBlankNameLookup.prompt.md) · F-09 · Etkinliği olmayan kategori silinir, boş isimle kategori aranmaz
+- [`CatalogServiceTest.createArtist_trimsNameAndDropsBlankBio`](../../.github/prompts/CatalogServiceTest/createArtist_trimsNameAndDropsBlankBio.prompt.md) · F-09 · Sanatçı adı ve tanıtım yazısı kırpılarak kaydedilir, boş tanıtım yazısı saklanmaz
+- [`EventServiceTest.search_matchesTitleArtistOrVenue_ignoringCase`](../../.github/prompts/EventServiceTest/search_matchesTitleArtistOrVenue_ignoringCase.prompt.md) · F-06 · Arama metni etkinlik adı, sanatçı, mekan, şehir veya kategoride büyük küçük harf ve Türkçe karakter fark etmeden aranır
+- [`EventServiceTest.search_filtersByDate`](../../.github/prompts/EventServiceTest/search_filtersByDate.prompt.md) · F-06 · Tarih filtresi: bugün, yarın, hafta sonu, bu hafta, bu ay, gelecek ay (bugün 22 Aralık 2026 Salı)
+- [`EventServiceTest.search_filtersByDateRange_evenWhenDatesAreSwapped`](../../.github/prompts/EventServiceTest/search_filtersByDateRange_evenWhenDatesAreSwapped.prompt.md) · F-06 · Tarih aralığı filtresi iki ucu da dahil eder, başlangıç ile bitiş ters girilse de çalışır
+- [`EventServiceTest.cityCounts_listsCitiesWithUpcomingEvents_busiestFirst`](../../.github/prompts/EventServiceTest/cityCounts_listsCitiesWithUpcomingEvents_busiestFirst.prompt.md) · F-06 · Şehir listesi yalnızca yaklaşan etkinliği olan şehirleri etkinlik sayısıyla, en kalabalıktan başlayarak verir
 - [`EventServiceTest.update_byAnotherOrganizer_isDenied`](../../.github/prompts/EventServiceTest/update_byAnotherOrganizer_isDenied.prompt.md) · F-08, G-04 · Organizatör başka organizatörün etkinliğini güncelleyemez
 - [`EventServiceTest.delete_withSoldTickets_isRejected`](../../.github/prompts/EventServiceTest/delete_withSoldTickets_isRejected.prompt.md) · F-08 · Bilet satılmış etkinlik silinemez
+- [`EventServiceTest.search_combinesTextCityCategoryAndFreeFilters`](../../.github/prompts/EventServiceTest/search_combinesTextCityCategoryAndFreeFilters.prompt.md) · F-06 · Arama filtreleri birlikte kullanılır: metin, şehir, kategori ve yalnızca ücretsiz
+- [`EventServiceTest.search_matchesTurkishAndCircumflexLetters`](../../.github/prompts/EventServiceTest/search_matchesTurkishAndCircumflexLetters.prompt.md) · F-06 · Arama Türkçe harfleri ve şapkalı harfleri (â, î, û) düz harf gibi eşleştirir
+- [`EventServiceTest.weekendFilter_onSunday_showsOnlyThatSunday`](../../.github/prompts/EventServiceTest/weekendFilter_onSunday_showsOnlyThatSunday.prompt.md) · F-06 · Pazar günü hafta sonu filtresi yalnızca o günün etkinliklerini gösterir, gelecek hafta sonunu göstermez
+- [`FormValidationTest.eventForm_priceBoundaries`](../../.github/prompts/FormValidationTest/eventForm_priceBoundaries.prompt.md) · F-08, F-11 · Etkinlik formu: standart, 1. ve 2. kategori fiyatı 0 ile 100000 TL arasında olmalı
+- [`FormValidationTest.eventForm_startsAtMustBeInFuture`](../../.github/prompts/FormValidationTest/eventForm_startsAtMustBeInFuture.prompt.md) · F-08 · Etkinlik formu: tarih ileri bir tarih olmalı, etkinlik adı boş olamaz
+- [`FormValidationTest.venueForm_rowAndSeatBoundaries`](../../.github/prompts/FormValidationTest/venueForm_rowAndSeatBoundaries.prompt.md) · F-09 · Mekan formu: 1-26 sıra (A-Z) ve sırada 1-40 koltuk olabilir
 
-**Entegrasyon** (3)
+**Entegrasyon** (9)
 
 - [`EventFlowIT.visitor_searchesAndOpensEvent`](../../.github/prompts/EventFlowIT/visitor_searchesAndOpensEvent.prompt.md) · F-06, F-07 · Ziyaretçi etkinlik arar ve detay sayfasını açar, olmayan etkinlikte 404 alır
+- [`EventFlowIT.visitor_filtersByCityAndDateRange`](../../.github/prompts/EventFlowIT/visitor_filtersByCityAndDateRange.prompt.md) · F-06 · Şehir listesi etkinlik sayısıyla gelir, tarih aralığı ve gelecek ay filtresi doğru etkinlikleri gösterir
+- [`EventFlowIT.organizer_venueCity_mustBeAProvince`](../../.github/prompts/EventFlowIT/organizer_venueCity_mustBeAProvince.prompt.md) · F-09 · Mekan şehri 81 il listesinden seçilmeli, listede olmayan şehir kaydedilmez
 - [`EventFlowIT.otherOrganizer_isForbidden_adminCanDelete`](../../.github/prompts/EventFlowIT/otherOrganizer_isForbidden_adminCanDelete.prompt.md) · F-08, G-04 · Başka organizatörün etkinliği düzenlenemez ve silinemez (403), admin silebilir
 - [`EventFlowIT.api_returnsEventsAsJson`](../../.github/prompts/EventFlowIT/api_returnsEventsAsJson.prompt.md) · F-10 · REST API etkinlikleri JSON olarak döner, olmayan etkinlikte 404 verir
+- [`EventFlowIT.eventForm_errors_andEventWithTicketsCannotBeDeleted`](../../.github/prompts/EventFlowIT/eventForm_errors_andEventWithTicketsCannotBeDeleted.prompt.md) · F-08 · Hatalı etkinlik formu hatalarıyla geri döner, bileti satılmış etkinliği ne organizatör ne admin silebilir
+- [`EventFlowIT.admin_categories_uniqueName_andInUseCannotBeDeleted`](../../.github/prompts/EventFlowIT/admin_categories_uniqueName_andInUseCannotBeDeleted.prompt.md) · F-09 · Kategori adı tekrar edemez, içinde etkinlik olan kategori silinemez, boş kategori silinir
+- [`EventFlowIT.organizer_artistName_mustBeUnique`](../../.github/prompts/EventFlowIT/organizer_artistName_mustBeUnique.prompt.md) · F-09 · Aynı isimde ikinci sanatçı eklenemez, boş ad kabul edilmez
+- [`EventFlowIT.api_detail_returnsSingleEventWithPriceZones`](../../.github/prompts/EventFlowIT/api_detail_returnsSingleEventWithPriceZones.prompt.md) · F-10 · REST API tek etkinliği fiyat kategorileriyle birlikte JSON olarak döner
 
 **Uçtan uca** (4)
 

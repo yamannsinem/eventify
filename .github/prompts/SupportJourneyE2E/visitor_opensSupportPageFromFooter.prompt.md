@@ -1,5 +1,5 @@
 ---
-description: "Gereksinim dışı · Ziyaretçi footer'dan sık sorulan sorulara gider, destek sayfası bölümleriyle açılır"
+description: "D-02 · Ziyaretçi footer'dan destek sayfasına, oradan KVKK aydınlatma metnine gider"
 ---
 
 # SupportJourneyE2E · visitor_opensSupportPageFromFooter
@@ -10,10 +10,11 @@ Sen Selenium WebDriver ile gerçek tarayıcıda kullanıcının baştan sona ak�
 
 ## Görev
 
-`SupportJourneyE2E` sınıfına `visitor_opensSupportPageFromFooter` adlı test metodunu yaz. Test şunu doğrular: **Ziyaretçi footer'dan sık sorulan sorulara gider, destek sayfası bölümleriyle açılır**
+`SupportJourneyE2E` sınıfına `visitor_opensSupportPageFromFooter` adlı test metodunu yaz. Test şunu doğrular: **Ziyaretçi footer'dan destek sayfasına, oradan KVKK aydınlatma metnine gider**
 
 ## Bağlam
 
+- **D-02 · KVKK aydınlatma metni:** 6698 sayılı Kanun kapsamındaki aydınlatma metni (veri sorumlusu, işlenen veriler, amaçlar, hukuki sebepler, aktarım, saklama, haklar, başvuru yolu, çerezler) herkese açık `/kvkk` sayfasındadır; footer, destek sayfası ve kayıt formundan bağlantı verilir.
 - Modül belgesi: [docs/modules/contact-support.md](../../../docs/modules/contact-support.md)
 - Geliştirme prompt'u: [docs/prompts/08-contact-support.md](../../../docs/prompts/08-contact-support.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
@@ -24,10 +25,10 @@ Sen Selenium WebDriver ile gerçek tarayıcıda kullanıcının baştan sona ak�
 ## Senaryo
 
 - **Given** giriş yapmamış ziyaretçi
-- **When** footer'daki Sık sorulan sorular linkine tıklar
+- **When** footer'daki Sık sorulan sorular linkine, sonra gizlilik bölümündeki KVKK aydınlatma metni bağlantısına tıklar
 - **Then**
-  - başlık "Destek" olur
-  - `sss`, `gizlilik` ve `kosullar` bölümleri görünür
+  - başlık "Destek" olur, `sss`, `gizlilik` ve `kosullar` bölümleri görünür
+  - KVKK sayfasında başlık "KVKK aydınlatma metni" olur, `haklar` bölümü görünür ve metinde "6698 sayılı" geçer
 
 ## Kurallar
 
@@ -35,7 +36,7 @@ Sen Selenium WebDriver ile gerçek tarayıcıda kullanıcının baştan sona ak�
 - Öğelere sayfadaki sabit `id` değerleriyle eriş; yardımcı metotları (`open`, `login`, `click`, `type`, `textOf`, `waitFor`) kullan.
 - Gezinmeyi kullanıcının yaptığı gibi menü ve butonlarla yap; yalnızca başlangıç verisini repository ile kur.
 - Her adımın sonucunu sayfada görünen metinle doğrula.
-- Metoda `@DisplayName("Ziyaretçi footer'dan sık sorulan sorulara gider, destek sayfası bölümleriyle açılır")` ekle; bu test bir gereksinim kodu taşımaz.
+- Metoda `@DisplayName("Ziyaretçi footer'dan destek sayfasına, oradan KVKK aydınlatma metnine gider")` ve `@Tag("D-02")` ekle.
 
 ## Kaçınılacaklar
 

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Organizatör başvuruları')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-coral">Admin</span>
+            <h1 id="panel-title">Organizatör başvuruları</h1>
+            <p><strong th:text="${pendingCount}" id="pending-count">0</strong> başvuru değerlendirme bekliyor</p>
+        </div>
+    </section>
+
+    <section class="panel-body">
+        <div class="container">
+            <a th:href="@{/admin}" class="back-link">← Admin paneline dön</a>
+
+            <div th:if="${success}" class="alert alert-success" id="flash-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-error" id="flash-error" th:text="${error}"></div>
+
+            <div class="table-wrap">
+                <table class="data-table" id="applications-table">
+                    <thead>
+                    <tr>
+                        <th>Başvuran</th>
+                        <th>Organizasyon</th>
+                        <th>İletişim</th>
+                        <th>Açıklama</th>
+                        <th>Durum</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="a : ${applications}" th:id="'application-row-' + ${a.id}">
+                        <td>
+                            <strong th:text="${a.user.fullName}">Ad Soyad</strong>
+                            <div class="muted" th:text="${a.user.email}">ornek@mail.com</div>
+                        </td>
+                        <td>
+                            <strong th:text="${a.organizationName}">Organizasyon</strong>
+                            <div class="muted" th:text="${a.city}">İstanbul</div>
+                        </td>
+                        <td>
+                            <div th:text="${a.phone}">0555</div>
+                            <a th:if="${a.website != null}" th:href="${a.website}" th:text="${a.website}"
+                               target="_blank" rel="noopener noreferrer nofollow">site</a>
+                        </td>
+                        <td class="message-cell" th:text="${a.description}">Açıklama</td>
+                        <td>
+                            <span class="status"
+                                  th:classappend="${a.pending} ? 'status-new' : (${a.status.name() == 'APPROVED'} ? 'status-active' : 'status-read')"
+                                  th:text="${a.status.label}" th:id="'application-status-' + ${a.id}">Değerlendiriliyor</span>
+                            <div class="muted" th:text="${#temporals.format(a.createdAt, 'dd.MM.yyyy')}">01.01.2027</div>
+                            <div class="muted" th:if="${a.adminNote != null}" th:text="${a.adminNote}">Gerekçe</div>
+                        </td>
+                        <td>
+                            <th:block th:if="${a.pending}">
+                                <form th:action="@{/admin/applications/{id}/approve(id=${a.id})}" method="post" class="inline-form">
+                                    <button type="submit" class="btn btn-accent btn-xs" th:id="'approve-' + ${a.id}">Onayla</button>
+                                </form>
+                                <form th:action="@{/admin/applications/{id}/reject(id=${a.id})}" method="post" class="inline-form reject-form">
+                                    <input type="text" name="note" placeholder="Ret gerekçesi" th:id="'note-' + ${a.id}" required minlength="10">
+                                    <button type="submit" class="btn btn-outline btn-xs" th:id="'reject-' + ${a.id}">Reddet</button>
+                                </form>
+                            </th:block>
+                        </td>
+                    </tr>
+                    <tr th:if="${applications.isEmpty()}">
+                        <td colspan="6" class="muted">Henüz başvuru yok.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -20,7 +20,7 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
 - Test edilen: `SecurityConfig · adres yetkileri ve CSRF koruması`
 - Test dosyası: `src/test/java/com/eventify/integration/SecurityAccessIT.java`
-- Sınıftaki hazırlık: Veri kurulmaz; kullanıcılar `with(user(...).roles(...))` ile taklit edilir.
+- Sınıftaki hazırlık: H2 üzerinde `test@eventify.local` kullanıcısı kayıtlıdır; rol her istekte `with(user(...).roles(...))` ile verilir, `ANONIM` satırlarında kullanıcı verilmez.
 
 ## Senaryo
 

@@ -1,5 +1,6 @@
 package com.eventify.user;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -21,6 +22,9 @@ public class RegistrationRequest {
 
     @NotBlank(message = "Şifre tekrarı boş bırakılamaz")
     private String confirmPassword;
+
+    @AssertTrue(message = "Kayıt olmak için KVKK aydınlatma metnini okuduğunu onaylamalısın")
+    private boolean kvkkAccepted;
 
     public RegistrationRequest() {
     }
@@ -62,5 +66,13 @@ public class RegistrationRequest {
 
     public void setConfirmPassword(String confirmPassword) {
         this.confirmPassword = confirmPassword;
+    }
+
+    public boolean isKvkkAccepted() {
+        return kvkkAccepted;
+    }
+
+    public void setKvkkAccepted(boolean kvkkAccepted) {
+        this.kvkkAccepted = kvkkAccepted;
     }
 }

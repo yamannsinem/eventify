@@ -23,6 +23,7 @@ class AuthJourneyE2E extends E2ETestBase {
         type("email", "ayse@mail.com");
         type("password", "Sifre1234");
         type("confirmPassword", "Sifre1234");
+        click("kvkkAccepted");
         click("register-button");
 
         waitFor("register-success");

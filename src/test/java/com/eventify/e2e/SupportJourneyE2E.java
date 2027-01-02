@@ -23,7 +23,10 @@ class SupportJourneyE2E extends E2ETestBase {
         type("subject", "Bilet iadesi");
         type("message", "Biletimi iade etmek istiyorum.");
         click("contact-button");
-        waitFor("contact-success");
+        assertTrue(textOf("contact-success").contains("Mesajın iletildi"));
+        assertTrue(driver.findElements(By.id("contact-button")).isEmpty());
+        click("new-message");
+        waitFor("contact-button");
 
         createUser("Demo Admin", "admin@eventify.local", "Admin1234", Role.ADMIN);
         login("admin@eventify.local", "Admin1234");
@@ -35,7 +38,8 @@ class SupportJourneyE2E extends E2ETestBase {
     }
 
     @Test
-    @DisplayName("Ziyaretçi footer'dan sık sorulan sorulara gider, destek sayfası bölümleriyle açılır")
+    @DisplayName("Ziyaretçi footer'dan destek sayfasına, oradan KVKK aydınlatma metnine gider")
+    @Tag("D-02")
     void visitor_opensSupportPageFromFooter() {
         open("/");
         click("footer-faq");
@@ -44,6 +48,11 @@ class SupportJourneyE2E extends E2ETestBase {
         waitFor("sss");
         waitFor("gizlilik");
         waitFor("kosullar");
+
+        click("support-kvkk-link");
+        assertEquals("KVKK aydınlatma metni", textOf("panel-title"));
+        waitFor("haklar");
+        assertTrue(textOf("kvkk-text").contains("6698 sayılı"));
     }
 
     @Test

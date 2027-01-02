@@ -5,6 +5,7 @@ import com.eventify.event.CategoryRepository;
 import com.eventify.event.EventRepository;
 import com.eventify.event.VenueRepository;
 import com.eventify.ticket.TicketRepository;
+import com.eventify.user.OrganizerApplicationRepository;
 import com.eventify.user.Role;
 import com.eventify.user.User;
 import com.eventify.user.UserRepository;
@@ -16,6 +17,7 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -53,6 +55,9 @@ abstract class E2ETestBase {
     protected VenueRepository venueRepository;
 
     @Autowired
+    protected OrganizerApplicationRepository applicationRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     protected WebDriver driver;
@@ -60,6 +65,7 @@ abstract class E2ETestBase {
 
     @BeforeEach
     void openBrowser() {
+        applicationRepository.deleteAll();
         ticketRepository.deleteAll();
         eventRepository.deleteAll();
         venueRepository.deleteAll();
@@ -78,6 +84,7 @@ abstract class E2ETestBase {
         if (driver != null) {
             driver.quit();
         }
+        applicationRepository.deleteAll();
     }
 
     protected void open(String path) {
@@ -92,6 +99,10 @@ abstract class E2ETestBase {
         WebElement field = waitFor(id);
         field.clear();
         field.sendKeys(text);
+    }
+
+    protected void choose(String id, String visibleText) {
+        new Select(waitFor(id)).selectByVisibleText(visibleText);
     }
 
     protected void click(String id) {

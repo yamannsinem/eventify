@@ -20,6 +20,18 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    document.querySelectorAll("[data-range-for]").forEach(function (box) {
+        var select = document.getElementById(box.dataset.rangeFor);
+        var sync = function () {
+            box.hidden = select.value !== "range";
+            box.querySelectorAll("input").forEach(function (input) {
+                input.disabled = box.hidden;
+            });
+        };
+        select.addEventListener("change", sync);
+        sync();
+    });
+
     document.querySelectorAll(".password-toggle").forEach(function (button) {
         button.addEventListener("click", function () {
             var input = document.getElementById(button.dataset.target);
@@ -41,13 +53,16 @@ document.addEventListener("DOMContentLoaded", function () {
     var seatForm = document.getElementById("seat-form");
     var holdButton = document.getElementById("hold-button");
     if (seatForm && holdButton) {
-        var price = Number(seatForm.dataset.price);
         var updateSelection = function () {
-            var picked = Array.from(seatForm.querySelectorAll(".seat-input:checked")).map(function (input) {
+            var checked = Array.from(seatForm.querySelectorAll(".seat-input:checked"));
+            var picked = checked.map(function (input) {
                 return input.value;
             });
+            var total = checked.reduce(function (sum, input) {
+                return sum + Number(input.dataset.price);
+            }, 0);
             document.getElementById("selected-seats").textContent = picked.length ? picked.join(", ") : "-";
-            document.getElementById("selected-total").textContent = "₺" + picked.length * price;
+            document.getElementById("selected-total").textContent = "₺" + total;
             holdButton.disabled = picked.length === 0;
         };
         seatForm.addEventListener("change", function (event) {

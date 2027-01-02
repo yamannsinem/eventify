@@ -8,6 +8,7 @@ import com.eventify.user.User;
 import com.eventify.user.UserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,13 +35,15 @@ public class TicketService {
     private final EventRepository eventRepository;
     private final UserRepository userRepository;
     private final Clock clock;
+    private final ApplicationEventPublisher eventPublisher;
 
     public TicketService(TicketRepository ticketRepository, EventRepository eventRepository,
-                         UserRepository userRepository, Clock clock) {
+                         UserRepository userRepository, Clock clock, ApplicationEventPublisher eventPublisher) {
         this.ticketRepository = ticketRepository;
         this.eventRepository = eventRepository;
         this.userRepository = userRepository;
         this.clock = clock;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -132,7 +135,9 @@ public class TicketService {
             throw new TicketException("Etkinliğe 24 saatten az kaldığı için bilet iptal edilemez.");
         }
         ticket.cancel(now());
-        return ticketRepository.save(ticket);
+        Ticket cancelled = ticketRepository.save(ticket);
+        eventPublisher.publishEvent(new SeatReleasedEvent(ticket.getEvent().getId()));
+        return cancelled;
     }
 
     @Transactional(readOnly = true)

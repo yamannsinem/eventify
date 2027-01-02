@@ -44,10 +44,17 @@
             <small class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}" id="confirmPassword-error"></small>
         </div>
 
+        <label class="consent" for="kvkkAccepted">
+            <input type="checkbox" id="kvkkAccepted" th:field="*{kvkkAccepted}">
+            <span><a th:href="@{/kvkk}" target="_blank" id="register-kvkk-link">KVKK aydınlatma metnini</a> okudum, kişisel verilerimin bu metinde anlatıldığı şekilde işleneceğini biliyorum.</span>
+        </label>
+        <small class="field-error" th:if="${#fields.hasErrors('kvkkAccepted')}" th:errors="*{kvkkAccepted}" id="kvkkAccepted-error"></small>
+
         <button type="submit" class="btn btn-accent btn-block" id="register-button">Kayıt ol</button>
     </form>
 
     <p class="auth-legal">Kayıt olarak <a th:href="@{/destek#kosullar}">kullanım koşullarını</a> kabul etmiş olursun.</p>
+    <p class="auth-legal" id="organizer-hint">Etkinlik mi düzenliyorsun? Önce müşteri olarak kayıt ol, sonra Hesabım sayfasından organizatör başvurusu yap.</p>
     <p class="drawer-switch">Zaten hesabın var mı? <a th:href="@{/login}" id="go-login">Giriş yap</a></p>
 </aside>
 

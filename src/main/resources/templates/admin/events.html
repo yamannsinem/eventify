@@ -45,7 +45,7 @@
                         </td>
                         <td th:text="${e.venue.name + ', ' + e.venue.city}">Mekan, Şehir</td>
                         <td th:text="${e.organizer.fullName}">Organizatör</td>
-                        <td th:text="${e.free ? 'Ücretsiz' : '₺' + e.price}">₺450</td>
+                        <td th:text="${e.free ? 'Ücretsiz' : (e.hasPriceZones() ? '₺' + e.minPrice + ' - ₺' + e.maxPrice : '₺' + e.price)}">₺450</td>
                         <td class="row-actions">
                             <form th:action="@{/admin/events/{id}/delete(id=${e.id})}" method="post" class="inline-form">
                                 <button type="submit" class="btn btn-ink btn-xs" th:id="'delete-' + ${e.id}">Sil</button>

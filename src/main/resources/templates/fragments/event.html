@@ -18,7 +18,7 @@
         <div class="event-venue" th:text="${e.venue.name + ' · ' + e.venue.city}">Mekan · Şehir</div>
         <div class="event-foot">
             <span th:if="${e.free}" class="event-price"><b>Ücretsiz</b></span>
-            <span th:unless="${e.free}" class="event-price"><b th:text="${'₺' + e.price}">₺450</b>'den</span>
+            <span th:unless="${e.free}" class="event-price"><b th:text="${'₺' + e.minPrice}">₺450</b>'den</span>
             <a sec:authorize="isAnonymous() or hasRole('USER')" th:href="@{/events/{id}(id=${e.id})}" class="btn btn-accent btn-sm">Bilet al</a>
             <a sec:authorize="hasAnyRole('ORGANIZER', 'ADMIN')" th:href="@{/events/{id}(id=${e.id})}" class="btn btn-outline btn-sm">İncele</a>
         </div>

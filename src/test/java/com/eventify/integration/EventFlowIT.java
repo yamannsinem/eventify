@@ -8,6 +8,7 @@ import com.eventify.event.Event;
 import com.eventify.event.EventRepository;
 import com.eventify.event.Venue;
 import com.eventify.event.VenueRepository;
+import com.eventify.ticket.Ticket;
 import com.eventify.ticket.TicketRepository;
 import com.eventify.user.Role;
 import com.eventify.user.User;
@@ -23,16 +24,19 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -110,6 +114,46 @@ class EventFlowIT {
     }
 
     @Test
+    @DisplayName("Şehir listesi etkinlik sayısıyla gelir, tarih aralığı ve gelecek ay filtresi doğru etkinlikleri gösterir")
+    @Tag("F-06")
+    void visitor_filtersByCityAndDateRange() throws Exception {
+        LocalDate day = hamlet.getStartsAt().toLocalDate();
+
+        mockMvc.perform(get("/events"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Ankara (1)")));
+
+        mockMvc.perform(get("/events").param("city", "Ankara").param("when", "range")
+                        .param("from", day.minusDays(1).toString()).param("to", day.toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("event-link-" + hamlet.getId())));
+
+        mockMvc.perform(get("/events").param("when", "range").param("from", day.plusDays(1).toString()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("event-link-" + hamlet.getId()))));
+    }
+
+    @Test
+    @DisplayName("Mekan şehri 81 il listesinden seçilmeli, listede olmayan şehir kaydedilmez")
+    @Tag("F-09")
+    void organizer_venueCity_mustBeAProvince() throws Exception {
+        mockMvc.perform(post("/organizer/venues").with(csrf())
+                        .with(user("ayse@eventify.local").roles("ORGANIZER"))
+                        .param("name", "Yeni Sahne").param("city", "Atlantis")
+                        .param("rowCount", "5").param("seatsPerRow", "10"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Listeden bir il seçin")));
+        assertEquals(1, venueRepository.count());
+
+        mockMvc.perform(post("/organizer/venues").with(csrf())
+                        .with(user("ayse@eventify.local").roles("ORGANIZER"))
+                        .param("name", "Yeni Sahne").param("city", "Eskişehir")
+                        .param("rowCount", "5").param("seatsPerRow", "10"))
+                .andExpect(redirectedUrl("/organizer/venues"));
+        assertEquals(2, venueRepository.count());
+    }
+
+    @Test
     @DisplayName("Başka organizatörün etkinliği düzenlenemez ve silinemez (403), admin silebilir")
     @Tag("F-08")
     @Tag("G-04")
@@ -141,5 +185,107 @@ class EventFlowIT {
 
         mockMvc.perform(get("/api/events/999999"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("Hatalı etkinlik formu hatalarıyla geri döner, bileti satılmış etkinliği ne organizatör ne admin silebilir")
+    @Tag("F-08")
+    void eventForm_errors_andEventWithTicketsCannotBeDeleted() throws Exception {
+        mockMvc.perform(post("/organizer/events").with(csrf())
+                        .with(user("ayse@eventify.local").roles("ORGANIZER"))
+                        .param("title", "").param("price", "-1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Etkinlik adı boş bırakılamaz")))
+                .andExpect(content().string(containsString("Fiyat negatif olamaz")));
+
+        mockMvc.perform(post("/organizer/events/" + hamlet.getId()).with(csrf())
+                        .with(user("ayse@eventify.local").roles("ORGANIZER"))
+                        .param("title", " ").param("price", "320"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Etkinlik adı boş bırakılamaz")));
+        assertEquals("Hamlet", eventRepository.findById(hamlet.getId()).orElseThrow().getTitle());
+
+        User customer = userRepository.save(new User("Müşteri", "musteri@eventify.local", "hash", Role.USER));
+        Ticket ticket = new Ticket(hamlet, customer, "A1", LocalDateTime.now(), LocalDateTime.now());
+        ticket.markPaid("EVT-SILME01", LocalDateTime.now());
+        ticketRepository.save(ticket);
+
+        mockMvc.perform(post("/organizer/events/" + hamlet.getId() + "/delete").with(csrf())
+                        .with(user("ayse@eventify.local").roles("ORGANIZER")))
+                .andExpect(redirectedUrl("/organizer/events"))
+                .andExpect(flash().attributeExists("error"));
+        mockMvc.perform(post("/admin/events/" + hamlet.getId() + "/delete").with(csrf())
+                        .with(user("admin@eventify.local").roles("ADMIN")))
+                .andExpect(redirectedUrl("/admin/events"))
+                .andExpect(flash().attributeExists("error"));
+        assertEquals(1, eventRepository.count());
+
+        ticketRepository.deleteAll();
+        mockMvc.perform(post("/organizer/events/" + hamlet.getId() + "/delete").with(csrf())
+                        .with(user("ayse@eventify.local").roles("ORGANIZER")))
+                .andExpect(flash().attribute("success", "Etkinlik silindi."));
+        assertEquals(0, eventRepository.count());
+    }
+
+    @Test
+    @DisplayName("Kategori adı tekrar edemez, içinde etkinlik olan kategori silinemez, boş kategori silinir")
+    @Tag("F-09")
+    void admin_categories_uniqueName_andInUseCannotBeDeleted() throws Exception {
+        mockMvc.perform(post("/admin/categories").with(csrf()).with(user("admin@eventify.local").roles("ADMIN"))
+                        .param("name", "").param("imageName", "kategori-dans.jpg"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Kategori adı boş bırakılamaz")));
+
+        mockMvc.perform(post("/admin/categories").with(csrf()).with(user("admin@eventify.local").roles("ADMIN"))
+                        .param("name", " tiyatro ").param("imageName", "kategori-tiyatro.jpg"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Bu isimde bir kategori zaten var")));
+
+        mockMvc.perform(post("/admin/categories").with(csrf()).with(user("admin@eventify.local").roles("ADMIN"))
+                        .param("name", "Dans").param("imageName", "bilinmeyen.jpg"))
+                .andExpect(redirectedUrl("/admin/categories"))
+                .andExpect(flash().attribute("success", "Dans kategorisi eklendi."));
+        Category dans = categoryRepository.findFirstByNameIgnoreCase("Dans").orElseThrow();
+        assertEquals("panel-isiklar.jpg", dans.getImageName());
+
+        mockMvc.perform(post("/admin/categories/" + tiyatro.getId() + "/delete").with(csrf())
+                        .with(user("admin@eventify.local").roles("ADMIN")))
+                .andExpect(flash().attributeExists("error"));
+        mockMvc.perform(post("/admin/categories/" + dans.getId() + "/delete").with(csrf())
+                        .with(user("admin@eventify.local").roles("ADMIN")))
+                .andExpect(flash().attribute("success", "Kategori silindi."));
+        assertEquals(1, categoryRepository.count());
+    }
+
+    @Test
+    @DisplayName("Aynı isimde ikinci sanatçı eklenemez, boş ad kabul edilmez")
+    @Tag("F-09")
+    void organizer_artistName_mustBeUnique() throws Exception {
+        mockMvc.perform(post("/organizer/artists").with(csrf()).with(user("ayse@eventify.local").roles("ORGANIZER"))
+                        .param("name", ""))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Sanatçı adı boş bırakılamaz")));
+
+        mockMvc.perform(post("/organizer/artists").with(csrf()).with(user("ayse@eventify.local").roles("ORGANIZER"))
+                        .param("name", " kent tiyatrosu "))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Bu isimde bir sanatçı zaten var")));
+        assertEquals(1, artistRepository.count());
+    }
+
+    @Test
+    @DisplayName("REST API tek etkinliği fiyat kategorileriyle birlikte JSON olarak döner")
+    @Tag("F-10")
+    void api_detail_returnsSingleEventWithPriceZones() throws Exception {
+        hamlet.setZonePrices(750, 500);
+        eventRepository.save(hamlet);
+
+        mockMvc.perform(get("/api/events/" + hamlet.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Hamlet"))
+                .andExpect(jsonPath("$.city").value("Ankara"))
+                .andExpect(jsonPath("$.frontPrice").value(750))
+                .andExpect(jsonPath("$.middlePrice").value(500))
+                .andExpect(jsonPath("$.price").value(320));
     }
 }

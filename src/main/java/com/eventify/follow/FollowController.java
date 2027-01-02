@@ -19,9 +19,11 @@ public class FollowController {
     private static final Pattern UNSAFE_ESCAPE = Pattern.compile("%(2f|5c|0[0-9a-f]|1[0-9a-f]|7f)", Pattern.CASE_INSENSITIVE);
 
     private final FollowService followService;
+    private final WaitlistService waitlistService;
 
-    public FollowController(FollowService followService) {
+    public FollowController(FollowService followService, WaitlistService waitlistService) {
         this.followService = followService;
+        this.waitlistService = waitlistService;
     }
 
     @GetMapping("/artists/{id}/follow")
@@ -71,10 +73,30 @@ public class FollowController {
         return redirectTo(back, "/events/" + eventId);
     }
 
+    @PostMapping("/follow/waitlist/{eventId}")
+    public String joinWaitlist(@PathVariable Long eventId, @RequestParam(required = false) String back,
+                               Authentication authentication, RedirectAttributes redirectAttributes) {
+        try {
+            waitlistService.join(eventId, authentication.getName());
+            redirectAttributes.addFlashAttribute("info", "Bekleme listesine eklendin. Koltuk açılınca bildirim alacaksın.");
+        } catch (WaitlistException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return redirectTo(back, "/events/" + eventId);
+    }
+
+    @PostMapping("/follow/waitlist/{eventId}/remove")
+    public String leaveWaitlist(@PathVariable Long eventId, @RequestParam(required = false) String back,
+                                Authentication authentication) {
+        waitlistService.leave(eventId, authentication.getName());
+        return redirectTo(back, "/events/" + eventId);
+    }
+
     @GetMapping("/following")
     public String following(Authentication authentication, Model model) {
         model.addAttribute("artists", followService.followedArtists(authentication.getName()));
         model.addAttribute("categories", followService.followedCategories(authentication.getName()));
+        model.addAttribute("waitlist", waitlistService.mine(authentication.getName()));
         return "follow/following";
     }
 

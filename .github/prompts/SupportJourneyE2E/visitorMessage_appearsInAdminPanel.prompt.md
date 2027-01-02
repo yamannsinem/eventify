@@ -14,7 +14,7 @@ Sen Selenium WebDriver ile gerçek tarayıcıda kullanıcının baştan sona ak�
 
 ## Bağlam
 
-- **D-01 · İletişim formu:** Herkes mesaj gönderebilir, mesaj en az 10 karakterdir. Admin mesajları okur ve okundu olarak işaretler.
+- **D-01 · İletişim formu:** Herkes mesaj gönderebilir, mesaj en az 10 karakterdir. Gönderilince form yerine "Mesajın iletildi" onay paneli çıkar. Admin mesajları okur ve okundu olarak işaretler.
 - Modül belgesi: [docs/modules/contact-support.md](../../../docs/modules/contact-support.md)
 - Geliştirme prompt'u: [docs/prompts/08-contact-support.md](../../../docs/prompts/08-contact-support.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
@@ -25,9 +25,10 @@ Sen Selenium WebDriver ile gerçek tarayıcıda kullanıcının baştan sona ak�
 ## Senaryo
 
 - **Given** giriş yapmamış ziyaretçi ve sonradan oluşturulan Demo Admin
-- **When** ziyaretçi footer'dan İletişim formuna gider, mesaj gönderir; admin giriş yapıp Mesajlar sayfasını açar
+- **When** ziyaretçi footer'dan İletişim formuna gider, mesaj gönderir, "Yeni mesaj gönder"e tıklar; admin giriş yapıp Mesajlar sayfasını açar
 - **Then**
-  - `contact-success` görünür
+  - form yerine "Mesajın iletildi" paneli görünür ve Gönder butonu kaybolur
+  - "Yeni mesaj gönder" formu geri getirir
   - admin sayfasında "Bilet iadesi" mesajı görünür
 
 ## Kurallar

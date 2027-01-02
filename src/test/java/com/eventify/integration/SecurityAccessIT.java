@@ -1,5 +1,10 @@
 package com.eventify.integration;
 
+import com.eventify.user.Role;
+import com.eventify.user.User;
+import com.eventify.user.UserRepository;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -11,14 +16,15 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import static org.hamcrest.Matchers.containsString;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -30,6 +36,20 @@ class SecurityAccessIT {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @BeforeEach
+    void setUp() {
+        userRepository.deleteAll();
+        userRepository.save(new User("Test Kullanıcı", "test@eventify.local", "hash", Role.USER));
+    }
+
+    @AfterEach
+    void cleanUp() {
+        userRepository.deleteAll();
+    }
 
     @ParameterizedTest(name = "{0} -> login")
     @ValueSource(strings = {"/admin", "/organizer", "/me", "/me/profile", "/tickets"})
@@ -43,10 +63,14 @@ class SecurityAccessIT {
 
     @ParameterizedTest(name = "{0} rolü {1} adresinde {2} almalı")
     @CsvFileSource(resources = "/yetki-matrisi.csv", numLinesToSkip = 1)
-    @DisplayName("Rol bazlı yetki matrisi (src/test/resources/yetki-matrisi.csv)")
+    @DisplayName("Rol bazlı yetki matrisi: her sayfa giriş yapmamış kişi, müşteri, organizatör ve admin için (src/test/resources/yetki-matrisi.csv)")
     @Tag("G-02")
     void roleMatrix(String rol, String adres, int beklenenDurum) throws Exception {
-        mockMvc.perform(get(adres).with(user("test@eventify.local").roles(rol)))
+        MockHttpServletRequestBuilder istek = get(adres);
+        if (!rol.equals("ANONIM")) {
+            istek = istek.with(user("test@eventify.local").roles(rol));
+        }
+        mockMvc.perform(istek)
                 .andExpect(status().is(beklenenDurum));
     }
 

@@ -11,6 +11,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.IntStream;
 
 @Entity
 @Table(name = "events")
@@ -48,6 +51,12 @@ public class Event {
     @Column(nullable = false)
     private int price;
 
+    @Column(name = "front_price")
+    private Integer frontPrice;
+
+    @Column(name = "middle_price")
+    private Integer middlePrice;
+
     @Column(name = "image_name", length = 60)
     private String imageName;
 
@@ -71,7 +80,59 @@ public class Event {
     }
 
     public boolean isFree() {
-        return price == 0;
+        return getMaxPrice() == 0;
+    }
+
+    public void setZonePrices(Integer frontPrice, Integer middlePrice) {
+        this.frontPrice = frontPrice;
+        this.middlePrice = middlePrice;
+    }
+
+    public int zoneOf(String seatOrRow) {
+        int row = Character.toUpperCase(seatOrRow.charAt(0)) - 'A';
+        return Math.min(2, row * 3 / Math.max(1, venue.getRowCount()));
+    }
+
+    public int priceOfZone(int zone) {
+        if (zone == 0 && frontPrice != null) {
+            return frontPrice;
+        }
+        if (zone == 1 && middlePrice != null) {
+            return middlePrice;
+        }
+        return price;
+    }
+
+    public int priceForSeat(String seatLabel) {
+        return priceOfZone(zoneOf(seatLabel));
+    }
+
+    public int getMinPrice() {
+        return IntStream.rangeClosed(0, 2).map(this::priceOfZone).min().orElse(price);
+    }
+
+    public int getMaxPrice() {
+        return IntStream.rangeClosed(0, 2).map(this::priceOfZone).max().orElse(price);
+    }
+
+    public boolean hasPriceZones() {
+        return getMinPrice() != getMaxPrice();
+    }
+
+    public List<PriceZone> getPriceZones() {
+        List<PriceZone> zones = new ArrayList<>();
+        List<String> rows = venue.getRowLabels();
+        for (int zone = 0; zone < 3; zone++) {
+            int current = zone;
+            List<String> inZone = rows.stream().filter(row -> zoneOf(row) == current).toList();
+            if (!inZone.isEmpty()) {
+                String range = inZone.size() == 1
+                        ? inZone.get(0)
+                        : inZone.get(0) + "-" + inZone.get(inZone.size() - 1);
+                zones.add(new PriceZone(zone + 1, range, priceOfZone(zone)));
+            }
+        }
+        return zones;
     }
 
     public String getImage() {
@@ -136,6 +197,14 @@ public class Event {
 
     public int getPrice() {
         return price;
+    }
+
+    public Integer getFrontPrice() {
+        return frontPrice;
+    }
+
+    public Integer getMiddlePrice() {
+        return middlePrice;
     }
 
     public void setPrice(int price) {

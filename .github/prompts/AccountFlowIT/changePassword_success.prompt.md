@@ -18,7 +18,7 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 - Modül belgesi: [docs/modules/user-management.md](../../../docs/modules/user-management.md)
 - Geliştirme prompt'u: [docs/prompts/04-user-management.md](../../../docs/prompts/04-user-management.md)
 - Test stratejisi: [docs/07-test-strategy.md](../../../docs/07-test-strategy.md)
-- Test edilen: `/me/profile, /me/password · AccountController + AccountService`
+- Test edilen: `/me/profile, /me/password, /me/avatar · AccountController + AccountService + AvatarService`
 - Test dosyası: `src/test/java/com/eventify/integration/AccountFlowIT.java`
 - Sınıftaki hazırlık: H2 üzerinde `ayse@mail.com` adresli "Ayşe Yılmaz" müşterisi "Eski1234" şifresiyle kayıtlıdır.
 

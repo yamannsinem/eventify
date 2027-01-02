@@ -20,6 +20,7 @@
                 <a th:href="@{/me}" class="active">Hesabım</a>
                 <a th:href="@{/me/profile}" id="nav-profile">Profil bilgileri</a>
                 <a th:href="@{/me/password}" id="nav-password">Şifre değiştir</a>
+                <a sec:authorize="hasRole('USER')" th:href="@{/me/organizer-application}" id="nav-organizer-application">Organizatör ol</a>
             </nav>
 
             <div class="settings" th:if="${currentUser != null}">
@@ -34,6 +35,16 @@
                         <a th:href="@{/me/profile}" class="setting-row" id="setting-email">
                             <span class="setting-text"><b>E-posta</b><small>Giriş yaparken kullandığın adres</small></span>
                             <span class="setting-value" th:text="${currentUser.email}">ornek@eventify.local</span>
+                            <span class="chevron">›</span>
+                        </a>
+                        <a th:href="@{/me/profile}" class="setting-row" id="setting-phone">
+                            <span class="setting-text"><b>Telefon</b><small>Organizatör başvurusunda hazır gelir</small></span>
+                            <span class="setting-value" th:text="${currentUser.phone != null ? currentUser.phone : 'Eklenmedi'}">Eklenmedi</span>
+                            <span class="chevron">›</span>
+                        </a>
+                        <a th:href="@{/me/profile}" class="setting-row" id="setting-photo">
+                            <span class="setting-text"><b>Profil fotoğrafı</b><small>Menüde adının yanında görünür</small></span>
+                            <span class="setting-value" th:text="${navAvatar != null ? 'Yüklendi' : 'Yok'}">Yok</span>
                             <span class="chevron">›</span>
                         </a>
                         <a th:href="@{/me/password}" class="setting-row" id="setting-password">
@@ -74,6 +85,18 @@
                         <a th:href="@{/notifications}" class="setting-row" id="setting-notifications">
                             <span class="setting-text"><b>Bildirimler</b><small>Takip ettiklerinden gelen yeni etkinlik haberleri</small></span>
                             <span class="setting-value" th:if="${navUnread != null and navUnread > 0}" th:text="${navUnread + ' yeni'}">2 yeni</span>
+                            <span class="chevron">›</span>
+                        </a>
+                    </div>
+                </section>
+
+                <section class="settings-group" sec:authorize="hasRole('USER')">
+                    <h2>Organizatörlük</h2>
+                    <div class="settings-list">
+                        <a th:href="@{/me/organizer-application}" class="setting-row" id="setting-organizer-application">
+                            <span class="setting-text"><b>Organizatör ol</b><small>Etkinlik düzenlemek için başvur, admin onayıyla organizatör hesabına geç</small></span>
+                            <span class="setting-value" th:if="${latestApplication != null}" th:text="${latestApplication.status.label}"
+                                  id="application-state">Değerlendiriliyor</span>
                             <span class="chevron">›</span>
                         </a>
                     </div>

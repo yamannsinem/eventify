@@ -32,6 +32,7 @@ public class AccountService {
         }
 
         user.setFullName(request.getFullName().trim());
+        user.setPhone(request.getPhone() == null || request.getPhone().isBlank() ? null : request.getPhone().trim());
         if (emailChanged) {
             user.setEmail(newEmail);
         }

@@ -21,13 +21,14 @@ public class SecurityConfig {
                                                    LoginAttempts loginAttempts) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/login", "/register", "/error", "/403", "/destek", "/iletisim",
+                        .requestMatchers("/", "/login", "/register", "/error", "/403", "/destek", "/iletisim", "/kvkk",
                                 "/css/**", "/js/**", "/images/**", "/fonts/**", "/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.GET, "/events", "/events/*", "/artists/*",
                                 "/api/events", "/api/events/*").permitAll()
                         .requestMatchers("/events/*/hold", "/events/*/buy", "/checkout/**", "/tickets/**").hasRole("USER")
                         .requestMatchers("/artists/*/follow", "/follow/**", "/following", "/favorites/**",
                                 "/notifications/**", "/for-you").hasRole("USER")
+                        .requestMatchers("/me/organizer-application").hasRole("USER")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/organizer/**").hasRole("ORGANIZER")
                         .anyRequest().authenticated())

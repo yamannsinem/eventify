@@ -44,12 +44,12 @@ Bütün prompt'lar aynı bölümlerden oluşur: Rol, Görev, Bağlam, Senaryo (G
 
 | Rol | Yetkiler |
 |---|---|
-| 👑 **ADMIN** | Kullanıcı ve rol yönetimi, kategori yönetimi, iletişim mesajları, tüm etkinlikleri görme ve silme, tüm satış raporları |
+| 👑 **ADMIN** | Kullanıcı ve rol yönetimi, organizatör başvurularını onaylama ve reddetme, kategori yönetimi, iletişim mesajları, tüm etkinlikleri görme ve silme, tüm satış raporları |
 | 🎤 **ORGANIZER** | Kendi etkinliklerini oluşturma, düzenleme ve silme, sanatçı ve mekan ekleme, kendi satış raporu |
-| 🎫 **USER** | Koltuk seçme, bilet satın alma ve iptal etme, Biletlerim, sanatçı/kategori takibi, favoriler, bildirimler |
+| 🎫 **USER** | Koltuk seçme, bilet satın alma ve iptal etme, Biletlerim, sanatçı/kategori takibi, favoriler, bildirimler, organizatör başvurusu |
 | 👀 **Ziyaretçi** | Giriş yapmadan etkinlikleri arayabilir ve görüntüleyebilir. |
 
-Roller birbirinden ayrıdır: organizatör paneline yalnızca organizatör, admin paneline yalnızca admin girer. Bilet yalnızca müşteri hesabıyla alınır. Menüler ve sayfalardaki butonlar da role göre değişir.
+Roller birbirinden ayrıdır: organizatör paneline yalnızca organizatör, admin paneline yalnızca admin girer. Kayıt olan herkes müşteri olarak başlar; organizatör olmak isteyen müşteri Hesabım sayfasından başvurur, admin onaylayınca hesabı organizatör hesabına dönüşür. Admin rolünü yalnızca başka bir admin verebilir. Bilet yalnızca müşteri hesabıyla alınır. Menüler ve sayfalardaki butonlar da role göre değişir.
 
 > Yetkisiz istekler `403`, oturumsuz istekler giriş sayfasına yönlendirme ile sonuçlanır.
 
@@ -57,28 +57,30 @@ Roller birbirinden ayrıdır: organizatör paneline yalnızca organizatör, admi
 
 | Modül | Gereksinimler | Özellikler |
 |---|---|---|
-| 🔑 **Kullanıcı ve roller** | F-01 – F-05 | Kayıt, giriş/çıkış, profil, şifre değiştirme, admin kullanıcı yönetimi (rol, kilit), rol bazlı paneller |
-| 🎪 **Etkinlik ve katalog** | F-06 – F-10 | Etkinlik arama ve filtreler, etkinlik ve sanatçı sayfası, organizatör etkinlik yönetimi, sanatçı, mekan ve kategori, REST API |
-| 💺 **Bilet ve satış** | F-11 – F-15 | Koltuk seçimi, 10 dk geçici ayırma, demo ödeme, Biletlerim ve iptal, satış raporu |
-| 🔔 **Takip ve bildirim** | F-16 – F-20 | Sanatçı takibi, kategori takibi, yeni etkinlik bildirimi, favoriler, Senin için akışı |
-| 💬 **İletişim ve destek** | D-01 | İletişim formu, admin mesajları, SSS ve Türkçe hata sayfaları |
+| 🔑 **Kullanıcı ve roller** | F-01 – F-05, F-21, F-22 | Kayıt (KVKK onayıyla), giriş/çıkış, profil fotoğrafı ve telefonla profil, şifre değiştirme, admin kullanıcı yönetimi (rol, kilit), organizatör başvurusu ve onayı, rol bazlı paneller |
+| 🎪 **Etkinlik ve katalog** | F-06 – F-10 | Etkinlik arama (etkinlik sayılı şehir listesi, bugünden gelecek aya tarih seçenekleri, tarih aralığı), etkinlik ve sanatçı sayfası, organizatör etkinlik yönetimi, sanatçı, 81 il listesiyle mekan, kategori, REST API |
+| 💺 **Bilet ve satış** | F-11 – F-15 | Üç fiyat kategorili koltuk seçimi, 10 dk geçici ayırma, demo ödeme, Biletlerim ve iptal, satış raporu |
+| 🔔 **Takip ve bildirim** | F-16 – F-20, F-23 | Sanatçı takibi, kategori takibi, yeni etkinlik bildirimi, favoriler, Senin için akışı, tükenen etkinlik için bekleme listesi |
+| 💬 **İletişim ve destek** | D-01 – D-02 | İletişim formu ve onay paneli, admin mesajları, SSS, KVKK aydınlatma metni, Türkçe hata sayfaları |
 
-Toplam 20 fonksiyonel gereksinim, 7 güvenlik gereksinimi (G-01 – G-07) ve 1 destek gereksinimi vardır: [`docs/02-functional-requirements.md`](docs/02-functional-requirements.md)
+Toplam 23 fonksiyonel gereksinim, 7 güvenlik gereksinimi (G-01 – G-07) ve 2 destek gereksinimi vardır: [`docs/02-functional-requirements.md`](docs/02-functional-requirements.md)
 
 ## 🗄️ Veritabanı
 
-PostgreSQL üzerinde **11 tablo** vardır. Tablolar JPA varlıklarından oluşturulur.
+PostgreSQL üzerinde **14 tablo** vardır. Tablolar JPA varlıklarından oluşturulur.
 
 | Modül | Tablolar |
 |---|---|
-| Kullanıcı | `users` |
+| Kullanıcı | `users`, `user_avatars`, `organizer_applications` |
 | Etkinlik ve katalog | `categories`, `artists`, `venues`, `events` |
 | Bilet | `tickets` |
-| Takip ve bildirim | `artist_follows`, `category_follows`, `favorites`, `notifications` |
+| Takip ve bildirim | `artist_follows`, `category_follows`, `favorites`, `notifications`, `waitlist_entries` |
 | Destek | `contact_messages` |
 
 ```mermaid
 erDiagram
+    USERS ||--o{ ORGANIZER_APPLICATIONS : "başvuru"
+    USERS ||--o| USER_AVATARS : "fotoğraf"
     USERS ||--o{ EVENTS : "organizatör"
     CATEGORIES ||--o{ EVENTS : "kategori"
     ARTISTS ||--o{ EVENTS : "sanatçı"
@@ -93,6 +95,8 @@ erDiagram
     EVENTS ||--o{ FAVORITES : "favori"
     USERS ||--o{ NOTIFICATIONS : "alıcı"
     EVENTS ||--o{ NOTIFICATIONS : "etkinlik"
+    USERS ||--o{ WAITLIST_ENTRIES : "bekleyen"
+    EVENTS ||--o{ WAITLIST_ENTRIES : "bekleme"
 ```
 
 `contact_messages` tablosu iletişim formundan gelen mesajları tutar, diğer tablolara bağlı değildir.
@@ -167,7 +171,7 @@ flowchart LR
 | **E2E** | Selenium (görünmez Chrome) | Her rol için baştan sona kullanıcı senaryoları, her sayfa en az bir testte açılır | `*E2E.java` |
 | **AI** | LLM API (Gemini) | Kırmızı satırlar için yeni birim testleri, gereksinim kapsamı, LLM'in ürettiği senaryolar | `ai/AiCoverageAgent.java`, `ai/AiTestAgent.java` |
 
-Test sayıları: **43 birim**, **25 entegrasyon**, **20 E2E** test metodu. Her gereksinimin en az bir testi vardır, uygulamadaki 34 sayfanın hepsi en az bir E2E testinde açılır.
+Test sayıları: **80 birim**, **47 entegrasyon**, **23 E2E** test metodu. Parametreli testlerin her satırı ayrı çalıştığı için Maven 172 birim, 186 entegrasyon ve 23 E2E çalıştırma gösterir (toplam 381). Her gereksinimin en az bir testi vardır, uygulamadaki 37 sayfanın hepsi en az bir E2E testinde açılır.
 
 ### E2E sayfa kapsamı
 
@@ -176,7 +180,7 @@ E2E testleri çalışırken her istek sunucu tarafında kaydedilir (`PageVisitRe
 | Rol | Akış | Test |
 |---|---|---|
 | Ziyaretçi | Arama, etkinlik ve sanatçı sayfası, kayıt, giriş, iletişim formu, destek sayfası | `EventJourneyE2E`, `AuthJourneyE2E`, `SupportJourneyE2E` |
-| Müşteri | Koltuk seçme, ödeme, Biletlerim ve iptal, takip, favori, bildirim, şifre değiştirme | `TicketJourneyE2E`, `FollowJourneyE2E`, `AccountJourneyE2E` |
+| Müşteri | Koltuk seçme, ödeme, Biletlerim ve iptal, takip, favori, bildirim, bekleme listesi, profil fotoğrafı ve telefon, şifre değiştirme | `TicketJourneyE2E`, `FollowJourneyE2E`, `AccountJourneyE2E` |
 | Organizatör | Etkinlik oluşturma ve düzenleme, sanatçı ve mekan ekleme, satışlar | `EventJourneyE2E`, `OrganizerJourneyE2E` |
 | Admin | Kullanıcı kilitleme, mesajlar, kategoriler, tüm etkinlikler, satışlar | `AdminJourneyE2E`, `AdminManagementJourneyE2E`, `SupportJourneyE2E` |
 
@@ -185,7 +189,7 @@ E2E testleri çalışırken her istek sunucu tarafında kaydedilir (`PageVisitRe
 Birim, entegrasyon ve E2E testleri çalışırken JaCoCo hangi satırların ve dalların (if/else) çalıştığını ölçer. Üç test seviyesi aynı ölçüm dosyasına (`target/jacoco.exec`) yazar, rapor hepsini birlikte gösterir. Uygulamayı açarken örnek veri yükleyen sınıflar (`DataInitializer`, `Demo*Initializer`) ve `main` sınıfı testlerde çalışmadığı için ölçüme katılmaz.
 
 - Rapor: `./mvnw verify` sonrasında `target/site/jacoco/index.html`
-- Kalite kapısı: satır kapsamı en az **%80**, dal kapsamı en az **%70**. Altına düşerse Jenkins'teki Coverage aşaması başarısız olur ve deploy yapılmaz. Kapıyı elle denemek için: `./mvnw jacoco:check@kapsam-esigi`
+- Kalite kapısı: satır kapsamı en az **%85**, dal kapsamı en az **%75**. Altına düşerse Jenkins'teki Coverage aşaması başarısız olur ve deploy yapılmaz. Kapıyı elle denemek için: `./mvnw jacoco:check@kapsam-esigi`
 
 Hangi rolün hangi sayfaya girebileceği `src/test/resources/yetki-matrisi.csv` dosyasında tablo olarak durur, parametrik bir test bu tabloyu satır satır kontrol eder.
 

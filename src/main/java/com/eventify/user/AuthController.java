@@ -31,6 +31,10 @@ public class AuthController {
     @PostMapping("/register")
     public String register(@Valid @ModelAttribute("form") RegistrationRequest form, BindingResult result) {
         if (result.hasErrors()) {
+            boolean mismatch = form.getPassword() != null && !form.getPassword().equals(form.getConfirmPassword());
+            if (mismatch && !result.hasFieldErrors("confirmPassword")) {
+                result.rejectValue("confirmPassword", "password.mismatch", new PasswordMismatchException().getMessage());
+            }
             return "auth/register";
         }
         try {

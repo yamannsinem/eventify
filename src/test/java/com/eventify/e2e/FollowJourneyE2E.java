@@ -4,6 +4,7 @@ import com.eventify.event.Artist;
 import com.eventify.event.Category;
 import com.eventify.event.Event;
 import com.eventify.event.Venue;
+import com.eventify.ticket.Ticket;
 import com.eventify.user.Role;
 import com.eventify.user.User;
 import org.junit.jupiter.api.DisplayName;
@@ -16,6 +17,7 @@ import org.openqa.selenium.support.ui.Select;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -114,6 +116,49 @@ class FollowJourneyE2E extends E2ETestBase {
         click("user-menu-toggle");
         click("menu-following");
         assertTrue(textOf("followed-categories").contains("Tiyatro"));
+    }
+
+    @Test
+    @DisplayName("Müşteri tükenen etkinlikte bekleme listesine girer, başka müşteri biletini iptal edince bildirimle haber alır")
+    @Tag("F-23")
+    void customer_joinsWaitlist_andIsNotifiedWhenSeatOpens() {
+        User organizer = createUser("Ayşe Organizatör", "ayse@eventify.local", "Sifre1234", Role.ORGANIZER);
+        createUser("Can Müşteri", "can@eventify.local", "Sifre1234", Role.USER);
+        User ali = createUser("Ali Demir", "ali@eventify.local", "Sifre1234", Role.USER);
+        Category standup = categoryRepository.save(new Category("Stand-up", "kategori-standup.jpg"));
+        Artist artist = artistRepository.save(new Artist("Kulis Ekibi", null));
+        Venue kulis = venueRepository.save(new Venue("Kulis Sahne", "İstanbul", 1, 2));
+        Event event = eventRepository.save(new Event("Kulis Gecesi", null, standup, artist, kulis, organizer,
+                LocalDateTime.now().plusDays(6), 900));
+        Ticket first = new Ticket(event, ali, "A1", LocalDateTime.now(), LocalDateTime.now());
+        Ticket second = new Ticket(event, ali, "A2", LocalDateTime.now(), LocalDateTime.now());
+        first.markPaid("EVT-E2EBEK01", LocalDateTime.now());
+        second.markPaid("EVT-E2EBEK02", LocalDateTime.now());
+        ticketRepository.saveAll(List.of(first, second));
+
+        login("can@eventify.local", "Sifre1234");
+        waitFor("user-menu-toggle");
+        open("/events/" + event.getId());
+        waitFor("sold-out");
+        click("waitlist-join");
+        assertTrue(textOf("flash-info").contains("Bekleme listesine eklendin"));
+        waitFor("waitlist-status");
+        click("user-menu-toggle");
+        click("menu-following");
+        assertTrue(textOf("waitlist").contains("Kulis Gecesi"));
+        logout();
+
+        login("ali@eventify.local", "Sifre1234");
+        click("user-menu-toggle");
+        click("menu-tickets");
+        click("cancel-" + first.getId());
+        waitFor("flash-success");
+        logout();
+
+        login("can@eventify.local", "Sifre1234");
+        assertEquals("1", textOf("bell-count"));
+        click("nav-bell");
+        assertTrue(textOf("notification-list").contains("Kulis Gecesi etkinliğinde koltuk açıldı"));
     }
 
     private void loginAsCustomer() {

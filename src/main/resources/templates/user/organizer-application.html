@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Organizatör başvurusu')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main>
+    <section class="panel-hero photo">
+        <div class="container">
+            <span class="role-tag c-gold">Müşteri</span>
+            <h1 id="panel-title">Organizatör ol</h1>
+            <p>Etkinlik düzenliyorsan başvur, admin onayladığında hesabın organizatör hesabına dönüşsün.</p>
+        </div>
+    </section>
+
+    <section class="panel-body">
+        <div class="container account-layout">
+            <nav class="account-nav c-gold">
+                <a th:href="@{/me}">Hesabım</a>
+                <a th:href="@{/me/profile}">Profil bilgileri</a>
+                <a th:href="@{/me/password}">Şifre değiştir</a>
+                <a th:href="@{/me/organizer-application}" class="active" id="nav-application">Organizatör ol</a>
+            </nav>
+
+            <div class="application-main">
+                <div th:if="${success}" class="alert alert-success" id="application-success" th:text="${success}"></div>
+                <div th:if="${error}" class="alert alert-error" id="application-error" th:text="${error}"></div>
+
+                <div class="application-list" th:unless="${applications.isEmpty()}" id="application-list">
+                    <article th:each="a : ${applications}" class="application-card"
+                             th:classappend="${'is-' + #strings.toLowerCase(a.status.name())}"
+                             th:id="'application-' + ${a.id}">
+                        <div class="application-head">
+                            <strong th:text="${a.organizationName}">Organizasyon</strong>
+                            <span class="status" th:id="'application-status-' + ${a.id}"
+                                  th:text="${a.status.label}">Değerlendiriliyor</span>
+                        </div>
+                        <p class="muted" th:text="${a.city + ', ' + #temporals.format(a.createdAt, 'dd.MM.yyyy HH:mm')}">İstanbul</p>
+                        <p th:if="${a.adminNote != null}" class="application-note" th:id="'application-note-' + ${a.id}">
+                            <b>Admin notu:</b> <span th:text="${a.adminNote}">Gerekçe</span>
+                        </p>
+                    </article>
+                </div>
+
+                <div class="form-card c-gold" th:unless="${hasPending}">
+                    <h2>Başvuru formu</h2>
+                    <p class="hint">Bilgilerin yalnızca başvurunu değerlendirmek için kullanılır. Ayrıntılar
+                        <a th:href="@{/kvkk}">KVKK aydınlatma metninde</a>.</p>
+
+                    <form th:action="@{/me/organizer-application}" th:object="${form}" method="post" class="form" novalidate>
+                        <label for="organizationName">Organizasyon ya da şirket adı</label>
+                        <input type="text" id="organizationName" th:field="*{organizationName}">
+                        <small class="field-error" th:if="${#fields.hasErrors('organizationName')}" th:errors="*{organizationName}" id="organizationName-error"></small>
+
+                        <div class="form-row">
+                            <div>
+                                <label for="phone">Telefon</label>
+                                <input type="tel" id="phone" th:field="*{phone}" placeholder="05xx xxx xx xx" autocomplete="tel">
+                                <small class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}" id="phone-error"></small>
+                            </div>
+                            <div>
+                                <label for="city">İl</label>
+                                <select id="city" th:field="*{city}">
+                                    <option value="">İl seç</option>
+                                    <option th:each="p : ${provinces}" th:value="${p}" th:text="${p}">İstanbul</option>
+                                </select>
+                                <small class="field-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}" id="city-error"></small>
+                            </div>
+                        </div>
+
+                        <label for="website">Web sitesi ya da sosyal medya (isteğe bağlı)</label>
+                        <input type="url" id="website" th:field="*{website}" placeholder="https://">
+                        <small class="field-error" th:if="${#fields.hasErrors('website')}" th:errors="*{website}" id="website-error"></small>
+
+                        <label for="description">Ne tür etkinlikler düzenliyorsun?</label>
+                        <textarea id="description" th:field="*{description}" placeholder="En az 30 karakter"></textarea>
+                        <small class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}" id="description-error"></small>
+
+                        <button type="submit" class="btn btn-accent" id="application-submit">Başvuruyu gönder</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

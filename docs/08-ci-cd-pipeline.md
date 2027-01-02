@@ -29,7 +29,7 @@ flowchart LR
 | Unit Test | Birim testleri | JUnit sonuçları |
 | Integration Test | Entegrasyon testleri | JUnit sonuçları |
 | E2E Test | Selenium testleri | JUnit sonuçları, `e2e-sayfa-kapsami.md` |
-| Coverage | JaCoCo raporu ve kalite kapısı (%80 satır, %70 dal) | `target/site/jacoco/**` |
+| Coverage | JaCoCo raporu ve kalite kapısı (%85 satır, %75 dal) | `target/site/jacoco/**` |
 | AI Coverage Agent | JaCoCo'nun kırmızı satırları için LLM'e birim testi yazdırır, derleyip çalıştırır, geçeni `ai/generated` klasörüne ekler; LLM anahtarı Jenkins kimlik bilgisinden gelir | JUnit sonuçları, `kapsam-raporu.md`, `kapsam-llm-kayitlari.md`, `yeni-testler/**` |
 | AI Agent Test | AI test ajanı; LLM anahtarı Jenkins kimlik bilgisinden gelir | JUnit sonuçları, `target/ai-agent/*.md` |
 | Deploy | Eski sürümü durdurur, jar'ı `C:/eventify-deploy` klasörüne kopyalayıp 8090 portunda başlatır | — |

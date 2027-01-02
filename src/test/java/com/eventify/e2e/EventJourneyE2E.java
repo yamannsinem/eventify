@@ -9,6 +9,7 @@ import com.eventify.user.User;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.support.ui.Select;
 
@@ -16,6 +17,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("Etkinlik modülü uçtan uca testleri (Selenium)")
@@ -41,6 +43,9 @@ class EventJourneyE2E extends E2ETestBase {
         click("hero-search-button");
 
         assertEquals("1", textOf("result-count"));
+        assertFalse(driver.findElement(By.id("filter-from")).isDisplayed());
+        choose("filter-when", "Tarih aralığı seç");
+        assertTrue(waitFor("filter-from").isDisplayed());
         click("event-link-" + hamlet.getId());
 
         assertEquals("Hamlet", textOf("event-title"));

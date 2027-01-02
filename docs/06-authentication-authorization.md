@@ -17,17 +17,18 @@ Rol kontrolü `config/SecurityConfig` içinde adres düzeyinde yapılır — **G
 
 | Adres | Yetki |
 |---|---|
-| `/`, `/login`, `/register`, `/error`, `/403`, `/destek`, `/iletisim`, statik dosyalar, `/actuator/health` | herkes |
+| `/`, `/login`, `/register`, `/error`, `/403`, `/destek`, `/iletisim`, `/kvkk`, statik dosyalar, `/actuator/health` | herkes |
 | `GET /events`, `/events/*`, `/artists/*`, `/api/events`, `/api/events/*` | herkes |
 | `/events/*/hold`, `/events/*/buy`, `/checkout/**`, `/tickets/**` | `USER` |
-| `/artists/*/follow`, `/follow/**`, `/following`, `/favorites/**`, `/notifications/**`, `/for-you` | `USER` |
-| `/admin/**` | `ADMIN` |
+| `/artists/*/follow`, `/follow/**` (`/follow/waitlist/*` bekleme listesi dahil), `/following`, `/favorites/**`, `/notifications/**`, `/for-you` | `USER` |
+| `/me/organizer-application` | `USER` |
+| `/admin/**` (`/admin/applications` dahil) | `ADMIN` |
 | `/organizer/**` | `ORGANIZER` |
-| diğer adresler (`/me/**` …) | giriş yapmış herkes |
+| diğer adresler (`/me/**`, `/me/avatar` dahil …) | giriş yapmış herkes |
 
 - Giriş yapmamış kişi korumalı adrese giderse `302 /login` alır, `403` almaz.
 - Rolü yetmeyen kullanıcı Türkçe `403` sayfası (`error/403`) görür.
-- Tam matris `src/test/resources/yetki-matrisi.csv` dosyasındadır ve `SecurityAccessIT` tarafından satır satır doğrulanır.
+- Tam matris `src/test/resources/yetki-matrisi.csv` dosyasındadır: 30 sayfanın her biri giriş yapmamış kişi (`ANONIM`), müşteri, organizatör ve admin için ayrı satırdır (120 satır). `SecurityAccessIT` satır satır doğrular.
 
 ## Sahiplik kontrolü
 
@@ -38,6 +39,8 @@ Aynı roldeki iki kullanıcı birbirinin kaydına dokunamaz — **G-04**. Bu kon
 | Etkinlik | Organizatör yalnızca kendi etkinliğini düzenler ve siler; admin her etkinliği siler | `EventService` |
 | Bilet | Müşteri yalnızca kendi biletini iptal eder | `TicketService` |
 | Bildirim | Müşteri yalnızca kendi bildirimini açar | `NotificationService` |
+| Bekleme listesi | Müşteri yalnızca kendi kaydından çıkar | `WaitlistService` |
+| Profil fotoğrafı | `GET /me/avatar` yalnızca giriş yapan kullanıcının kendi fotoğrafını döner, adreste kullanıcı numarası yoktur | `AvatarService` |
 | Admin hesabı | Admin kendi rolünü değiştiremez ve kendini kilitleyemez | `AdminUserService` |
 
 ## CSRF

@@ -31,7 +31,8 @@
 
             <details sec:authorize="isAuthenticated()" class="user-menu" id="user-menu">
                 <summary id="user-menu-toggle">
-                    <span class="avatar" th:text="${navUser != null ? #strings.substring(navUser.fullName, 0, 1) : 'E'}">A</span>
+                    <img th:if="${navAvatar != null}" class="avatar avatar-photo" th:src="@{/me/avatar(v=${navAvatar})}" alt="" id="nav-avatar">
+                    <span th:unless="${navAvatar != null}" class="avatar" th:text="${navUser != null ? #strings.substring(navUser.fullName, 0, 1) : 'E'}">A</span>
                     <span class="user-name" th:text="${navUser != null ? navUser.fullName : #authentication.name}">Ad Soyad</span>
                 </summary>
                 <div class="menu-panel">
@@ -103,13 +104,13 @@
             <h4>Destek</h4>
             <a th:href="@{/destek#sss}" id="footer-faq">Sık sorulan sorular</a>
             <a th:href="@{/iletisim}" id="footer-contact">İletişim</a>
-            <a th:href="@{/destek#gizlilik}">Gizlilik</a>
+            <a th:href="@{/kvkk}" id="footer-kvkk">KVKK aydınlatma metni</a>
             <a th:href="@{/destek#kosullar}">Kullanım koşulları</a>
         </div>
     </div>
 
     <div class="container footer-bottom">
-        <span>© 2026 eventify. Tüm hakları saklıdır.</span>
+        <span th:text="|© ${#dates.year(#dates.createNow())} eventify. Tüm hakları saklıdır.|">© 2027 eventify. Tüm hakları saklıdır.</span>
         <span>Design by <strong>Sinem Yaman</strong></span>
     </div>
 </footer>

@@ -20,9 +20,11 @@ Etkinlik arama ve listeleme, etkinlik ve sanatçı sayfaları, organizatörün e
 
 ## Kurallar
 
-- `EventService.search(EventSearch)` yalnızca `startsAt > now` olan etkinlikleri alır, metni Türkçe büyük küçük harf kurallarıyla (`Locale.forLanguageTag("tr")`) ad, sanatçı, mekan, şehir ve kategoride arar; `when` değerleri `today`, `tomorrow`, `weekend`.
+- `EventService.search(EventSearch)` yalnızca `startsAt > now` olan etkinlikleri alır, metni Türkçe büyük küçük harf kurallarıyla (`Locale.forLanguageTag("tr")`) ad, sanatçı, mekan, şehir ve kategoride arar; `when` değerleri `today`, `tomorrow`, `weekend`, `week`, `month`, `nextmonth`, `range`. `from` ve `to` (ISO tarih) aralığı iki ucu dahil uygular, ters girilirse yer değiştirir. Tarih aralığı alanları `data-range-for` ile seçime bağlıdır, yalnızca `range` seçilince görünür ve gönderilir.
+- `EventService.cityCounts()` yaklaşan etkinliği olan şehirleri `CityCount(ad, sayı)` olarak, sayıya göre azalan ve eşitlikte Türkçe alfabeye göre sıralı döner; ana sayfa ve etkinlikler sayfası şehir seçeneklerini buradan üretir.
 - `EventService.update` ve `delete` organizatör sahibi değilse `EventAccessDeniedException` fırlatır (`403`); admin silebilir. Bileti olan etkinlikte `EventHasTicketsException`.
-- `EventForm` doğrulaması: ad boş olamaz, tarih gelecekte, fiyat 0-100000. `VenueForm`: sıra 1-26, koltuk 1-40.
+- `EventForm` doğrulaması: ad boş olamaz, tarih gelecekte, fiyat 0-100000. `frontPrice` ve `middlePrice` isteğe bağlı, 0-100000. `VenueForm`: sıra 1-26, koltuk 1-40; şehir `Provinces.ALL` listesinden seçilir, listede olmayan şehir "Listeden bir il seçin" hatası verir.
+- `Event.zoneOf(koltuk)` sırayı üçe böler (`satır * 3 / sıra sayısı`), `priceForSeat` kategorinin fiyatını, boşsa standart fiyatı döner; `getPriceZones()` salon planı açıklaması için `PriceZone(no, sıralar, fiyat)` listesi verir. Kartlarda `minPrice` gösterilir.
 - `CatalogService` aynı isimde sanatçı ya da kategoriye `DuplicateNameException`, içinde etkinlik olan kategoriye `CategoryInUseException` fırlatır.
 - Etkinlik oluşturulunca `NotificationService.notifyFollowers(event)` çağrılır ve flash mesajı kaç takipçiye bildirim gittiğini söyler.
 - `EventApiController` `EventResponse` kayıtlarını JSON döner, olmayan id'de `404`.

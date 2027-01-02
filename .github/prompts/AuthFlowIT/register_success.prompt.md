@@ -1,5 +1,5 @@
 ---
-description: "F-01, G-01 · F-01: Başarılı kayıt sonrası login sayfasına yönlendirilir, şifre hash'li saklanır"
+description: "F-01, G-01 · F-01: KVKK onayı olmadan kayıt yapılmaz ve şifre uyuşmazlığı da aynı anda gösterilir, onaylı kayıt login sayfasına yönlendirir, şifre hash'li saklanır"
 ---
 
 # AuthFlowIT · register_success
@@ -10,11 +10,11 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 
 ## Görev
 
-`AuthFlowIT` sınıfına `register_success` adlı test metodunu yaz. Test şunu doğrular: **F-01: Başarılı kayıt sonrası login sayfasına yönlendirilir, şifre hash'li saklanır**
+`AuthFlowIT` sınıfına `register_success` adlı test metodunu yaz. Test şunu doğrular: **F-01: KVKK onayı olmadan kayıt yapılmaz ve şifre uyuşmazlığı da aynı anda gösterilir, onaylı kayıt login sayfasına yönlendirir, şifre hash'li saklanır**
 
 ## Bağlam
 
-- **F-01 · Kayıt olma:** Ad soyad, e-posta, 8-64 karakter şifre ve şifre tekrarı istenir. Aynı e-posta ikinci kez kullanılamaz. Yeni hesap müşteri rolüyle açılır.
+- **F-01 · Kayıt olma:** Ad soyad, e-posta, 8-64 karakter şifre ve şifre tekrarı istenir. Aynı e-posta ikinci kez kullanılamaz. KVKK aydınlatma metninin okunduğu onaylanmadan kayıt yapılmaz. Yeni hesap müşteri rolüyle açılır.
 - **G-01 · Güvenlik:** Şifreler BCrypt ile saklanır.
 - Modül belgesi: [docs/modules/user-management.md](../../../docs/modules/user-management.md)
 - Geliştirme prompt'u: [docs/prompts/04-user-management.md](../../../docs/prompts/04-user-management.md)
@@ -26,9 +26,10 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 ## Senaryo
 
 - **Given** `mehmet@mail.com` kayıtlı değil
-- **When** `POST /register` geçerli alanlarla ve "Sifre1234" şifresiyle gönderilir
+- **When** `POST /register` önce KVKK onayı olmadan ve şifre tekrarı "Sifre9999" olarak, sonra `kvkkAccepted=true` ile geçerli alanlar ve "Sifre1234" şifresiyle gönderilir
 - **Then**
-  - `302 /login?registered` döner
+  - onaysız istek `200` döner, "KVKK aydınlatma metnini okuduğunu onaylamalısın" ve "Şifreler eşleşmiyor" hataları birlikte görünür, kullanıcı oluşmaz
+  - onaylı istek `302 /login?registered` döner
   - kaydedilen özet "Sifre1234" ile eşleşir (düz metin saklanmaz)
 
 ## Kurallar
@@ -37,7 +38,7 @@ Sen Spring Boot Test ve MockMvc ile controller, servis, güvenlik ve veritabanı
 - Kullanıcıyı `with(user(e-posta).roles(ROL))` ile, POST isteklerinde CSRF anahtarını `with(csrf())` ile ver.
 - HTTP cevabını (durum, `redirectedUrl`, `flash()`, `model()`, içerik) doğrula; istek veri değiştiriyorsa sonucu repository ile veritabanından da doğrula.
 - Test, sınıfın `@BeforeEach` ile kurduğu veriyi kullanır; veritabanı testler arasında temizlenir.
-- Metoda `@DisplayName("F-01: Başarılı kayıt sonrası login sayfasına yönlendirilir, şifre hash'li saklanır")` ve `@Tag("F-01")` `@Tag("G-01")` ekle.
+- Metoda `@DisplayName("F-01: KVKK onayı olmadan kayıt yapılmaz ve şifre uyuşmazlığı da aynı anda gösterilir, onaylı kayıt login sayfasına yönlendirir, şifre hash'li saklanır")` ve `@Tag("F-01")` `@Tag("G-01")` ekle.
 
 ## Kaçınılacaklar
 

@@ -2,6 +2,9 @@ package com.eventify.integration;
 
 import com.eventify.contact.ContactMessage;
 import com.eventify.contact.ContactMessageRepository;
+import com.eventify.user.Role;
+import com.eventify.user.User;
+import com.eventify.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -12,6 +15,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -20,7 +25,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.hamcrest.Matchers.containsString;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -33,6 +37,9 @@ class ContactFlowIT {
 
     @Autowired
     private ContactMessageRepository contactMessageRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @BeforeEach
     void setUp() {
@@ -55,5 +62,26 @@ class ContactFlowIT {
                 .andExpect(redirectedUrl("/admin/messages"));
 
         assertTrue(contactMessageRepository.findById(saved.getId()).orElseThrow().isRead());
+    }
+
+    @Test
+    @DisplayName("Giriş yapan kullanıcının adı ve e-postası forma hazır gelir, 10 karakterden kısa mesaj gönderilmez")
+    @Tag("D-01")
+    void contactForm_prefilledForMember_andShortMessageRejected() throws Exception {
+        userRepository.deleteAll();
+        userRepository.save(new User("Ayşe Yılmaz", "ayse@mail.com", "hash", Role.USER));
+
+        mockMvc.perform(get("/iletisim").with(user("ayse@mail.com").roles("USER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("value=\"Ayşe Yılmaz\"")))
+                .andExpect(content().string(containsString("value=\"ayse@mail.com\"")));
+
+        mockMvc.perform(post("/iletisim").with(csrf())
+                        .param("name", "Ayşe Yılmaz").param("email", "ayse@mail.com")
+                        .param("subject", "Bilet").param("message", "Kısa yazı"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Mesaj 10 ile 2000 karakter arasında olmalıdır")));
+        assertEquals(0, contactMessageRepository.count());
+        userRepository.deleteAll();
     }
 }

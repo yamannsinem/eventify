@@ -23,7 +23,7 @@ Her push'ta testleri sırayla çalıştıran, kapsam eşiğini uygulayan, AI aja
 - `mvn` yardımcı fonksiyonu işletim sistemine göre `sh mvnw` ya da `bat mvnw.cmd` çağırır, her zaman `-B`.
 - Aşamalar: Checkout → Build → Unit Test → Integration Test → E2E Test → Coverage → AI Agent Test → Deploy → Deploy Kontrol.
 - Her test aşaması `post { always { junit ... } }` ile sonuçları yayımlar; E2E sayfa kapsamı, JaCoCo raporu ve AI raporları `archiveArtifacts` ile build'e eklenir.
-- JaCoCo tek `jacoco.exec` dosyasına yazar; `jacoco:check` satır %80, dal %70 eşiğini uygular.
+- JaCoCo tek `jacoco.exec` dosyasına yazar; `jacoco:check` satır %85, dal %75 eşiğini uygular.
 - LLM anahtarı Jenkins'te Secret text kimlik bilgisidir, `withCredentials` ile `LLM_API_KEY` ortam değişkenine verilir.
 - `triggers { githubPush(); pollSCM('H/5 * * * *') }`, `options { timeout(time: 60, unit: 'MINUTES') }`, `MAVEN_OPTS` UTF-8 ayarı.
 - `post { failure }` bloğu `AiLogAnalyzer`'ı çalıştırır ve raporu arşivler.

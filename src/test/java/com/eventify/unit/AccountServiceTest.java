@@ -4,8 +4,10 @@ import com.eventify.user.AccountService;
 import com.eventify.user.EmailAlreadyUsedException;
 import com.eventify.user.InvalidCurrentPasswordException;
 import com.eventify.user.PasswordChangeRequest;
+import com.eventify.user.PasswordMismatchException;
 import com.eventify.user.ProfileUpdateRequest;
 import com.eventify.user.Role;
+import com.eventify.user.SamePasswordException;
 import com.eventify.user.User;
 import com.eventify.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,9 +23,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -68,5 +73,39 @@ class AccountServiceTest {
         assertThrows(InvalidCurrentPasswordException.class,
                 () -> accountService.changePassword("ayse@mail.com", new PasswordChangeRequest("Yanlis99", "Yeni5678", "Yeni5678")));
         assertEquals("ESKI_HASH", user.getPasswordHash());
+    }
+
+    @Test
+    @DisplayName("Telefon boşlukları silinerek kaydedilir, boş bırakılırsa silinir; e-posta değişmezse oturum kapanmaz")
+    @Tag("F-22")
+    @Tag("F-03")
+    void updateProfile_savesPhone_andBlankPhoneClearsIt() {
+        ProfileUpdateRequest request = new ProfileUpdateRequest(" Ayşe Kaya ", "AYSE@mail.com");
+        request.setPhone(" 0555 123 45 67 ");
+
+        boolean emailChanged = accountService.updateProfile("ayse@mail.com", request);
+
+        assertFalse(emailChanged);
+        assertEquals("Ayşe Kaya", user.getFullName());
+        assertEquals("0555 123 45 67", user.getPhone());
+
+        request.setPhone("  ");
+        accountService.updateProfile("ayse@mail.com", request);
+        assertNull(user.getPhone());
+        verify(userRepository, times(2)).save(user);
+    }
+
+    @Test
+    @DisplayName("F-04: Yeni şifre tekrarıyla eşleşmezse ya da eskisiyle aynıysa şifre değişmez")
+    @Tag("F-04")
+    void changePassword_mismatchOrSamePassword_isRejected() {
+        when(passwordEncoder.matches("Eski1234", "ESKI_HASH")).thenReturn(true);
+
+        assertThrows(PasswordMismatchException.class,
+                () -> accountService.changePassword("ayse@mail.com", new PasswordChangeRequest("Eski1234", "Yeni5678", "Yeni9999")));
+        assertThrows(SamePasswordException.class,
+                () -> accountService.changePassword("ayse@mail.com", new PasswordChangeRequest("Eski1234", "Eski1234", "Eski1234")));
+        assertEquals("ESKI_HASH", user.getPasswordHash());
+        verify(userRepository, never()).save(any());
     }
 }

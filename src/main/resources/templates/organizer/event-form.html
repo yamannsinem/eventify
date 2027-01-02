@@ -63,11 +63,25 @@
                             <small class="field-error" th:if="${#fields.hasErrors('startsAt')}" th:errors="*{startsAt}" id="startsAt-error"></small>
                         </div>
                         <div>
-                            <label for="price">Fiyat (TL)</label>
+                            <label for="price">Standart fiyat (TL)</label>
                             <input type="number" id="price" th:field="*{price}" min="0" step="1">
                             <small class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}" id="price-error"></small>
                         </div>
                     </div>
+
+                    <div class="form-row">
+                        <div>
+                            <label for="frontPrice">1. kategori fiyatı (ön sıralar)</label>
+                            <input type="number" id="frontPrice" th:field="*{frontPrice}" min="0" step="1" placeholder="Boşsa standart fiyat">
+                            <small class="field-error" th:if="${#fields.hasErrors('frontPrice')}" th:errors="*{frontPrice}" id="frontPrice-error"></small>
+                        </div>
+                        <div>
+                            <label for="middlePrice">2. kategori fiyatı (orta sıralar)</label>
+                            <input type="number" id="middlePrice" th:field="*{middlePrice}" min="0" step="1" placeholder="Boşsa standart fiyat">
+                            <small class="field-error" th:if="${#fields.hasErrors('middlePrice')}" th:errors="*{middlePrice}" id="middlePrice-error"></small>
+                        </div>
+                    </div>
+                    <p class="hint">Salon ön, orta ve arka olarak üçe bölünür. Fiyat alanı arka sıraların (3. kategori) fiyatıdır.</p>
 
                     <label for="imageName">Afiş görseli</label>
                     <select id="imageName" th:field="*{imageName}">

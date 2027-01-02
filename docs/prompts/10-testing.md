@@ -56,5 +56,5 @@ Dosya yolu: `.github/prompts/<TestSınıfı>/<testMetodu>.prompt.md`. Bölümler
 
 - [ ] En az 30 birim, en az 15 entegrasyon testi vardır; her sayfa bir E2E testinde açılır.
 - [ ] Her gereksinimin en az bir testi vardır (G-03 ajanın ilk hedefidir).
-- [ ] JaCoCo satır kapsamı en az %80, dal kapsamı en az %70'tir.
+- [ ] JaCoCo satır kapsamı en az %85, dal kapsamı en az %75'tir.
 - [ ] Her test metodunun bir prompt dosyası vardır.
