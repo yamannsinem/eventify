@@ -107,6 +107,9 @@ public class LlmClient {
             if (response.statusCode() == 503 && attempt >= 2) {
                 throw new ModelBusyException("LLM modeli yoğun (503): " + response.body());
             }
+            if (response.statusCode() == 429 && response.body().contains("PerDay")) {
+                throw new ModelBusyException("LLM modelinin günlük kotası doldu (429): " + response.body());
+            }
             boolean retry = response.statusCode() == 429 || response.statusCode() >= 500
                     || response.body().contains("json_validate_failed");
             if (!retry) {
