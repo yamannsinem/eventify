@@ -1,5 +1,6 @@
 package com.eventify.ai;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -34,16 +35,21 @@ public class LlmClient {
     }
 
     public JsonNode askJson(String step, String prompt, String reasoningEffort) throws IOException, InterruptedException {
-        ModelBusyException busy = null;
+        RuntimeException last = null;
         for (String model : config.models()) {
-            try {
-                String name = model.equals(config.model()) ? step : step + " · yedek model " + model;
-                return askJson(name, prompt, reasoningEffort, model);
-            } catch (ModelBusyException e) {
-                busy = e;
+            String name = model.equals(config.model()) ? step : step + " · yedek model " + model;
+            for (int attempt = 1; attempt <= 2; attempt++) {
+                try {
+                    return askJson(attempt == 1 ? name : name + " · bozuk JSON sonrası tekrar", prompt, reasoningEffort, model);
+                } catch (ModelBusyException e) {
+                    last = e;
+                    break;
+                } catch (JsonProcessingException e) {
+                    last = new IllegalStateException("LLM geçerli JSON döndürmedi (" + model + "): " + e.getOriginalMessage(), e);
+                }
             }
         }
-        throw busy;
+        throw last;
     }
 
     private JsonNode askJson(String step, String prompt, String reasoningEffort, String model) throws IOException, InterruptedException {

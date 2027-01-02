@@ -18,7 +18,7 @@ public record AgentConfig(String apiKey, String baseUrl, String model, List<Stri
                 value("LLM_API_KEY", dotEnv, ""),
                 value("LLM_BASE_URL", dotEnv, "https://generativelanguage.googleapis.com/v1beta/openai"),
                 value("LLM_MODEL", dotEnv, "gemini-3.8-flash"),
-                Arrays.stream(value("LLM_FALLBACK_MODELS", dotEnv, "gemini-3.6-flash,gemini-3.5-flash").split(","))
+                Arrays.stream(value("LLM_FALLBACK_MODELS", dotEnv, "gemini-3.6-flash,gemini-3.5-flash,gemini-3.5-flash-lite").split(","))
                         .map(String::trim).filter(name -> !name.isEmpty()).toList(),
                 number(value("LLM_TOKENS_PER_MINUTE", dotEnv, "250000")));
     }
