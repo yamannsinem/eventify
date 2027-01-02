@@ -34,9 +34,22 @@ public class LlmClient {
     }
 
     public JsonNode askJson(String step, String prompt, String reasoningEffort) throws IOException, InterruptedException {
+        ModelBusyException busy = null;
+        for (String model : config.models()) {
+            try {
+                String name = model.equals(config.model()) ? step : step + " · yedek model " + model;
+                return askJson(name, prompt, reasoningEffort, model);
+            } catch (ModelBusyException e) {
+                busy = e;
+            }
+        }
+        throw busy;
+    }
+
+    private JsonNode askJson(String step, String prompt, String reasoningEffort, String model) throws IOException, InterruptedException {
         ObjectNode body = mapper.createObjectNode();
-        boolean gemini = config.model().startsWith("gemini");
-        body.put("model", config.model());
+        boolean gemini = model.startsWith("gemini");
+        body.put("model", model);
         int answerTokens = answerBudget(prompt);
         body.put("max_tokens", answerTokens);
         if (gemini) {
@@ -45,7 +58,7 @@ public class LlmClient {
             body.put("temperature", 0);
             body.putObject("response_format").put("type", "json_object");
         }
-        if (config.model().contains("gpt-oss")) {
+        if (model.contains("gpt-oss")) {
             body.put("reasoning_effort", reasoningEffort);
         }
         ArrayNode messages = body.putArray("messages");
@@ -85,6 +98,9 @@ public class LlmClient {
             if (response.statusCode() == 200) {
                 return response;
             }
+            if (response.statusCode() == 503 && attempt >= 2) {
+                throw new ModelBusyException("LLM modeli yoğun (503): " + response.body());
+            }
             boolean retry = response.statusCode() == 429 || response.statusCode() >= 500
                     || response.body().contains("json_validate_failed");
             if (!retry) {
@@ -100,6 +116,12 @@ public class LlmClient {
     int answerBudget(String prompt) {
         int promptTokens = (int) Math.ceil((SYSTEM.length() + prompt.length()) / CHARS_PER_TOKEN);
         return Math.max(1000, Math.min(MAX_ANSWER_TOKENS, config.tokensPerMinute() - RESERVED_TOKENS - promptTokens));
+    }
+
+    static class ModelBusyException extends IllegalStateException {
+        ModelBusyException(String message) {
+            super(message);
+        }
     }
 
     private static long toSeconds(String value) {
